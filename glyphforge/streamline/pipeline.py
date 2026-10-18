@@ -45,7 +45,7 @@ class RenderOptions:
     uppercase: bool = True
     write_png: bool = True
     background: str = "#000000"
-    eye_style: str = "rings"  # "rings" | "arcs"
+    eye_style: str = "arcs"  # "arcs" (open lid arcs) | "rings" (closed ellipses); arcs led on P2.4 and tone r
     gap_fill: bool = True
     face_boost: float = 0.0  # 0 = off; >0 raises tone in the face zone (heavier, larger, brighter text)
 

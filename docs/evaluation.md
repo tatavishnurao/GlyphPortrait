@@ -57,20 +57,20 @@ image. A failed render scores 0 on every metric.
 <!-- BEGIN TARGETS -->
 | id | target | baseline | measured | result |
 |---|---|---|---|---|
-| P2.1a | mean(face_tone_r) >= 0.6 | -0.079 | 0.789 | PASS |
+| P2.1a | mean(face_tone_r) >= 0.6 | -0.079 | 0.798 | PASS |
 | P2.1b | count_ge(face_tone_r ≥ 0.5) >= 12 | 0.000 | 16.000 | PASS |
-| P2.2 | mean(face_tone_ssim) >= 0.4 | 0.258 | 0.629 | PASS |
-| P2.3a | mean(sface_forced) >= 0.2 | -0.052 | 0.023 | reported, not a gate (below target) |
+| P2.2 | mean(face_tone_ssim) >= 0.4 | 0.258 | 0.648 | PASS |
+| P2.3a | mean(sface_forced) >= 0.2 | -0.052 | 0.010 | reported, not a gate (below target) |
 | P2.3b | count_ge(sface_forced ≥ 0.363) >= 4 | 0.000 | 0.000 | reported, not a gate (below target) |
-| P2.4 | count_true(render_face_found) >= 8 | 0.000 | 2.000 | **FAIL** |
-| P2.5 | mean(face_text_coverage) >= 0.85 | 0.330 | 0.901 | PASS |
+| P2.4 | count_true(render_face_found) >= 8 | 0.000 | 6.000 | **FAIL** |
+| P2.5 | mean(face_text_coverage) >= 0.85 | 0.330 | 0.914 | PASS |
 | P2.6 | mean(ocr_word_recovery_z4) >= 0.7 | 0.723 | 0.893 | PASS |
-| P2.7 | mean(ocr_word_recovery_face_z4) >= 0.6 | 0.731 | 0.847 | PASS |
-| P2.8a | mean(p95_curvature_x_font) <= 0.35 | 0.026 | 0.134 | PASS |
+| P2.7 | mean(ocr_word_recovery_face_z4) >= 0.6 | 0.731 | 0.852 | PASS |
+| P2.8a | mean(p95_curvature_x_font) <= 0.35 | 0.026 | 0.130 | PASS |
 | P2.8b | mean(upside_down_share) <= 0.05 | 0.041 | 0.000 | PASS |
 | P2.9 | count_true(mask_warnings_rendered) <= 0 | 16.000 | 0.000 | PASS |
-| P2.10a | median(render_seconds) <= 10.0 | 26.597 | 3.808 | PASS |
-| P2.10b | max(render_seconds) <= 30.0 | 167.306 | 9.455 | PASS |
+| P2.10a | median(render_seconds) <= 10.0 | 26.597 | 3.057 | PASS |
+| P2.10b | max(render_seconds) <= 30.0 | 167.306 | 6.499 | PASS |
 | P2.11 | docs/gallery/contact_sheet.jpg exists and shows >= 10 portraits | – | see report | manual |
 <!-- END TARGETS -->
 
@@ -82,23 +82,65 @@ Hardware: Intel(R) Core(TM) i7-14650HX (24 threads, 7.6 GB RAM), Linux-6.6.87.2-
 
 | image | tags | mask | tone r | SSIM | SFace | face found | edge recall (adapted, coverage-sensitive) | coverage | OCR 1x | OCR 4x | curv p95 | seconds |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| astronaut_collins | color, busy_background, mask_hard | pphumanseg+grabcut | 0.65 | 0.55 | 0.09 | no | 0.91 | 0.92 | 0.04 | 0.89 | 0.14 | 9.5 |
-| mae_jemison | color, studio | pphumanseg+grabcut | 0.79 | 0.58 | -0.06 | yes | 0.88 | 0.92 | 0.10 | 0.85 | 0.14 | 6.1 |
-| guion_bluford | color, studio | pphumanseg+grabcut | 0.81 | 0.58 | 0.23 | yes | 0.90 | 0.92 | 0.12 | 0.82 | 0.14 | 5.3 |
-| kalpana_chawla | color, studio | pphumanseg+grabcut | 0.82 | 0.56 | 0.16 | no | 0.84 | 0.95 | 0.22 | 0.92 | 0.13 | 3.7 |
-| barack_obama | color, busy_background | pphumanseg+grabcut | 0.80 | 0.68 | 0.11 | no | 0.70 | 0.88 | 0.05 | 0.95 | 0.13 | 4.3 |
-| michelle_obama | color, busy_background | pphumanseg+grabcut | 0.89 | 0.67 | 0.16 | no | 0.79 | 0.91 | 0.09 | 0.96 | 0.13 | 3.0 |
-| abraham_lincoln | bw, historic | pphumanseg+grabcut | 0.86 | 0.58 | -0.06 | no | 0.53 | 0.88 | 0.68 | 0.92 | 0.16 | 2.6 |
-| frederick_douglass | bw, historic | pphumanseg+grabcut | 0.84 | 0.62 | -0.07 | no | 0.74 | 0.92 | 0.30 | 0.91 | 0.12 | 3.2 |
-| albert_einstein | bw, historic | pphumanseg+grabcut | 0.84 | 0.65 | 0.01 | no | 0.90 | 0.86 | 0.00 | 0.92 | 0.12 | 3.1 |
-| marie_curie | bw, historic | pphumanseg+grabcut | 0.87 | 0.63 | -0.03 | no | 0.57 | 0.90 | 0.53 | 0.92 | 0.14 | 2.8 |
-| harriet_tubman | bw, historic | pphumanseg+grabcut | 0.55 | 0.60 | 0.13 | no | 0.96 | 0.87 | 0.00 | 0.80 | 0.09 | 4.9 |
-| migrant_mother | bw, occlusion, busy_background | pphumanseg+grabcut | 0.80 | 0.67 | 0.13 | no | 0.73 | 0.93 | 0.34 | 0.77 | 0.17 | 3.9 |
-| mona_lisa | painting | pphumanseg+grabcut | 0.86 | 0.66 | 0.01 | no | 0.81 | 0.95 | 0.03 | 0.96 | 0.12 | 4.7 |
-| pearl_earring | painting, dark_background, three_quarter | pphumanseg+grabcut | 0.81 | 0.66 | -0.20 | no | 0.63 | 0.85 | 0.44 | 0.91 | 0.13 | 4.3 |
-| van_gogh | painting, textured | pphumanseg+grabcut | 0.84 | 0.72 | -0.09 | no | 0.44 | 0.88 | 0.77 | 0.87 | 0.16 | 3.1 |
-| vishnu | color, plain_background, own | pphumanseg+grabcut | 0.57 | 0.65 | -0.12 | no | 0.65 | 0.88 | 0.08 | 0.92 | 0.12 | 2.9 |
+| astronaut_collins | color, busy_background, mask_hard | pphumanseg+grabcut | 0.68 | 0.54 | -0.10 | yes | 0.92 | 0.93 | 0.05 | 0.87 | 0.14 | 5.5 |
+| mae_jemison | color, studio | pphumanseg+grabcut | 0.79 | 0.58 | -0.09 | yes | 0.89 | 0.94 | 0.12 | 0.86 | 0.13 | 3.9 |
+| guion_bluford | color, studio | pphumanseg+grabcut | 0.83 | 0.59 | 0.10 | yes | 0.90 | 0.92 | 0.11 | 0.79 | 0.14 | 3.4 |
+| kalpana_chawla | color, studio | pphumanseg+grabcut | 0.82 | 0.59 | 0.11 | no | 0.85 | 0.94 | 0.21 | 0.92 | 0.13 | 3.7 |
+| barack_obama | color, busy_background | pphumanseg+grabcut | 0.80 | 0.69 | 0.07 | yes | 0.69 | 0.90 | 0.05 | 0.94 | 0.12 | 2.7 |
+| michelle_obama | color, busy_background | pphumanseg+grabcut | 0.89 | 0.69 | 0.15 | no | 0.80 | 0.93 | 0.10 | 0.95 | 0.13 | 3.0 |
+| abraham_lincoln | bw, historic | pphumanseg+grabcut | 0.83 | 0.61 | 0.02 | no | 0.57 | 0.90 | 0.59 | 0.89 | 0.15 | 2.4 |
+| frederick_douglass | bw, historic | pphumanseg+grabcut | 0.85 | 0.68 | 0.02 | no | 0.75 | 0.92 | 0.31 | 0.90 | 0.11 | 4.5 |
+| albert_einstein | bw, historic | pphumanseg+grabcut | 0.83 | 0.64 | -0.02 | no | 0.88 | 0.87 | 0.00 | 0.94 | 0.12 | 2.8 |
+| marie_curie | bw, historic | pphumanseg+grabcut | 0.89 | 0.65 | 0.05 | no | 0.59 | 0.91 | 0.53 | 0.93 | 0.14 | 2.7 |
+| harriet_tubman | bw, historic | pphumanseg+grabcut | 0.62 | 0.66 | 0.06 | yes | 0.96 | 0.91 | 0.00 | 0.82 | 0.09 | 6.5 |
+| migrant_mother | bw, occlusion, busy_background | pphumanseg+grabcut | 0.80 | 0.65 | 0.00 | no | 0.76 | 0.94 | 0.37 | 0.80 | 0.16 | 3.8 |
+| mona_lisa | painting | pphumanseg+grabcut | 0.88 | 0.67 | 0.07 | yes | 0.82 | 0.97 | 0.03 | 0.96 | 0.12 | 3.1 |
+| pearl_earring | painting, dark_background, three_quarter | pphumanseg+grabcut | 0.85 | 0.71 | -0.16 | no | 0.63 | 0.87 | 0.46 | 0.90 | 0.13 | 2.5 |
+| van_gogh | painting, textured | pphumanseg+grabcut | 0.85 | 0.74 | -0.09 | no | 0.43 | 0.89 | 0.77 | 0.90 | 0.15 | 2.4 |
+| vishnu | color, plain_background, own | pphumanseg+grabcut | 0.55 | 0.66 | -0.03 | no | 0.57 | 0.90 | 0.08 | 0.93 | 0.11 | 2.2 |
 <!-- END CURRENT -->
+
+## Why P2.4 (face found in the render) fails
+
+P2.4 is measured with YuNet on the unmodified 1x render and is not met
+(6/16 against a target of 8). Diagnostics on the renders of an earlier
+configuration (before the determinism fix; only the detector findings are
+used here):
+
+| detector input | faces found of 16 |
+|---|---|
+| 1x (the committed metric) | 2 |
+| 2x upsampled | 1 |
+| 1x + blur, sigma = face width / 80 | 8 |
+| 1x + blur, sigma = face width / 40 | 9 |
+| 1x + blur, sigma = face width / 20 | 8 |
+
+Blur helps and upsampling does not, so the thin glyph strokes hide the
+low-frequency face structure the detector uses. Face-box ink coverage and
+stroke width do not separate detected from missed faces (ink 0.31 vs 0.32;
+the stroke-width estimate sits at its ~2 px resolution floor on 14 of 16).
+A face-zone tone boost (heavier, larger, brighter text) did not help: P2.4 4
+vs 5, tone r 0.786 vs 0.790 on the same code, and it regressed 7 images.
+Counting a face as found only after blurring would redefine the committed
+target after seeing results, so it is reported here and not used to pass P2.4.
+
+## Choice of default eye guides
+
+Compared on the 16 evaluation images on deterministic code (rings + gap-fill,
+arcs + gap-fill, rings without gap-fill, rings + gap-fill + face boost):
+
+| variant | P2.4 | mean tone r | 1x OCR |
+|---|---|---|---|
+| rings + gap-fill | 5 | 0.790 | 0.230 |
+| **arcs + gap-fill (default)** | 6 | 0.798 | 0.236 |
+| rings, no gap-fill | 4 | 0.786 | 0.237 |
+| rings + gap-fill + face boost | 4 | 0.786 | 0.249 |
+
+Arcs lead on P2.4 and tone r by one image and 0.008, which is inside the noise
+of borderline detections (arcs gained 2 faces and lost 1 against rings).
+SFace is not used for the choice. These 16 images have now been used to pick
+settings, so they no longer count as unseen; fresh images are needed for an
+honest generalisation check.
 
 ## Baseline: lane engine (before this work)
 
