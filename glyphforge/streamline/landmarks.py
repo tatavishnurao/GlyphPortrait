@@ -2,9 +2,8 @@
 
 YuNet gives five points (eyes, nose tip, mouth corners). From them we derive:
 
-* eyelids: the upper and lower arcs of an ellipse around each eye, so lines
-  run through the eye like lids instead of circling it (rings leave a void
-  at their centre, which reads as a dark socket);
+* eye rings: small closed ellipses around each eye, so lines wrap the eye
+  socket (open eyelid arcs were tried and lowered SFace on 4 of 5 dev images);
 * a mouth line: an ellipse through the mouth corners;
 * a jawline: the lower arc of a face ellipse, snapped outward/inward to the
   strongest luminance edge along each normal, then smoothed.
@@ -83,10 +82,7 @@ def face_guides(face: Face, luma: np.ndarray) -> FaceGuides:
     (rx, ry), (lx, ly) = face.right_eye, face.left_eye
     eye_d = math.hypot(lx - rx, ly - ry)
     roll = math.atan2(ly - ry, lx - rx)
-    rings = []
-    for ex, ey in (face.right_eye, face.left_eye):
-        rings.append(_ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(200), t1=math.radians(340), n=24))
-        rings.append(_ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(20), t1=math.radians(160), n=24))
+    rings = [_ellipse(ex, ey, 0.33 * eye_d, 0.2 * eye_d, roll) for ex, ey in (face.right_eye, face.left_eye)]
     (mrx, mry), (mlx, mly) = face.mouth_right, face.mouth_left
     mouth_w = math.hypot(mlx - mrx, mly - mry)
     mouth = _ellipse((mrx + mlx) / 2, (mry + mly) / 2, 0.62 * mouth_w + 0.05 * eye_d, 0.22 * eye_d, roll)

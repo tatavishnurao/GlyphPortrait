@@ -161,8 +161,8 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     field_guides = []
     for g in guides:
         ed = g.eye_distance * scale
-        for lid in g.eye_rings:
-            field_guides.append((lid * scale, False, 0.16 * ed, 1.0))
+        for ring in g.eye_rings:
+            field_guides.append((ring * scale, True, 0.22 * ed, 1.0))
         field_guides.append((g.mouth * scale, True, 0.18 * ed, 1.0))
         field_guides.append((g.jaw * scale, False, 0.2 * ed, 1.0))
     orient = build_field(luma_a, mask_a, scale, detail_px=float(np.median(base)) * scale, guides=field_guides)
@@ -207,6 +207,7 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     lap("layout")
 
     out_dir.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(mask).save(out_dir / "mask.png")
     svg_path = write_svg(layouts, levels, (w, h), out_dir / "portrait.svg", background=opts.background, embed_fonts=opts.embed_fonts)
     lap("svg")
     png_path = None
