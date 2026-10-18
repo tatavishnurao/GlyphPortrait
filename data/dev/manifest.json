@@ -68,6 +68,23 @@
         "color",
         "busy_background"
       ]
+    },
+    {
+      "id": "hildegard_knef",
+      "file": "images/hildegard_knef.jpg",
+      "commons_title": "File:Hildegard Knef tijdens TV-opname, Bestanddeelnr 922-2013.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Hildegard_Knef_tijdens_TV-opname,_Bestanddeelnr_922-2013.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Hildegard_Knef_tijdens_TV-opname%2C_Bestanddeelnr_922-2013.jpg/1920px-Hildegard_Knef_tijdens_TV-opname%2C_Bestanddeelnr_922-2013.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "CC0",
+      "author": "Eric Koch for Anefo",
+      "original_size": [
+        2386,
+        3672
+      ],
+      "tags": [
+        "bw",
+        "cc0"
+      ]
     }
   ]
 }

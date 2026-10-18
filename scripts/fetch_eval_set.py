@@ -57,6 +57,7 @@ DEV_SET: list[tuple[str, str, list[str]]] = [
     ("ellen_ochoa", "File:Ellen Ochoa.jpg", ["color", "studio"]),
     ("sunita_williams", "File:Sunita Williams.jpg", ["color", "studio"]),
     ("neil_armstrong", "File:Neil Armstrong pose.jpg", ["color", "busy_background"]),
+    ("hildegard_knef", "File:Hildegard Knef tijdens TV-opname, Bestanddeelnr 922-2013.jpg", ["bw", "cc0"]),
 ]
 
 # The repository owner's own photo. The file is committed by the owner; it is not fetched.

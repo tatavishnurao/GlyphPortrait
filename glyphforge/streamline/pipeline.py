@@ -1,0 +1,234 @@
+"""Photo -> readable-text portrait (SVG master + PNG preview).
+
+Stages: load -> face landmarks -> subject mask (gated) -> tone map ->
+orientation field -> evenly spaced streamlines -> glyph layout -> SVG -> PNG.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+from PIL import Image
+
+from glyphforge.faces import Face, detect_faces
+from glyphforge.keywords.parser import parse_words
+from glyphforge.raster import rasterize_svg, save_png
+from glyphforge.semantic_micrography.preprocess import evaluate_portrait_mask
+from glyphforge.streamline.field import build_field
+from glyphforge.streamline.landmarks import FaceGuides, detail_map, face_guides
+from glyphforge.streamline.layout import LineLayout, layout_text
+from glyphforge.streamline.segment import segment_portrait
+from glyphforge.streamline.svg import write_svg
+from glyphforge.streamline.tone import tone_levels, tone_map
+from glyphforge.streamline.trace import Streamline, TraceParams, trace_streamlines
+
+ANALYSIS_LONG_EDGE = 700
+MONO_FILL = (246, 240, 228)
+
+
+@dataclass(frozen=True)
+class RenderOptions:
+    long_edge: int = 1400
+    seed: int = 7
+    style: str = "mono"  # "mono" (warm white) or "color" (source hue)
+    line_scale: float = 1.0  # >1 = coarser lines, bigger text
+    mask_path: Path | None = None
+    allow_mask_warnings: bool = False
+    allow_download: bool = True
+    embed_fonts: bool = True
+    uppercase: bool = True
+    write_png: bool = True
+    background: str = "#000000"
+
+
+@dataclass
+class RenderResult:
+    svg_path: Path
+    png_path: Path | None
+    layouts: list[LineLayout]
+    report: dict[str, Any] = field(default_factory=dict)
+
+
+def _load(path: Path, long_edge: int) -> np.ndarray:
+    image = Image.open(path).convert("RGB")
+    scale = min(1.0, long_edge / max(image.size))
+    if scale < 1.0:
+        image = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.LANCZOS)
+    return np.array(image)
+
+
+def _words(text: str, uppercase: bool) -> list[str]:
+    words = []
+    for phrase in parse_words(text):
+        for w in phrase.split():
+            w = w.strip()
+            if w:
+                words.append(w.upper() if uppercase else w)
+    if not words:
+        raise ValueError("no words given")
+    return words
+
+
+def _seeds(mask_a: np.ndarray, scale: float, faces: list[Face], spacing_px: float) -> list[tuple[float, float]]:
+    """Seeds in priority order: facial features first, then a grid outward from the face."""
+    seeds: list[tuple[float, float]] = []
+    for f in faces[:1]:
+        seeds += [f.nose, f.right_eye, f.left_eye, ((f.mouth_left[0] + f.mouth_right[0]) / 2, (f.mouth_left[1] + f.mouth_right[1]) / 2 + 0.1 * f.box[3])]
+    ys, xs = np.nonzero(mask_a)
+    if xs.size == 0:
+        return seeds
+    step = max(2, int(spacing_px * scale))
+    grid = [(x / scale, y / scale) for y in range(0, mask_a.shape[0], step) for x in range(0, mask_a.shape[1], step) if mask_a[y, x]]
+    cx, cy = faces[0].center if faces else (float(xs.mean() / scale), float(ys.mean() / scale))
+    grid.sort(key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
+    return seeds + grid
+
+
+def _smooth_line(points: np.ndarray, step: float) -> np.ndarray:
+    if len(points) < 5:
+        return points
+    k = np.array([1, 2, 3, 2, 1], dtype=np.float64)
+    k /= k.sum()
+    pad = np.vstack([points[:1].repeat(2, 0), points, points[-1:].repeat(2, 0)])
+    sm = np.column_stack([np.convolve(pad[:, 0], k, "valid"), np.convolve(pad[:, 1], k, "valid")])
+    arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(sm, axis=0).T))])
+    us = np.append(np.arange(0.0, arc[-1], step), arc[-1])
+    return np.column_stack([np.interp(us, arc, sm[:, 0]), np.interp(us, arc, sm[:, 1])])
+
+
+def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: RenderOptions | None = None) -> RenderResult:
+    opts = options or RenderOptions()
+    timings: dict[str, float] = {}
+    t0 = time.perf_counter()
+
+    def lap(name: str) -> None:
+        nonlocal t0
+        now = time.perf_counter()
+        timings[name] = round(now - t0, 3)
+        t0 = now
+
+    rgb = _load(Path(image_path), opts.long_edge)
+    h, w = rgb.shape[:2]
+    words = _words(words_text, opts.uppercase)
+    faces = detect_faces(rgb)
+    lap("load_and_faces")
+
+    if opts.mask_path is not None:
+        manual = np.array(Image.open(opts.mask_path).convert("L").resize((w, h), Image.Resampling.NEAREST))
+        mask = (manual > 127).astype(np.uint8) * 255
+        mask_source = "manual"
+        quality = evaluate_portrait_mask(mask, [f.box for f in faces])
+        if quality["mask_quality_warnings"] and not opts.allow_mask_warnings:
+            from glyphforge.semantic_micrography.preprocess import MaskQualityError
+
+            raise MaskQualityError("Manual mask failed the quality gate: " + "; ".join(quality["mask_quality_warnings"]))
+    else:
+        mask, mask_source, quality = segment_portrait(rgb, faces, allow_download=opts.allow_download)
+    lap("segment")
+
+    # Analysis grid.
+    scale = min(1.0, ANALYSIS_LONG_EDGE / max(h, w))
+    aw, ah = round(w * scale), round(h * scale)
+    rgb_a = cv2.resize(rgb, (aw, ah), interpolation=cv2.INTER_AREA)
+    mask_a = cv2.resize(mask, (aw, ah), interpolation=cv2.INTER_NEAREST) > 0
+    luma_a = cv2.cvtColor(rgb_a, cv2.COLOR_RGB2GRAY).astype(np.float32)
+
+    face = faces[0] if faces else None
+    face_w = face.box[2] if face else max(h, w) / 6
+    d_face = max(4.0, face_w / 40.0) * opts.line_scale
+    d_body = max(5.5, face_w / 22.0) * opts.line_scale
+    guides: list[FaceGuides] = [face_guides(face, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))] if face else []
+    detail = detail_map((ah, aw), scale, guides) if guides else np.zeros((ah, aw), np.float32)
+    base = d_body + (d_face - d_body) * detail  # canvas px; text size scales from this
+
+    reference = None
+    if face is not None:
+        reference = np.zeros((ah, aw), np.uint8)
+        fx, fy, fw_, fh_ = (v * scale for v in face.box)
+        cv2.ellipse(reference, (int(fx + fw_ / 2), int(fy + fh_ * 0.55)), (int(fw_ * 0.45), int(fh_ * 0.5)), 0, 0, 360, 255, -1)
+        reference &= mask_a.astype(np.uint8) * 255
+    tone = tone_map(rgb_a, mask_a.astype(np.uint8), clahe_tile_px=max(16.0, face_w * scale / 3), reference=reference)
+    tone_smooth = cv2.GaussianBlur(tone, (0, 0), max(1.0, float(np.median(base)) * scale))
+    separation = base * (1.0 + 0.5 * (1.0 - tone_smooth))
+    lap("tone")
+
+    field_guides = []
+    for g in guides:
+        ed = g.eye_distance * scale
+        for lid in g.eye_rings:
+            field_guides.append((lid * scale, False, 0.16 * ed, 1.0))
+        field_guides.append((g.mouth * scale, True, 0.18 * ed, 1.0))
+        field_guides.append((g.jaw * scale, False, 0.2 * ed, 1.0))
+    orient = build_field(luma_a, mask_a, scale, detail_px=float(np.median(base)) * scale, guides=field_guides)
+    lap("field")
+
+    seeds = _seeds(mask_a, scale, faces, spacing_px=d_body * 2.5)
+    lines: list[Streamline] = trace_streamlines(orient, mask_a, separation.astype(np.float32), seeds, TraceParams())
+    # Fill pass: holes left at field singularities (eye corners, nose tip,
+    # ends of lines) read as dark patches. Short lines that hold one short
+    # word are allowed here, seeded on a fine grid.
+    fill_seeds = _seeds(mask_a, scale, [], spacing_px=d_face)
+    lines += trace_streamlines(
+        orient, mask_a, separation.astype(np.float32), fill_seeds,
+        TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5), existing=lines,
+    )
+    lines = [Streamline(_smooth_line(s.points, step=max(2.0, s.separation * 0.4)), s.separation) for s in lines]
+    lines.sort(key=lambda s: (round(float(s.points[:, 1].mean()) / max(d_body, 1)), float(s.points[:, 0].mean())))
+    lap("trace")
+
+    levels = tone_levels()
+
+    def sample(arr: np.ndarray, x: float, y: float) -> float:
+        i = min(ah - 1, max(0, int(y * scale)))
+        j = min(aw - 1, max(0, int(x * scale)))
+        return float(arr[i, j])
+
+    if opts.style == "color":
+        hsv = cv2.cvtColor(rgb_a, cv2.COLOR_RGB2HSV)
+
+        def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
+            i = min(ah - 1, max(0, int(y * scale)))
+            j = min(aw - 1, max(0, int(x * scale)))
+            hh, ss, _ = hsv[i, j]
+            px = cv2.cvtColor(np.uint8([[[hh, min(255, int(ss * 1.15)), 255]]]), cv2.COLOR_HSV2RGB)[0, 0]
+            return tuple(int(round(c * fill)) for c in px)
+    else:
+
+        def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
+            return tuple(int(round(c * fill)) for c in MONO_FILL)
+
+    layouts = layout_text(lines, words, lambda x, y: sample(tone, x, y), lambda x, y: sample(base, x, y), color_at, levels)
+    lap("layout")
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    svg_path = write_svg(layouts, levels, (w, h), out_dir / "portrait.svg", background=opts.background, embed_fonts=opts.embed_fonts)
+    lap("svg")
+    png_path = None
+    if opts.write_png:
+        png_path = save_png(rasterize_svg(svg_path), out_dir / "portrait.png")
+        lap("png")
+
+    word_count = sum(len(line.words) for line in layouts)
+    report: dict[str, Any] = {
+        "input": str(image_path),
+        "canvas": [w, h],
+        "faces_detected": len(faces),
+        "mask_source": mask_source,
+        "mask_quality": quality,
+        "line_spacing_px": {"face": round(d_face, 2), "body": round(d_body, 2)},
+        "streamlines": len(lines),
+        "text_lines": len(layouts),
+        "words": word_count,
+        "glyphs": sum(len(wd.glyphs) for line in layouts for wd in line.words),
+        "timings_seconds": timings,
+        "total_seconds": round(sum(timings.values()), 3),
+        "options": {k: (str(v) if isinstance(v, Path) else v) for k, v in asdict(opts).items()},
+    }
+    (out_dir / "report.json").write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
+    return RenderResult(svg_path=svg_path, png_path=png_path, layouts=layouts, report=report)

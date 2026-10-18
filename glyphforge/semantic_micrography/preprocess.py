@@ -116,6 +116,46 @@ def evaluate_mask_quality(mask: np.ndarray) -> dict[str, object]:
     }
 
 
+class MaskQualityError(ValueError):
+    """Raised when no candidate subject mask passes the quality gate."""
+
+
+def evaluate_portrait_mask(
+    mask: np.ndarray,
+    face_boxes: list[tuple[float, float, float, float]] | None = None,
+) -> dict[str, object]:
+    """The mask gate above, plus checks that catch a swallowed background.
+
+    A background-swallowing mask touches most of the top and side image
+    edges; a mask that misses the subject leaves the detected face outside.
+    """
+    quality = evaluate_mask_quality(mask)
+    warnings = list(quality["mask_quality_warnings"])
+    binary = mask > 0
+    h, w = binary.shape
+    edge = np.concatenate([binary[0, :], binary[:, 0], binary[:, -1]])
+    edge_contact = float(edge.mean())
+    quality["edge_contact_top_sides"] = edge_contact
+    if edge_contact > 0.45:
+        warnings.append("Subject mask touches most of the top and side edges; background likely swallowed.")
+    if face_boxes:
+        x, y, fw, fh = face_boxes[0]
+        x0, y0 = max(0, int(x)), max(0, int(y))
+        x1, y1 = min(w, int(x + fw)), min(h, int(y + fh))
+        face_fill = float(binary[y0:y1, x0:x1].mean()) if x1 > x0 and y1 > y0 else 0.0
+        quality["face_fill"] = face_fill
+        if face_fill < 0.6:
+            warnings.append("Detected face is mostly outside the subject mask.")
+        # A head-and-shoulders mask is rarely more than ~25 face areas.
+        ratio = float(binary.sum() / max(fw * fh, 1.0))
+        quality["mask_to_face_area"] = ratio
+        if ratio > 40:
+            warnings.append("Subject mask is far larger than a person around the detected face; background likely swallowed.")
+    quality["mask_quality_warnings"] = warnings
+    quality["mask_quality_status"] = "warning" if warnings else "ok"
+    return quality
+
+
 def _black_background_subject_hint(rgb: np.ndarray, gray: np.ndarray) -> np.ndarray:
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
     sat = hsv[..., 1]
