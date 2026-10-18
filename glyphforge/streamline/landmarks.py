@@ -78,11 +78,18 @@ def _snap_to_edges(curve: np.ndarray, center: tuple[float, float], luma: np.ndar
     return np.column_stack([np.convolve(pad[:, 0], k, "valid"), np.convolve(pad[:, 1], k, "valid")])
 
 
-def face_guides(face: Face, luma: np.ndarray) -> FaceGuides:
+def face_guides(face: Face, luma: np.ndarray, eye_style: str = "rings") -> FaceGuides:
+    """``eye_style``: "rings" (closed ellipse per eye) or "arcs" (open upper/lower lid arcs)."""
     (rx, ry), (lx, ly) = face.right_eye, face.left_eye
     eye_d = math.hypot(lx - rx, ly - ry)
     roll = math.atan2(ly - ry, lx - rx)
-    rings = [_ellipse(ex, ey, 0.33 * eye_d, 0.2 * eye_d, roll) for ex, ey in (face.right_eye, face.left_eye)]
+    rings = []
+    for ex, ey in (face.right_eye, face.left_eye):
+        if eye_style == "arcs":
+            rings.append(_ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(200), t1=math.radians(340), n=24))
+            rings.append(_ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(20), t1=math.radians(160), n=24))
+        else:
+            rings.append(_ellipse(ex, ey, 0.33 * eye_d, 0.2 * eye_d, roll))
     (mrx, mry), (mlx, mly) = face.mouth_right, face.mouth_left
     mouth_w = math.hypot(mlx - mrx, mly - mry)
     mouth = _ellipse((mrx + mlx) / 2, (mry + mly) / 2, 0.62 * mouth_w + 0.05 * eye_d, 0.22 * eye_d, roll)

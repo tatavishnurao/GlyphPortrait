@@ -45,6 +45,9 @@ class RenderOptions:
     uppercase: bool = True
     write_png: bool = True
     background: str = "#000000"
+    eye_style: str = "rings"  # "rings" | "arcs"
+    gap_fill: bool = True
+    face_boost: float = 0.0  # 0 = off; >0 raises tone in the face zone (heavier, larger, brighter text)
 
 
 @dataclass
@@ -143,7 +146,7 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     face_w = face.box[2] if face else max(h, w) / 6
     d_face = max(4.0, face_w / 40.0) * opts.line_scale
     d_body = max(5.5, face_w / 22.0) * opts.line_scale
-    guides: list[FaceGuides] = [face_guides(face, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY))] if face else []
+    guides: list[FaceGuides] = [face_guides(face, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), opts.eye_style)] if face else []
     detail = detail_map((ah, aw), scale, guides) if guides else np.zeros((ah, aw), np.float32)
     base = d_body + (d_face - d_body) * detail  # canvas px; text size scales from this
 
@@ -154,6 +157,10 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
         cv2.ellipse(reference, (int(fx + fw_ / 2), int(fy + fh_ * 0.55)), (int(fw_ * 0.45), int(fh_ * 0.5)), 0, 0, 360, 255, -1)
         reference &= mask_a.astype(np.uint8) * 255
     tone = tone_map(rgb_a, mask_a.astype(np.uint8), clahe_tile_px=max(16.0, face_w * scale / 3), reference=reference)
+    if opts.face_boost > 0 and guides:
+        # Gamma < 1 where the face is: monotonic, so light/shadow order is kept.
+        zone = np.clip(detail / max(float(detail.max()), 1e-6), 0, 1)
+        tone = tone ** (1.0 - opts.face_boost * zone)
     tone_smooth = cv2.GaussianBlur(tone, (0, 0), max(1.0, float(np.median(base)) * scale))
     separation = base * (1.0 + 0.5 * (1.0 - tone_smooth))
     lap("tone")
@@ -162,7 +169,7 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     for g in guides:
         ed = g.eye_distance * scale
         for ring in g.eye_rings:
-            field_guides.append((ring * scale, True, 0.22 * ed, 1.0))
+            field_guides.append((ring * scale, opts.eye_style == "rings", 0.22 * ed, 1.0))
         field_guides.append((g.mouth * scale, True, 0.18 * ed, 1.0))
         field_guides.append((g.jaw * scale, False, 0.2 * ed, 1.0))
     orient = build_field(luma_a, mask_a, scale, detail_px=float(np.median(base)) * scale, guides=field_guides)
@@ -173,11 +180,12 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     # Fill pass: holes left at field singularities (eye corners, nose tip,
     # ends of lines) read as dark patches. Short lines that hold one short
     # word are allowed here, seeded on a fine grid.
-    fill_seeds = _seeds(mask_a, scale, [], spacing_px=d_face)
-    lines += trace_streamlines(
-        orient, mask_a, separation.astype(np.float32), fill_seeds,
-        TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5), existing=lines,
-    )
+    if opts.gap_fill:
+        fill_seeds = _seeds(mask_a, scale, [], spacing_px=d_face)
+        lines += trace_streamlines(
+            orient, mask_a, separation.astype(np.float32), fill_seeds,
+            TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5), existing=lines,
+        )
     lines = [Streamline(_smooth_line(s.points, step=max(2.0, s.separation * 0.4)), s.separation) for s in lines]
     lines.sort(key=lambda s: (round(float(s.points[:, 1].mean()) / max(d_body, 1)), float(s.points[:, 0].mean())))
     lap("trace")
