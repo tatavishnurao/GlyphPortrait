@@ -33,6 +33,20 @@ SETS = {
 WORDS = (ROOT / "data" / "eval" / "words.txt").read_text(encoding="utf-8")
 
 
+def engine_info(out_dir: Path) -> dict[str, object]:
+    """What the engine said about its own mask, read from its output files."""
+    for name in ("report.json", "current_best_metrics.json"):
+        path = out_dir / name
+        if path.exists():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            quality = data.get("mask_quality", data)
+            return {
+                "mask_source": data.get("mask_source"),
+                "mask_warnings": list(quality.get("mask_quality_warnings", [])),
+            }
+    return {}
+
+
 def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.semantic_micrography.config import CanvasConfig, PipelineConfig
     from glyphforge.semantic_micrography.pipeline import run_pipeline
@@ -114,6 +128,7 @@ def main() -> None:
     parser.add_argument("--tag", default="current")
     parser.add_argument("--only", nargs="*", help="Restrict to these image ids.")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument("--rescore", action="store_true", help="Re-score existing renders (after a harness fix); keeps their render_seconds.")
     args = parser.parse_args()
 
@@ -145,6 +160,9 @@ def main() -> None:
             else:
                 svg = ENGINES[args.engine](image, out_dir, args.seed)
                 row["render_seconds"] = round(time.perf_counter() - start, 3)
+            info = engine_info(out_dir)
+            row.update(info)
+            row["mask_warnings_rendered"] = bool(info.get("mask_warnings"))
             row.update(evaluate_svg(image, svg))
         except Exception as exc:  # a failed render is a published result, not a crash
             row["render_seconds"] = round(time.perf_counter() - start, 3)
@@ -169,6 +187,10 @@ def main() -> None:
     path = results_dir / f"{args.engine}_{args.tag}.json"
     path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {path.relative_to(ROOT)}")
+    if args.image_set == "public" and not args.no_report:
+        from scripts.make_report import main as make_report
+
+        make_report()
 
 
 if __name__ == "__main__":
