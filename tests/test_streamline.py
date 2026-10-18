@@ -178,3 +178,24 @@ def test_svg_word_positions_match_layout(tmp_path):
     for a, b in zip(placed, parsed):
         assert abs(a.offset - b.s0) < 0.05
         assert abs((a.offset + a.length) - b.s1) < 0.05
+
+
+def test_svg_output_is_byte_reproducible(tmp_path):
+    # Embedded font subsets used to carry a fresh timestamp, so identical
+    # renders differed byte for byte.
+    pts = np.column_stack([np.linspace(10, 300, 30), np.full(30, 40.0)])
+    levels = tone_levels()
+    layouts = layout_text([Streamline(points=pts, separation=12.0)], ["LIGHT", "HOPE"], lambda x, y: 0.5, lambda x, y: 12.0, lambda x, y, f: (255, 255, 255), levels)
+    a = write_svg(layouts, levels, (320, 80), tmp_path / "a.svg").read_bytes()
+    b = write_svg(layouts, levels, (320, 80), tmp_path / "b.svg").read_bytes()
+    assert a == b
+
+
+def test_grabcut_is_deterministic():
+    rng = np.random.default_rng(1)
+    rgb = rng.integers(0, 255, (80, 80, 3), dtype=np.uint8)
+    rgb[20:60, 20:60] = (200, 120, 80)
+    init = np.full((80, 80), cv2.GC_PR_BGD, np.uint8)
+    init[25:55, 25:55] = cv2.GC_FGD
+    init[:5, :] = cv2.GC_BGD
+    assert np.array_equal(segment._grabcut(rgb, init.copy()), segment._grabcut(rgb, init.copy()))

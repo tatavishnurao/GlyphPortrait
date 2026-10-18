@@ -38,7 +38,7 @@ def _font_faces(layouts: list[LineLayout], levels: list[ToneLevel]) -> str:
                 used.setdefault(levels[g.level].weight, set()).add(g.char)
     rules = []
     for weight, chars in sorted(used.items()):
-        font = TTFont(FONT_DIR / f"GlyphPortraitBarlow-{BUNDLED_WEIGHTS[weight]}.ttf")
+        font = TTFont(FONT_DIR / f"GlyphPortraitBarlow-{BUNDLED_WEIGHTS[weight]}.ttf", recalcTimestamp=False)  # fixed timestamp: keeps the SVG reproducible
         options = subset.Options()
         options.layout_features = []
         options.name_IDs = ["*"]

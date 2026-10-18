@@ -98,6 +98,9 @@ def _grabcut(rgb: np.ndarray, init: np.ndarray, iterations: int = 4) -> np.ndarr
     small_init = cv2.resize(init, (small.shape[1], small.shape[0]), interpolation=cv2.INTER_NEAREST)
     bgd = np.zeros((1, 65), np.float64)
     fgd = np.zeros((1, 65), np.float64)
+    # GrabCut's k-means initialisation draws from OpenCV's global RNG; without a
+    # fixed seed two identical renders differ (found by hashing the SVGs).
+    cv2.setRNGSeed(0)
     cv2.grabCut(cv2.cvtColor(small, cv2.COLOR_RGB2BGR), small_init, None, bgd, fgd, iterations, cv2.GC_INIT_WITH_MASK)
     fg = np.where((small_init == cv2.GC_FGD) | (small_init == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
     fg = cv2.resize(fg, (w, h), interpolation=cv2.INTER_LINEAR)
