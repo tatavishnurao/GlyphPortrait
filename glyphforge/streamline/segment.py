@@ -71,6 +71,25 @@ def _pphumanseg_prob(rgb: np.ndarray, allow_download: bool) -> np.ndarray | None
     return cv2.resize(prob, (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_LINEAR)
 
 
+def trimap(prob: np.ndarray) -> np.ndarray:
+    """GrabCut labels from a person probability map.
+
+    The network decides everywhere except a thin band at its boundary, where
+    GrabCut may snap the edge to the image. Letting GrabCut relabel freely let
+    dark hair leak into a dark background on data/dev/sally_ride.
+    """
+    coarse = (prob > 0.5).astype(np.uint8)
+    band = max(3, int(round(max(prob.shape) * 0.012)))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * band + 1, 2 * band + 1))
+    sure_fg = cv2.erode(coarse, kernel) > 0
+    maybe = cv2.dilate(coarse, kernel) > 0
+    init = np.full(prob.shape, cv2.GC_BGD, np.uint8)
+    init[maybe] = cv2.GC_PR_BGD
+    init[maybe & (coarse > 0)] = cv2.GC_PR_FGD
+    init[sure_fg] = cv2.GC_FGD
+    return init
+
+
 def _grabcut(rgb: np.ndarray, init: np.ndarray, iterations: int = 4) -> np.ndarray:
     # GrabCut at a working size; it is the slowest step otherwise.
     h, w = rgb.shape[:2]
@@ -115,19 +134,7 @@ def _candidates(rgb: np.ndarray, faces: list[Face], allow_download: bool) -> Ite
         prob = _pphumanseg_prob(rgb, allow_download)
         if prob is None:
             return None
-        # Trimap: the network decides everywhere except a thin band at its
-        # boundary, where GrabCut snaps the edge to the image. Letting GrabCut
-        # relabel freely lets dark hair leak into a dark background.
-        coarse = (prob > 0.5).astype(np.uint8)
-        band = max(3, int(round(max(prob.shape) * 0.012)))
-        kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * band + 1, 2 * band + 1))
-        sure_fg = cv2.erode(coarse, kernel) > 0
-        maybe = cv2.dilate(coarse, kernel) > 0
-        init = np.full(prob.shape, cv2.GC_BGD, np.uint8)
-        init[maybe] = cv2.GC_PR_BGD
-        init[maybe & (coarse > 0)] = cv2.GC_PR_FGD
-        init[sure_fg] = cv2.GC_FGD
-        return _grabcut(rgb, init)
+        return _grabcut(rgb, trimap(prob))
 
     yield "pphumanseg+grabcut", pphumanseg
     if face is not None:
