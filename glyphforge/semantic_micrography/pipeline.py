@@ -8,7 +8,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from glyphforge.semantic_micrography.config import PipelineConfig, RenderConfig, style_config
+from glyphforge.semantic_micrography.config import PipelineConfig, style_config
 from glyphforge.semantic_micrography.lanes import generate_lanes, gate_lanes_to_subject
 from glyphforge.semantic_micrography.metrics import compute_micrography_metrics
 from glyphforge.semantic_micrography.ordering import order_lanes

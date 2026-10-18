@@ -1,23 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "glyphforge"
-version = "0.1.0"
-description = "Local-first typographic portrait generator with optional GPU hooks and metrics"
+version = "0.2.0"
+description = "GlyphPortrait: recognizable portraits made of readable text, exported as SVG text paths"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.10"
+# Default install stays CPU-only and light: no torch, no rembg, no gradio.
 dependencies = [
-    "gradio>=4.44.0",
     "numpy>=1.26.0",
     "opencv-python>=4.10.0.84",
     "Pillow>=10.4.0",
-    "torch>=2.3.0",
     "resvg-py>=0.5.0",
     "fonttools>=4.50",
 ]
 
 [project.optional-dependencies]
-segmentation = ["rembg>=2.0.59"]
-dev = ["pytest>=8.2.0"]
+# Better masks via rembg (pulls onnxruntime and a ~170 MB model on first use).
+segmentation = ["rembg[cpu]>=2.0.59"]
+# GPU name/VRAM reporting in the legacy word-packing engine's metrics.
+gpu = ["torch>=2.3.0"]
+# The Gradio demo (python app.py).
+demo = ["gradio>=4.44.0"]
+dev = ["pytest>=8.2.0", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["glyphforge*"]
+
+[tool.setuptools.package-data]
+glyphforge = ["assets/fonts/*", "assets/models/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["local"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+# Long lines predate this config; reflowing them would churn unrelated code.
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# Scripts put the repo root on sys.path before importing the package.
+"scripts/*" = ["E402"]

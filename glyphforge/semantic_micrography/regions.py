@@ -66,12 +66,8 @@ def extract_regions(prep: PreprocessResult, config: RegionConfig | None = None) 
     secondary = subject_bool & (ynorm > 0.38) & (sat > 0.20) & ~primary & (((b > r * 0.86) & (hue > 0.52)) | ((g > r * 0.86) & (hue > 0.20)))
     if np.any(subject_bool):
         subject_lum = lum[subject_bool]
-        low_cut = float(np.percentile(subject_lum, 34))
-        mid_cut = float(np.percentile(subject_lum, 48))
         high_cut = float(np.percentile(subject_lum, 78))
     else:
-        low_cut = 70.0
-        mid_cut = 110.0
         high_cut = 200.0
 
     subject_pixels = max(1, int(subject_bool.sum()))
