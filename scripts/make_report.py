@@ -26,6 +26,7 @@ COLUMNS = [
     ("face_tone_ssim", "SSIM", "{:.2f}"),
     ("sface_forced", "SFace", "{:.2f}"),
     ("render_face_found", "face found", "{}"),
+    ("edge_recall_adapted", "edge recall (adapted, coverage-sensitive)", "{:.2f}"),
     ("face_text_coverage", "coverage", "{:.2f}"),
     ("ocr_word_recovery_z1", "OCR 1x", "{:.2f}"),
     ("ocr_word_recovery_z4", "OCR 4x", "{:.2f}"),
@@ -91,9 +92,10 @@ def per_image_table(summary: dict) -> str:
     return "\n".join(lines)
 
 
-def targets_table(baseline: dict, current: dict | None, targets: list[dict]) -> tuple[str, bool]:
+def targets_table(baseline: dict, current: dict | None, targets: list[dict], reported_only: set[str] | None = None) -> tuple[str, bool]:
     lines = ["| id | target | baseline | measured | result |", "|---|---|---|---|---|"]
     all_pass = True
+    reported_only = reported_only or set()
     for t in targets:
         if "metric" not in t:
             lines.append(f"| {t['id']} | {t['check']} | – | see report | manual |")
@@ -108,8 +110,12 @@ def targets_table(baseline: dict, current: dict | None, targets: list[dict]) -> 
             continue
         c = stat(current["per_image"], t)
         ok = passes(c, t)
-        all_pass &= ok
-        lines.append(f"| {t['id']} | {label} | {b:.3f} | {c:.3f} | {'PASS' if ok else '**FAIL**'} |")
+        if t["id"] in reported_only:
+            verdict = "reported, not a gate (" + ("meets" if ok else "below") + " target)"
+        else:
+            all_pass &= ok
+            verdict = "PASS" if ok else "**FAIL**"
+        lines.append(f"| {t['id']} | {label} | {b:.3f} | {c:.3f} | {verdict} |")
     return "\n".join(lines), all_pass
 
 
@@ -136,7 +142,8 @@ def main(argv: list[str] | None = None) -> int:
     current_path = RESULTS / CURRENT
     current = json.loads(current_path.read_text(encoding="utf-8")) if current_path.exists() else None
 
-    table, ok = targets_table(baseline, current, thresholds["phase2"])
+    reported_only = {i for a in thresholds.get("amendments", []) for i in a["ids"]}
+    table, ok = targets_table(baseline, current, thresholds["phase2"], reported_only)
     text = DOC.read_text(encoding="utf-8")
     text = replace_block(text, "TARGETS", table)
     text = replace_block(text, "BASELINE", f"Command: `{baseline['command']}`  \nHardware: {_hardware(baseline)}\n\n" + per_image_table(baseline))

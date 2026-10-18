@@ -102,6 +102,7 @@ AGG_KEYS = [
     "head_tone_r",
     "sface_forced",
     "render_face_found",
+    "edge_recall_adapted",
     "ocr_word_recovery_z1",
     "ocr_word_recovery_z4",
     "ocr_word_recovery_face_z4",
@@ -163,7 +164,7 @@ def main() -> None:
             info = engine_info(out_dir)
             row.update(info)
             row["mask_warnings_rendered"] = bool(info.get("mask_warnings"))
-            row.update(evaluate_svg(image, svg))
+            row.update(evaluate_svg(image, svg, subject_mask=out_dir / "mask.png"))
         except Exception as exc:  # a failed render is a published result, not a crash
             row["render_seconds"] = round(time.perf_counter() - start, 3)
             row["error"] = f"{type(exc).__name__}: {exc}"

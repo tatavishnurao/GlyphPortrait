@@ -20,6 +20,10 @@ docs/evaluation.md):
   percentile of curvature x font size, and the share of text running
   right-to-left (upside down).
 * Coverage: share of face-box pixels within face_width/40 px of ink.
+* Edge recall (adapted, coverage-sensitive): the lane engine's
+  identity_edge_recall formula, with every text-bearing path counted as a
+  "feature lane" and the engine's own subject mask. Denser coverage raises it
+  by itself, so it is reported, never compared with the lane engine's figure.
 """
 
 from __future__ import annotations
@@ -116,7 +120,27 @@ def geometry_metrics(runs: list[TextRun]) -> dict[str, float]:
     }
 
 
-def evaluate_svg(source_path: Path, svg_path: Path, ocr_max_words: int = 300) -> dict[str, Any]:
+def adapted_edge_recall(source_rgb: np.ndarray, runs: list[TextRun], subject: np.ndarray) -> float:
+    """identity_edge_recall (semantic_micrography/metrics.py) with all text paths as feature lanes."""
+    gray = cv2.cvtColor(source_rgb, cv2.COLOR_RGB2GRAY)
+    edges = cv2.dilate(cv2.Canny(cv2.equalizeHist(gray), 70, 150), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    lanes = np.zeros(subject.shape, np.uint8)
+    for run in runs:
+        if run.words:
+            cv2.polylines(lanes, [run.points.astype(np.int32)], False, 255, 9, cv2.LINE_AA)
+    ys, xs = np.nonzero(subject)
+    if xs.size == 0:
+        return 0.0
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+    width, height = x1 - x0 + 1, y1 - y0 + 1
+    zone = np.zeros_like(subject)
+    zone[int(y0 + 0.08 * height) : int(y0 + 0.70 * height), int(x0 + 0.12 * width) : int(x0 + 0.88 * width)] = True
+    face_subject = zone & subject
+    support = cv2.dilate(((edges > 0) & face_subject).astype(np.uint8) * 255, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+    return float(((lanes > 0) & face_subject & support).sum() / max(int(support.sum()), 1))
+
+
+def evaluate_svg(source_path: Path, svg_path: Path, ocr_max_words: int = 300, subject_mask: Path | None = None) -> dict[str, Any]:
     from PIL import Image
 
     render = rasterize_svg(svg_path, zoom=1.0)
@@ -125,6 +149,10 @@ def evaluate_svg(source_path: Path, svg_path: Path, ocr_max_words: int = 300) ->
     runs = parse_svg_text(svg_path)
     out: dict[str, Any] = {"canvas": [w, h], "text_runs": len(runs), "words_placed": sum(len(r.words) for r in runs)}
     out.update(geometry_metrics(runs))
+
+    if subject_mask is not None and subject_mask.exists():
+        subject = np.array(Image.open(subject_mask).convert("L").resize((w, h), Image.Resampling.NEAREST)) > 127
+        out["edge_recall_adapted"] = adapted_edge_recall(source, runs, subject)
 
     ink = (_luma(render) > INK_THRESHOLD).astype(np.uint8)
     out["ink_share_canvas"] = float(ink.mean())
