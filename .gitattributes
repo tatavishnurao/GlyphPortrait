@@ -1,0 +1,9 @@
+# Normalize line endings: the repo is LF; Windows checkouts must not show CRLF-only diffs.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary
+*.onnx binary
+*.ttf binary
