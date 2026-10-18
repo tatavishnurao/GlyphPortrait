@@ -1,0 +1,290 @@
+{
+  "long_edge": 1400,
+  "images": [
+    {
+      "id": "astronaut_collins",
+      "file": "images/astronaut_collins.jpg",
+      "commons_title": "File:Commander Eileen Collins - GPN-2000-001177.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Commander_Eileen_Collins_-_GPN-2000-001177.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Commander_Eileen_Collins_-_GPN-2000-001177.jpg/1920px-Commander_Eileen_Collins_-_GPN-2000-001177.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Robert Markowitz",
+      "original_size": [
+        2615,
+        3269
+      ],
+      "tags": [
+        "color",
+        "busy_background",
+        "mask_hard"
+      ],
+      "sha256": "b049ec4f9693563ea626cf89df38d67f96f402eae999c79286f5e7590b4d8984"
+    },
+    {
+      "id": "mae_jemison",
+      "file": "images/mae_jemison.jpg",
+      "commons_title": "File:Mae Carol Jemison.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Mae_Carol_Jemison.jpg/1920px-Mae_Carol_Jemison.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "NASA",
+      "original_size": [
+        6204,
+        7755
+      ],
+      "tags": [
+        "color",
+        "studio"
+      ],
+      "sha256": "ce4b1e31b9e5e625d6792aeedf45b056dff0eaf5e26f324197943c204e355bc7"
+    },
+    {
+      "id": "guion_bluford",
+      "file": "images/guion_bluford.jpg",
+      "commons_title": "File:Guion Bluford.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Guion_Bluford.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Guion_Bluford.jpg/1920px-Guion_Bluford.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "NASA; retouched by Cofeeandcrumbs",
+      "original_size": [
+        6625,
+        8281
+      ],
+      "tags": [
+        "color",
+        "studio"
+      ],
+      "sha256": "f2b31eda70cb791146c3c27907261d8b3af06486c237bc4b341dbfc871efc18c"
+    },
+    {
+      "id": "kalpana_chawla",
+      "file": "images/kalpana_chawla.jpg",
+      "commons_title": "File:Kalpana Chawla, NASA photo portrait in orange suit.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kalpana_Chawla,_NASA_photo_portrait_in_orange_suit.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Kalpana_Chawla%2C_NASA_photo_portrait_in_orange_suit.jpg/1920px-Kalpana_Chawla%2C_NASA_photo_portrait_in_orange_suit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "NASA",
+      "original_size": [
+        2400,
+        3000
+      ],
+      "tags": [
+        "color",
+        "studio"
+      ],
+      "sha256": "1b708acc991ccbdd6514a3e453ea3a1ccfdad13ce6cf19e77fecd6af470229f9"
+    },
+    {
+      "id": "barack_obama",
+      "file": "images/barack_obama.jpg",
+      "commons_title": "File:President Barack Obama.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/President_Barack_Obama.jpg/1920px-President_Barack_Obama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Official White House Photo by Pete Souza",
+      "original_size": [
+        2687,
+        3356
+      ],
+      "tags": [
+        "color",
+        "busy_background"
+      ],
+      "sha256": "2cce3dc79170feed1ee9e324c7dddacd288de9b294b7c3a98a9b12607208291d"
+    },
+    {
+      "id": "michelle_obama",
+      "file": "images/michelle_obama.jpg",
+      "commons_title": "File:Michelle Obama 2013 official portrait.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Michelle_Obama_2013_official_portrait.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Michelle_Obama_2013_official_portrait.jpg/1920px-Michelle_Obama_2013_official_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Official White House Photo by Chuck Kennedy",
+      "original_size": [
+        2722,
+        4096
+      ],
+      "tags": [
+        "color",
+        "busy_background"
+      ],
+      "sha256": "c59ad1e84d6cfebb63abe591dca0e81fd4fe78b266fb03d8024d8167ab218095"
+    },
+    {
+      "id": "abraham_lincoln",
+      "file": "images/abraham_lincoln.jpg",
+      "commons_title": "File:Abraham Lincoln O-77 matte collodion print.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Abraham_Lincoln_O-77_matte_collodion_print.jpg/1920px-Abraham_Lincoln_O-77_matte_collodion_print.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Alexander Gardner",
+      "original_size": [
+        2200,
+        2835
+      ],
+      "tags": [
+        "bw",
+        "historic"
+      ],
+      "sha256": "029f98f1c19ebaf3459c556babbf82974bdd4c3f433cc8ea61527116212fa9b3"
+    },
+    {
+      "id": "frederick_douglass",
+      "file": "images/frederick_douglass.jpg",
+      "commons_title": "File:Frederick Douglass (circa 1879).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Frederick_Douglass_(circa_1879).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Frederick_Douglass_%28circa_1879%29.jpg/1920px-Frederick_Douglass_%28circa_1879%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "George Kendall Warren",
+      "original_size": [
+        2089,
+        3000
+      ],
+      "tags": [
+        "bw",
+        "historic"
+      ],
+      "sha256": "ea1d12e2e8b7e1f0cab18bd86201d2c929363206db05ef920bd009c01b71f000"
+    },
+    {
+      "id": "albert_einstein",
+      "file": "images/albert_einstein.jpg",
+      "commons_title": "File:Einstein 1921 by F Schmutzer - restoration.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Einstein_1921_by_F_Schmutzer_-_restoration.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Einstein_1921_by_F_Schmutzer_-_restoration.jpg/1920px-Einstein_1921_by_F_Schmutzer_-_restoration.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Ferdinand Schmutzer / Adam Cuerden",
+      "original_size": [
+        2523,
+        3313
+      ],
+      "tags": [
+        "bw",
+        "historic"
+      ],
+      "sha256": "5e536acc1cf1822d8d1a0e1940bf1dd4996ad2ae12cbf612f319ba574cb051ac"
+    },
+    {
+      "id": "marie_curie",
+      "file": "images/marie_curie.jpg",
+      "commons_title": "File:Marie Curie c. 1920s.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg",
+      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Marie_Curie_c._1920s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+      "license": "Public domain",
+      "author": "Henri Manuel",
+      "original_size": [
+        1549,
+        2105
+      ],
+      "tags": [
+        "bw",
+        "historic"
+      ],
+      "sha256": "e2015444a1565e41499b627e90b140b5c06ef8d1d2d0f8f5563b6e90a02eb38c"
+    },
+    {
+      "id": "harriet_tubman",
+      "file": "images/harriet_tubman.jpg",
+      "commons_title": "File:Harriet Tubman by Squyer, NPG, c1885.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Harriet_Tubman_by_Squyer,_NPG,_c1885.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Harriet_Tubman_by_Squyer%2C_NPG%2C_c1885.jpg/1920px-Harriet_Tubman_by_Squyer%2C_NPG%2C_c1885.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Photographer: Horatio Seymour Squyer, 1848 - 18 Dec 1905",
+      "original_size": [
+        3030,
+        4040
+      ],
+      "tags": [
+        "bw",
+        "historic"
+      ],
+      "sha256": "fa1fafeb41ea9d479267b2af30f443174e5955edf97dc9cf56db906745ff5b5d"
+    },
+    {
+      "id": "migrant_mother",
+      "file": "images/migrant_mother.jpg",
+      "commons_title": "File:Lange-MigrantMother02.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lange-MigrantMother02.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Lange-MigrantMother02.jpg/1920px-Lange-MigrantMother02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Dorothea Lange",
+      "original_size": [
+        6205,
+        8066
+      ],
+      "tags": [
+        "bw",
+        "occlusion",
+        "busy_background"
+      ],
+      "sha256": "7559a156819a08eb3960e8f2e083ef7dab2e4e99a5cadc02c089417012f4c0b9"
+    },
+    {
+      "id": "mona_lisa",
+      "file": "images/mona_lisa.jpg",
+      "commons_title": "File:Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/1920px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Leonardo da Vinci",
+      "original_size": [
+        7479,
+        11146
+      ],
+      "tags": [
+        "painting"
+      ],
+      "sha256": "c75e6205d727708524f043afc32c83b239e07c3e713e819de1b647a13720c68d"
+    },
+    {
+      "id": "pearl_earring",
+      "file": "images/pearl_earring.jpg",
+      "commons_title": "File:1665 Girl with a Pearl Earring.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/1920px-1665_Girl_with_a_Pearl_Earring.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Johannes Vermeer",
+      "original_size": [
+        12285,
+        14550
+      ],
+      "tags": [
+        "painting",
+        "dark_background",
+        "three_quarter"
+      ],
+      "sha256": "d55ca4bfa17c22e47c6dc6ef31e9a0f2b922d3e60336c4a4128e6702f8f5e149"
+    },
+    {
+      "id": "van_gogh",
+      "file": "images/van_gogh.jpg",
+      "commons_title": "File:Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg/1920px-Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_%28454045%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Vincent van Gogh",
+      "original_size": [
+        4747,
+        6000
+      ],
+      "tags": [
+        "painting",
+        "textured"
+      ],
+      "sha256": "08176ba393969dcda091c3058a2a88cea274bf28cdb30f531428740d7035ad97"
+    },
+    {
+      "id": "vishnu",
+      "file": "images/vishnu.jpg",
+      "source": "Repository owner's own photo",
+      "license": "Own photo of the repository owner, published in this repository with the owner's permission",
+      "author": "Tata Vishnu Rao",
+      "tags": [
+        "color",
+        "plain_background",
+        "own"
+      ],
+      "sha256": "d1ccdf0bc538f7a73fd6bbf156cf35b5e8046debd37b955976617c4daee99441"
+    }
+  ]
+}

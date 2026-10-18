@@ -8,3 +8,5 @@ reference_img/goku*.jpg
 examples/outputs/*.png
 !examples/outputs/demo_*.png
 !examples/previews/demo_*.png
+outputs/eval/
+data/dev/images/

@@ -1,0 +1,73 @@
+{
+  "long_edge": 1400,
+  "images": [
+    {
+      "id": "sally_ride",
+      "file": "images/sally_ride.jpg",
+      "commons_title": "File:Sally Ride (1984).jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Sally_Ride_(1984).jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Sally_Ride_%281984%29.jpg/1920px-Sally_Ride_%281984%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "NASA; retouched by Coffeeandcrumbs",
+      "original_size": [
+        2790,
+        3487
+      ],
+      "tags": [
+        "color",
+        "studio"
+      ]
+    },
+    {
+      "id": "ellen_ochoa",
+      "file": "images/ellen_ochoa.jpg",
+      "commons_title": "File:Ellen Ochoa.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ellen_Ochoa.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Ellen_Ochoa.jpg/1920px-Ellen_Ochoa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "NASA",
+      "original_size": [
+        3256,
+        4072
+      ],
+      "tags": [
+        "color",
+        "studio"
+      ]
+    },
+    {
+      "id": "sunita_williams",
+      "file": "images/sunita_williams.jpg",
+      "commons_title": "File:Sunita Williams.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Sunita_Williams.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Sunita_Williams.jpg/1920px-Sunita_Williams.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "NASA",
+      "original_size": [
+        2400,
+        3000
+      ],
+      "tags": [
+        "color",
+        "studio"
+      ]
+    },
+    {
+      "id": "neil_armstrong",
+      "file": "images/neil_armstrong.jpg",
+      "commons_title": "File:Neil Armstrong pose.jpg",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Neil_Armstrong_pose.jpg",
+      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Neil_Armstrong_pose.jpg/1920px-Neil_Armstrong_pose.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "license": "Public domain",
+      "author": "Unknown author Unknown author",
+      "original_size": [
+        3300,
+        4125
+      ],
+      "tags": [
+        "color",
+        "busy_background"
+      ]
+    }
+  ]
+}
