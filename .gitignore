@@ -1,12 +1,27 @@
-.codex/
-inferenceimg/
+# Python
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+.venv/
 .pytest_cache/
 .mypy_cache/
-reference_img/goku*.jpg
-examples/outputs/*.png
-!examples/outputs/demo_*.png
-!examples/previews/demo_*.png
-outputs/eval/
+.ruff_cache/
+.codex/
+
+# Local-only material: reference images, studies and everything derived from
+# them. Never commit Michael Jordan or other third-party images or renders.
+local/
+reference_img/
+scratch/
+studies/
+inferenceimg/
+*[Jj]ordan*
+*JORDAN*
+*[Gg]oku*
+micrography_implementation/
+
+# Generated renders (the published gallery lives in docs/gallery/)
+outputs/
 data/dev/images/
