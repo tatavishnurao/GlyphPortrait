@@ -63,6 +63,7 @@ image. A failed render scores 0 on every metric.
 | P2.3a | mean(sface_forced) >= 0.2 | -0.052 | 0.010 | reported, not a gate (below target) |
 | P2.3b | count_ge(sface_forced ≥ 0.363) >= 4 | 0.000 | 0.000 | reported, not a gate (below target) |
 | P2.4 | count_true(render_face_found) >= 8 | 0.000 | 6.000 | **FAIL** |
+| P2.4b | count_true(render_face_found_blur) >= 8 | not measured | 10.000 | PASS |
 | P2.5 | mean(face_text_coverage) >= 0.85 | 0.330 | 0.914 | PASS |
 | P2.6 | mean(ocr_word_recovery_z4) >= 0.7 | 0.723 | 0.893 | PASS |
 | P2.7 | mean(ocr_word_recovery_face_z4) >= 0.6 | 0.731 | 0.852 | PASS |
@@ -80,24 +81,24 @@ image. A failed render scores 0 on every metric.
 Command: `python scripts/evaluate.py --engine streamlines`  
 Hardware: Intel(R) Core(TM) i7-14650HX (24 threads, 7.6 GB RAM), Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39, Python 3.12.12, OpenCV 5.0.0
 
-| image | tags | mask | tone r | SSIM | SFace | face found | edge recall (adapted, coverage-sensitive) | coverage | OCR 1x | OCR 4x | curv p95 | seconds |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| astronaut_collins | color, busy_background, mask_hard | pphumanseg+grabcut | 0.68 | 0.54 | -0.10 | yes | 0.92 | 0.93 | 0.05 | 0.87 | 0.14 | 5.5 |
-| mae_jemison | color, studio | pphumanseg+grabcut | 0.79 | 0.58 | -0.09 | yes | 0.89 | 0.94 | 0.12 | 0.86 | 0.13 | 3.9 |
-| guion_bluford | color, studio | pphumanseg+grabcut | 0.83 | 0.59 | 0.10 | yes | 0.90 | 0.92 | 0.11 | 0.79 | 0.14 | 3.4 |
-| kalpana_chawla | color, studio | pphumanseg+grabcut | 0.82 | 0.59 | 0.11 | no | 0.85 | 0.94 | 0.21 | 0.92 | 0.13 | 3.7 |
-| barack_obama | color, busy_background | pphumanseg+grabcut | 0.80 | 0.69 | 0.07 | yes | 0.69 | 0.90 | 0.05 | 0.94 | 0.12 | 2.7 |
-| michelle_obama | color, busy_background | pphumanseg+grabcut | 0.89 | 0.69 | 0.15 | no | 0.80 | 0.93 | 0.10 | 0.95 | 0.13 | 3.0 |
-| abraham_lincoln | bw, historic | pphumanseg+grabcut | 0.83 | 0.61 | 0.02 | no | 0.57 | 0.90 | 0.59 | 0.89 | 0.15 | 2.4 |
-| frederick_douglass | bw, historic | pphumanseg+grabcut | 0.85 | 0.68 | 0.02 | no | 0.75 | 0.92 | 0.31 | 0.90 | 0.11 | 4.5 |
-| albert_einstein | bw, historic | pphumanseg+grabcut | 0.83 | 0.64 | -0.02 | no | 0.88 | 0.87 | 0.00 | 0.94 | 0.12 | 2.8 |
-| marie_curie | bw, historic | pphumanseg+grabcut | 0.89 | 0.65 | 0.05 | no | 0.59 | 0.91 | 0.53 | 0.93 | 0.14 | 2.7 |
-| harriet_tubman | bw, historic | pphumanseg+grabcut | 0.62 | 0.66 | 0.06 | yes | 0.96 | 0.91 | 0.00 | 0.82 | 0.09 | 6.5 |
-| migrant_mother | bw, occlusion, busy_background | pphumanseg+grabcut | 0.80 | 0.65 | 0.00 | no | 0.76 | 0.94 | 0.37 | 0.80 | 0.16 | 3.8 |
-| mona_lisa | painting | pphumanseg+grabcut | 0.88 | 0.67 | 0.07 | yes | 0.82 | 0.97 | 0.03 | 0.96 | 0.12 | 3.1 |
-| pearl_earring | painting, dark_background, three_quarter | pphumanseg+grabcut | 0.85 | 0.71 | -0.16 | no | 0.63 | 0.87 | 0.46 | 0.90 | 0.13 | 2.5 |
-| van_gogh | painting, textured | pphumanseg+grabcut | 0.85 | 0.74 | -0.09 | no | 0.43 | 0.89 | 0.77 | 0.90 | 0.15 | 2.4 |
-| vishnu | color, plain_background, own | pphumanseg+grabcut | 0.55 | 0.66 | -0.03 | no | 0.57 | 0.90 | 0.08 | 0.93 | 0.11 | 2.2 |
+| image | tags | mask | tone r | SSIM | SFace | face found | face found (blur) | edge recall (adapted, coverage-sensitive) | coverage | OCR 1x | OCR 4x | curv p95 | seconds |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| astronaut_collins | color, busy_background, mask_hard | pphumanseg+grabcut | 0.68 | 0.54 | -0.10 | yes | yes | 0.92 | 0.93 | 0.05 | 0.87 | 0.14 | 5.5 |
+| mae_jemison | color, studio | pphumanseg+grabcut | 0.79 | 0.58 | -0.09 | yes | yes | 0.89 | 0.94 | 0.12 | 0.86 | 0.13 | 3.9 |
+| guion_bluford | color, studio | pphumanseg+grabcut | 0.83 | 0.59 | 0.10 | yes | no | 0.90 | 0.92 | 0.11 | 0.79 | 0.14 | 3.4 |
+| kalpana_chawla | color, studio | pphumanseg+grabcut | 0.82 | 0.59 | 0.11 | no | no | 0.85 | 0.94 | 0.21 | 0.92 | 0.13 | 3.7 |
+| barack_obama | color, busy_background | pphumanseg+grabcut | 0.80 | 0.69 | 0.07 | yes | yes | 0.69 | 0.90 | 0.05 | 0.94 | 0.12 | 2.7 |
+| michelle_obama | color, busy_background | pphumanseg+grabcut | 0.89 | 0.69 | 0.15 | no | yes | 0.80 | 0.93 | 0.10 | 0.95 | 0.13 | 3.0 |
+| abraham_lincoln | bw, historic | pphumanseg+grabcut | 0.83 | 0.61 | 0.02 | no | no | 0.57 | 0.90 | 0.59 | 0.89 | 0.15 | 2.4 |
+| frederick_douglass | bw, historic | pphumanseg+grabcut | 0.85 | 0.68 | 0.02 | no | yes | 0.75 | 0.92 | 0.31 | 0.90 | 0.11 | 4.5 |
+| albert_einstein | bw, historic | pphumanseg+grabcut | 0.83 | 0.64 | -0.02 | no | no | 0.88 | 0.87 | 0.00 | 0.94 | 0.12 | 2.8 |
+| marie_curie | bw, historic | pphumanseg+grabcut | 0.89 | 0.65 | 0.05 | no | yes | 0.59 | 0.91 | 0.53 | 0.93 | 0.14 | 2.7 |
+| harriet_tubman | bw, historic | pphumanseg+grabcut | 0.62 | 0.66 | 0.06 | yes | yes | 0.96 | 0.91 | 0.00 | 0.82 | 0.09 | 6.5 |
+| migrant_mother | bw, occlusion, busy_background | pphumanseg+grabcut | 0.80 | 0.65 | 0.00 | no | yes | 0.76 | 0.94 | 0.37 | 0.80 | 0.16 | 3.8 |
+| mona_lisa | painting | pphumanseg+grabcut | 0.88 | 0.67 | 0.07 | yes | yes | 0.82 | 0.97 | 0.03 | 0.96 | 0.12 | 3.1 |
+| pearl_earring | painting, dark_background, three_quarter | pphumanseg+grabcut | 0.85 | 0.71 | -0.16 | no | no | 0.63 | 0.87 | 0.46 | 0.90 | 0.13 | 2.5 |
+| van_gogh | painting, textured | pphumanseg+grabcut | 0.85 | 0.74 | -0.09 | no | no | 0.43 | 0.89 | 0.77 | 0.90 | 0.15 | 2.4 |
+| vishnu | color, plain_background, own | pphumanseg+grabcut | 0.55 | 0.66 | -0.03 | no | yes | 0.57 | 0.90 | 0.08 | 0.93 | 0.11 | 2.2 |
 <!-- END CURRENT -->
 
 ## Why P2.4 (face found in the render) fails
@@ -148,6 +149,10 @@ images, then run once with and once without the wash on the holdout. Kept only i
 improves P2.4 or P2.4b count without lowering tone r, and 4x OCR (mean word recovery) falls by no more
 than 0.02. Otherwise reverted and recorded here as a failed attempt.
 
+**Measurement log.** P2.4b was first computed on the 16 development images after the commit above
+(`rescore` of the existing renders, no re-render): 10/16 detected, PASS on the development set. That is
+a development number only. The holdout is where P2.4b counts.
+
 ## Choice of default eye guides
 
 Compared on the 16 evaluation images on deterministic code (rings + gap-fill,
@@ -179,22 +184,22 @@ comparable with later timings.
 Command: `python scripts/evaluate.py --engine lanes --tag baseline`  
 Hardware: Intel(R) Core(TM) i7-14650HX (24 threads, 7.6 GB RAM), Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39, Python 3.12.12, OpenCV 5.0.0
 
-| image | tags | mask | tone r | SSIM | SFace | face found | edge recall (adapted, coverage-sensitive) | coverage | OCR 1x | OCR 4x | curv p95 | seconds |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| astronaut_collins | color, busy_background, mask_hard | auto ⚠ | 0.18 | 0.28 | -0.16 | no | n/a | 0.31 | 0.67 | 0.72 | 0.00 | 38.5 |
-| mae_jemison | color, studio | auto ⚠ | 0.02 | 0.24 | -0.09 | no | n/a | 0.35 | 0.80 | 0.83 | 0.00 | 17.8 |
-| guion_bluford | color, studio | auto ⚠ | 0.21 | 0.34 | -0.03 | no | n/a | 0.26 | 0.72 | 0.74 | 0.00 | 15.4 |
-| kalpana_chawla | color, studio | auto ⚠ | -0.23 | 0.18 | -0.02 | no | n/a | 0.21 | 0.73 | 0.76 | 0.00 | 17.2 |
-| barack_obama | color, busy_background | auto ⚠ | 0.08 | 0.36 | 0.06 | no | n/a | 0.56 | 0.73 | 0.79 | 0.00 | 13.3 |
-| michelle_obama | color, busy_background | auto ⚠ | -0.20 | 0.22 | 0.05 | no | n/a | 0.28 | 0.75 | 0.73 | 0.00 | 11.1 |
-| abraham_lincoln | bw, historic | auto ⚠ | 0.14 | 0.13 | 0.01 | no | n/a | 0.44 | 0.66 | 0.68 | 0.00 | 43.1 |
-| frederick_douglass | bw, historic | auto ⚠ | -0.11 | 0.18 | -0.16 | no | n/a | 0.34 | 0.72 | 0.73 | 0.00 | 17.6 |
-| albert_einstein | bw, historic | auto ⚠ | -0.34 | 0.14 | 0.20 | no | n/a | 0.34 | 0.67 | 0.71 | 0.00 | 38.8 |
-| marie_curie | bw, historic | auto ⚠ | -0.20 | 0.16 | -0.06 | no | n/a | 0.30 | 0.60 | 0.62 | 0.00 | 58.4 |
-| harriet_tubman | bw, historic | auto ⚠ | -0.22 | 0.33 | -0.08 | no | n/a | 0.22 | 0.82 | 0.78 | 0.00 | 27.5 |
-| migrant_mother | bw, occlusion, busy_background | auto ⚠ | 0.09 | 0.35 | -0.01 | no | n/a | 0.26 | 0.71 | 0.74 | 0.00 | 167.3 |
-| mona_lisa | painting | auto ⚠ | -0.36 | 0.20 | -0.29 | no | n/a | 0.44 | 0.70 | 0.71 | 0.00 | 24.0 |
-| pearl_earring | painting, dark_background, three_quarter | auto ⚠ | 0.19 | 0.34 | -0.01 | no | n/a | 0.24 | 0.50 | 0.53 | 0.00 | 25.7 |
-| van_gogh | painting, textured | auto ⚠ | -0.18 | 0.29 | -0.19 | no | n/a | 0.52 | 0.70 | 0.74 | 0.00 | 40.0 |
-| vishnu | color, plain_background, own | auto ⚠ | -0.32 | 0.38 | -0.04 | no | n/a | 0.22 | 0.76 | 0.78 | 0.41 | 31.3 |
+| image | tags | mask | tone r | SSIM | SFace | face found | face found (blur) | edge recall (adapted, coverage-sensitive) | coverage | OCR 1x | OCR 4x | curv p95 | seconds |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| astronaut_collins | color, busy_background, mask_hard | auto ⚠ | 0.18 | 0.28 | -0.16 | no | n/a | n/a | 0.31 | 0.67 | 0.72 | 0.00 | 38.5 |
+| mae_jemison | color, studio | auto ⚠ | 0.02 | 0.24 | -0.09 | no | n/a | n/a | 0.35 | 0.80 | 0.83 | 0.00 | 17.8 |
+| guion_bluford | color, studio | auto ⚠ | 0.21 | 0.34 | -0.03 | no | n/a | n/a | 0.26 | 0.72 | 0.74 | 0.00 | 15.4 |
+| kalpana_chawla | color, studio | auto ⚠ | -0.23 | 0.18 | -0.02 | no | n/a | n/a | 0.21 | 0.73 | 0.76 | 0.00 | 17.2 |
+| barack_obama | color, busy_background | auto ⚠ | 0.08 | 0.36 | 0.06 | no | n/a | n/a | 0.56 | 0.73 | 0.79 | 0.00 | 13.3 |
+| michelle_obama | color, busy_background | auto ⚠ | -0.20 | 0.22 | 0.05 | no | n/a | n/a | 0.28 | 0.75 | 0.73 | 0.00 | 11.1 |
+| abraham_lincoln | bw, historic | auto ⚠ | 0.14 | 0.13 | 0.01 | no | n/a | n/a | 0.44 | 0.66 | 0.68 | 0.00 | 43.1 |
+| frederick_douglass | bw, historic | auto ⚠ | -0.11 | 0.18 | -0.16 | no | n/a | n/a | 0.34 | 0.72 | 0.73 | 0.00 | 17.6 |
+| albert_einstein | bw, historic | auto ⚠ | -0.34 | 0.14 | 0.20 | no | n/a | n/a | 0.34 | 0.67 | 0.71 | 0.00 | 38.8 |
+| marie_curie | bw, historic | auto ⚠ | -0.20 | 0.16 | -0.06 | no | n/a | n/a | 0.30 | 0.60 | 0.62 | 0.00 | 58.4 |
+| harriet_tubman | bw, historic | auto ⚠ | -0.22 | 0.33 | -0.08 | no | n/a | n/a | 0.22 | 0.82 | 0.78 | 0.00 | 27.5 |
+| migrant_mother | bw, occlusion, busy_background | auto ⚠ | 0.09 | 0.35 | -0.01 | no | n/a | n/a | 0.26 | 0.71 | 0.74 | 0.00 | 167.3 |
+| mona_lisa | painting | auto ⚠ | -0.36 | 0.20 | -0.29 | no | n/a | n/a | 0.44 | 0.70 | 0.71 | 0.00 | 24.0 |
+| pearl_earring | painting, dark_background, three_quarter | auto ⚠ | 0.19 | 0.34 | -0.01 | no | n/a | n/a | 0.24 | 0.50 | 0.53 | 0.00 | 25.7 |
+| van_gogh | painting, textured | auto ⚠ | -0.18 | 0.29 | -0.19 | no | n/a | n/a | 0.52 | 0.70 | 0.74 | 0.00 | 40.0 |
+| vishnu | color, plain_background, own | auto ⚠ | -0.32 | 0.38 | -0.04 | no | n/a | n/a | 0.22 | 0.76 | 0.78 | 0.41 | 31.3 |
 <!-- END BASELINE -->

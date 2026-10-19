@@ -104,9 +104,10 @@ def targets_table(baseline: dict, current: dict | None, targets: list[dict], rep
         label = f"{t['stat']}({t['metric']}"
         label += f" ≥ {t['threshold']})" if "threshold" in t else ")"
         label += f" {t['op']} {t['value']}"
-        b = stat(baseline["per_image"], t)
+        measured_in_baseline = any(r.get(t["metric"]) is not None for r in baseline["per_image"])
+        b = stat(baseline["per_image"], t) if measured_in_baseline else float("nan")
         if current is None:
-            lines.append(f"| {t['id']} | {label} | {b:.3f} | not run | – |")
+            lines.append(f"| {t['id']} | {label} | {'not measured' if not measured_in_baseline else format(b, '.3f')} | not run | – |")
             all_pass = False
             continue
         c = stat(current["per_image"], t)
@@ -116,7 +117,8 @@ def targets_table(baseline: dict, current: dict | None, targets: list[dict], rep
         else:
             all_pass &= ok
             verdict = "PASS" if ok else "**FAIL**"
-        lines.append(f"| {t['id']} | {label} | {b:.3f} | {c:.3f} | {verdict} |")
+        b_text = f"{b:.3f}" if measured_in_baseline else "not measured"
+        lines.append(f"| {t['id']} | {label} | {b_text} | {c:.3f} | {verdict} |")
     return "\n".join(lines), all_pass
 
 
