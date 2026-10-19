@@ -12,7 +12,7 @@ docs/evaluation.md):
   render is matched to the source's mean and standard deviation. A render
   region with blurred standard deviation under 1 grey level scores 0.
 * Identity: SFace cosine between source and render. ``sface_forced`` aligns
-  the render with the source's landmarks (same canvas); ``render_face_found``
+  the render with the source's landmarks (same canvas); ``render_face_found`` (and ``render_face_found_blur`` after a sigma = face width / 30 blur)
   says whether YuNet independently finds a face in the render (IoU > 0.3).
 * Readability: CRNN word recovery on straightened word strips (see ocr.py) at
   zoom 1 (as delivered) and zoom 4 (vector zoom).
@@ -176,6 +176,8 @@ def evaluate_svg(source_path: Path, svg_path: Path, ocr_max_words: int = 300, su
         out["sface_forced"] = embedding_cosine(src_emb, face_embedding(render, face))
         found = [f for f in detect_faces(render) if box_iou(f.box, face.box) > 0.3]
         out["render_face_found"] = bool(found)
+        blurred = cv2.GaussianBlur(render, (0, 0), max(1.0, fw / 30))  # pre-registered P2.4b: the tone metric's blur
+        out["render_face_found_blur"] = any(box_iou(f.box, face.box) > 0.3 for f in detect_faces(blurred))
         out["sface_detected"] = embedding_cosine(src_emb, face_embedding(render, found[0])) if found else None
 
         def in_face(cx: float, cy: float) -> bool:

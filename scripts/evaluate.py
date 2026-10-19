@@ -2,6 +2,7 @@
 
     python scripts/evaluate.py --engine streamlines            # public set -> data/eval/results/
     python scripts/evaluate.py --engine lanes --tag baseline    # the pre-existing engine
+    python scripts/evaluate.py --engine streamlines --set holdout --tag base  # fresh holdout, no report rewrite
     python scripts/evaluate.py --engine streamlines --set local # local-only set, results stay in local/
 
 Renders go to outputs/eval/<engine>/<tag>/ (git-ignored). The summary JSON
@@ -28,6 +29,7 @@ from glyphforge.evaluation.metrics import evaluate_svg  # noqa: E402
 
 SETS = {
     "public": ROOT / "data" / "eval",
+    "holdout": ROOT / "data" / "holdout",
     "local": ROOT / "local" / "eval",
 }
 WORDS = (ROOT / "data" / "eval" / "words.txt").read_text(encoding="utf-8")
@@ -57,10 +59,13 @@ def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
     return out_dir / "current_best.svg"
 
 
+WASH = 0.0  # set by --wash; the streamline engine's tonal wash under the text
+
+
 def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.streamline.pipeline import RenderOptions, render_portrait
 
-    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed))
+    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH))
     return result.svg_path
 
 
@@ -102,6 +107,7 @@ AGG_KEYS = [
     "head_tone_r",
     "sface_forced",
     "render_face_found",
+    "render_face_found_blur",
     "edge_recall_adapted",
     "ocr_word_recovery_z1",
     "ocr_word_recovery_z4",
@@ -129,14 +135,18 @@ def main() -> None:
     parser.add_argument("--tag", default="current")
     parser.add_argument("--only", nargs="*", help="Restrict to these image ids.")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument("--wash", type=float, default=0.0, help="Streamline engine: peak brightness of the tonal wash under the text (0 = off).")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument("--rescore", action="store_true", help="Re-score existing renders (after a harness fix); keeps their render_seconds.")
     args = parser.parse_args()
 
+    global WASH
+    WASH = args.wash
     set_dir = SETS[args.image_set]
     manifest = json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))
-    out_root = (ROOT / "outputs" / "eval" if args.image_set == "public" else ROOT / "local" / "outputs" / "eval") / args.engine / args.tag
-    results_dir = (set_dir / "results") if args.image_set == "public" else (ROOT / "local" / "eval" / "results")
+    out_base = {"public": ROOT / "outputs" / "eval", "holdout": ROOT / "outputs" / "eval-holdout", "local": ROOT / "local" / "outputs" / "eval"}[args.image_set]
+    out_root = out_base / args.engine / args.tag
+    results_dir = (ROOT / "local" / "eval" / "results") if args.image_set == "local" else (set_dir / "results")
     previous: dict[str, dict[str, object]] = {}
     if args.rescore:
         old = json.loads((results_dir / f"{args.engine}_{args.tag}.json").read_text(encoding="utf-8"))

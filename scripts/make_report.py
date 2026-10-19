@@ -26,6 +26,7 @@ COLUMNS = [
     ("face_tone_ssim", "SSIM", "{:.2f}"),
     ("sface_forced", "SFace", "{:.2f}"),
     ("render_face_found", "face found", "{}"),
+    ("render_face_found_blur", "face found (blur)", "{}"),
     ("edge_recall_adapted", "edge recall (adapted, coverage-sensitive)", "{:.2f}"),
     ("face_text_coverage", "coverage", "{:.2f}"),
     ("ocr_word_recovery_z1", "OCR 1x", "{:.2f}"),
@@ -39,7 +40,7 @@ def _value(row: dict, metric: str):
     """Per-image value under the failed-render policy (failures score 0 / False)."""
     v = row.get(metric)
     if row.get("error") and v is None:
-        return False if metric in ("render_face_found", "mask_warnings_rendered") else 0.0
+        return False if metric in ("render_face_found", "render_face_found_blur", "mask_warnings_rendered") else 0.0
     return v
 
 
