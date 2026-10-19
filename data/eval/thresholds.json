@@ -11,6 +11,7 @@
     {"id": "P2.3a", "metric": "sface_forced", "stat": "mean", "op": ">=", "value": 0.20, "why": "face-recognition embedding moves toward the sitter [baseline -0.052]"},
     {"id": "P2.3b", "metric": "sface_forced", "stat": "count_ge", "threshold": 0.363, "op": ">=", "value": 4, "why": "OpenCV's same-identity SFace cosine on at least a quarter of faces [baseline 0/16]"},
     {"id": "P2.4", "metric": "render_face_found", "stat": "count_true", "op": ">=", "value": 8, "why": "an off-the-shelf detector finds a face in the artwork [baseline 0/16]"},
+    {"id": "P2.4b", "metric": "render_face_found_blur", "stat": "count_true", "op": ">=", "value": 8, "registered": "2026-10-19", "why": "face detected in the render at viewing blur (Gaussian sigma = source face width / 30, the tone-metric blur). Pre-registered before any measurement of this metric; the first measurement is on the fresh holdout. Reported next to P2.4, never instead of it"},
     {"id": "P2.5", "metric": "face_text_coverage", "stat": "mean", "op": ">=", "value": 0.85, "why": "the face is made of text, not holes [baseline 0.330]"},
     {"id": "P2.6", "metric": "ocr_word_recovery_z4", "stat": "mean", "op": ">=", "value": 0.70, "why": "readability at 4x zoom may not fall meaningfully below baseline [baseline 0.723]"},
     {"id": "P2.7", "metric": "ocr_word_recovery_face_z4", "stat": "mean", "op": ">=", "value": 0.60, "why": "words inside the face stay readable when zoomed [baseline 0.731]"},
@@ -39,6 +40,9 @@
   "amendments": [
     {"date": "2026-10-18", "by": "repository owner", "ids": ["P2.3a", "P2.3b"],
      "change": "SFace is reported, not a gate. Threshold values above are unchanged and still shown.",
-     "reason": "An ideal line-screen of the tone map (no glyphs) scored SFace -0.18 to +0.03 on the dev images, so the metric does not track line-based portraits. Decided by the owner before the new engine was run on the evaluation set."}
+     "reason": "An ideal line-screen of the tone map (no glyphs) scored SFace -0.18 to +0.03 on the dev images, so the metric does not track line-based portraits. Decided by the owner before the new engine was run on the evaluation set."},
+    {"date": "2026-10-19", "by": "repository owner", "ids": [],
+     "change": "P2.4 (6/16 vs 8) is accepted as a FAIL and published unchanged. The 16-image set is now the development set. P2.4b added (see phase2). A fresh 16-image holdout is built and frozen before any score on it is looked at.",
+     "reason": "P2.4 measures a detector on 1x text art; thin strokes hide the low-frequency face. Blur makes the metric meaningful but must not replace it."}
   ]
 }

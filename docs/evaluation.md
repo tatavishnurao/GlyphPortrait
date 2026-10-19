@@ -124,6 +124,30 @@ vs 5, tone r 0.786 vs 0.790 on the same code, and it regressed 7 images.
 Counting a face as found only after blurring would redefine the committed
 target after seeing results, so it is reported here and not used to pass P2.4.
 
+## Pre-registrations (2026-10-19)
+
+Written and committed **before** the metrics below were computed for any image.
+
+**Status of P2.4.** P2.4 (face found in the unmodified 1x render, 6/16 vs target 8) is accepted as a
+FAIL and published as is. The 16 images in `data/eval/` are now the *development set*: they were used
+to choose the eye guides and to reject a face boost, so no generalisation claim is made from them.
+
+**P2.4b, face detected at viewing blur.** The same detector, the same IoU > 0.3 match against the
+source face box, applied to the render after a Gaussian blur with sigma = source face width / 30,
+i.e. the blur the tone metric and the contact sheet already use. No contrast normalisation. Target:
+detected on at least 8 of 16, the same count as P2.4. The sigma was fixed by that reuse, not by looking
+at detection rates; the earlier diagnostic tried fw/80, fw/40 and fw/20 on the dev set and never fw/30.
+It is reported next to P2.4 everywhere and never counted instead of it.
+
+**Fresh holdout.** 16 CC0 / public-domain portraits (Nationaal Archief, NASA, Library of Congress)
+listed with source URL and licence in `assets/SOURCES.md`. The file list is frozen in a commit before
+the engine is run on it; no score is read before that commit.
+
+**Experiment: faint tonal wash under the text.** One experiment, 45 minutes. Developed on the 16 dev
+images, then run once with and once without the wash on the holdout. Kept only if, on the holdout, it
+improves P2.4 or P2.4b count without lowering tone r, and 4x OCR (mean word recovery) falls by no more
+than 0.02. Otherwise reverted and recorded here as a failed attempt.
+
 ## Choice of default eye guides
 
 Compared on the 16 evaluation images on deterministic code (rings + gap-fill,
