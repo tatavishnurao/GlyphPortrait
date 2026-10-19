@@ -80,6 +80,7 @@ def write_svg(
     background: str = "#000000",
     embed_fonts: bool = True,
     title: str = "GlyphPortrait",
+    wash_png: bytes | None = None,
 ) -> Path:
     w, h = size
     defs = []
@@ -91,12 +92,18 @@ def write_svg(
             for text, level, size_px, fill in line_runs(line)
         )
         body.append(f'<text xml:space="preserve"><textPath href="#l{line.line_id}" startOffset="{line.words[0].offset:.2f}">{spans}</textPath></text>')
+    wash = (
+        f'<image width="{w}" height="{h}" preserveAspectRatio="none" href="data:image/png;base64,{base64.b64encode(wash_png).decode("ascii")}"/>\n'
+        if wash_png
+        else ""
+    )
     style = f"<style>{_font_faces(layouts, levels)}</style>" if embed_fonts else ""
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n'
         f"<title>{html.escape(title)}</title>\n"
         f"<defs>{style}\n" + "\n".join(defs) + "\n</defs>\n"
         f'<rect width="{w}" height="{h}" fill="{background}"/>\n'
+        + wash +
         f'<g font-family="{BUNDLED_FAMILY}" dominant-baseline="central">\n' + "\n".join(body) + "\n</g>\n</svg>\n"
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)

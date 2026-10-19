@@ -48,6 +48,7 @@ class RenderOptions:
     eye_style: str = "arcs"  # "arcs" (open lid arcs) | "rings" (closed ellipses); arcs led on P2.4 and tone r
     gap_fill: bool = True
     face_boost: float = 0.0  # 0 = off; >0 raises tone in the face zone (heavier, larger, brighter text)
+    wash: float = 0.30  # 0 = off; peak brightness (0-1) of a blurred tonal image under the text (kept after the holdout test, docs/evaluation.md)
 
 
 @dataclass
@@ -103,6 +104,21 @@ def _smooth_line(points: np.ndarray, step: float) -> np.ndarray:
     arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(sm, axis=0).T))])
     us = np.append(np.arange(0.0, arc[-1], step), arc[-1])
     return np.column_stack([np.interp(us, arc, sm[:, 0]), np.interp(us, arc, sm[:, 1])])
+
+
+def _wash_png(tone_smooth: np.ndarray, mask_a: np.ndarray, opts: RenderOptions, rgb_a: np.ndarray) -> bytes:
+    """Faint blurred tone image drawn under the text (analysis resolution, scaled up by the SVG)."""
+    soft = cv2.GaussianBlur(mask_a.astype(np.float32), (0, 0), 3.0)
+    level = np.clip(tone_smooth, 0, 1) * soft * opts.wash
+    if opts.style == "color":
+        hue = cv2.GaussianBlur(rgb_a, (0, 0), 6.0).astype(np.float32)
+        hue = hue / np.maximum(hue.max(axis=2, keepdims=True), 1.0)
+    else:
+        hue = np.broadcast_to(np.array(MONO_FILL, np.float32) / 255.0, rgb_a.shape)
+    rgb = np.clip(hue * level[..., None] * 255.0, 0, 255).astype(np.uint8)
+    ok, buf = cv2.imencode(".png", cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
+    assert ok
+    return buf.tobytes()
 
 
 def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: RenderOptions | None = None) -> RenderResult:
@@ -216,7 +232,8 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
 
     out_dir.mkdir(parents=True, exist_ok=True)
     Image.fromarray(mask).save(out_dir / "mask.png")
-    svg_path = write_svg(layouts, levels, (w, h), out_dir / "portrait.svg", background=opts.background, embed_fonts=opts.embed_fonts)
+    wash_png = _wash_png(tone_smooth, mask_a, opts, rgb_a) if opts.wash > 0 else None
+    svg_path = write_svg(layouts, levels, (w, h), out_dir / "portrait.svg", background=opts.background, embed_fonts=opts.embed_fonts, wash_png=wash_png)
     lap("svg")
     png_path = None
     if opts.write_png:

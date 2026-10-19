@@ -153,6 +153,39 @@ than 0.02. Otherwise reverted and recorded here as a failed attempt.
 (`rescore` of the existing renders, no re-render): 10/16 detected, PASS on the development set. That is
 a development number only. The holdout is where P2.4b counts.
 
+## Experiment: faint tonal wash under the text (2026-10-19)
+
+A blurred tone image (peak brightness 0.30 of the text colour, inside the subject mask) is embedded in
+the SVG as an `<image>` below the text. The text is unchanged. Developed on the 16 development images
+with two strengths (0.15, 0.30), then run once with and once without the wash on the 16 fresh holdout
+images. Criteria were fixed beforehand (see Pre-registrations).
+
+| set | wash | P2.4 | P2.4b | tone r | 1x OCR | 4x OCR | face 4x OCR | coverage |
+|---|---|---|---|---|---|---|---|---|
+| dev (16) | none | 6 | 10 | 0.798 | 0.236 | 0.893 | 0.852 | 0.914 |
+| dev (16) | 0.15 | 8 | 13 | 0.845 | 0.245 | 0.898 | 0.858 | 0.925 |
+| dev (16) | 0.30 | 10 | 13 | 0.873 | 0.253 | 0.900 | 0.859 | 0.955 |
+| **holdout (16)** | none | 6 | 9 | 0.762 | 0.307 | 0.852 | 0.820 | 0.904 |
+| **holdout (16)** | **0.30** | **9** | **13** | **0.835** | 0.327 | 0.858 | 0.824 | 0.947 |
+
+**Verdict: kept** (`RenderOptions.wash = 0.30`). On the holdout P2.4 rises 6 to 9, P2.4b 9 to 13, tone r
+rises by 0.073 and 4x OCR does not fall (+0.006, limit was -0.02). At 1x, P2.4 gained four images and lost one (roberto_vittori); P2.4b gained four and lost none. Tone r rose on all 16
+holdout images. 0.30 was picked on the development set before the holdout run; 0.15 was not run on the
+holdout. Files: `data/holdout/results/streamlines_{base,wash30}.json`,
+`data/eval/results/streamlines_wash{15,30}.json`; visual comparison (no wash | wash) in
+`docs/gallery/wash_comparison_holdout.jpg`.
+
+Caveats. The wash is part of the image, not text: the "portrait made of text" is now text over a dim
+tonal image, which is a visible change in character (it softens the black background around the figure
+and adds a faint glow at the mask edge). P2.4 on the holdout (9/16) passes the committed target only
+with the wash. The `render_seconds` in these runs are not comparable: three evaluations shared the CPU.
+`streamlines_current.json` and the tables above still describe the no-wash dev run and are regenerated
+next.
+
+Reproduce: `python scripts/fetch_holdout.py --verify`; then
+`python scripts/evaluate.py --engine streamlines --set holdout --tag base --wash 0 --no-report` and
+`... --tag wash30 --wash 0.30 --no-report` (seed 7, commit of this change).
+
 ## Choice of default eye guides
 
 Compared on the 16 evaluation images on deterministic code (rings + gap-fill,

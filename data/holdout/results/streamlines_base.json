@@ -1,0 +1,814 @@
+{
+  "engine": "streamlines",
+  "tag": "base",
+  "image_set": "holdout",
+  "seed": 7,
+  "command": "python scripts/evaluate.py --engine streamlines --set holdout --tag base --no-report",
+  "rescored": false,
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "logical_cpus": 24,
+    "ram_gb": 7.6,
+    "os": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.12",
+    "numpy": "2.5.4",
+    "opencv": "5.0.0",
+    "timing_note": "wall clock of the engine call only (excludes scoring), single process, CPU"
+  },
+  "aggregate": {
+    "images": 16,
+    "failed": 0,
+    "face_tone_r": {
+      "mean": 0.7624235231967775,
+      "median": 0.8142394090523541,
+      "n": 16
+    },
+    "face_tone_ssim": {
+      "mean": 0.6279171218147295,
+      "median": 0.6226729203215415,
+      "n": 16
+    },
+    "head_tone_r": {
+      "mean": 0.4826665166363545,
+      "median": 0.5144677471674748,
+      "n": 16
+    },
+    "sface_forced": {
+      "mean": -0.008681944543301512,
+      "median": -0.018346445402272593,
+      "n": 16
+    },
+    "render_face_found": {
+      "mean": 0.375,
+      "median": 0.0,
+      "n": 16
+    },
+    "render_face_found_blur": {
+      "mean": 0.5625,
+      "median": 1.0,
+      "n": 16
+    },
+    "edge_recall_adapted": {
+      "mean": 0.7282956196982694,
+      "median": 0.7325928155945667,
+      "n": 16
+    },
+    "ocr_word_recovery_z1": {
+      "mean": 0.3072916666666667,
+      "median": 0.2516666666666667,
+      "n": 16
+    },
+    "ocr_word_recovery_z4": {
+      "mean": 0.8520833333333333,
+      "median": 0.89,
+      "n": 16
+    },
+    "ocr_word_recovery_face_z4": {
+      "mean": 0.8199053290294627,
+      "median": 0.8342878292036777,
+      "n": 16
+    },
+    "face_text_coverage": {
+      "mean": 0.9042621641774886,
+      "median": 0.9088916989997711,
+      "n": 16
+    },
+    "p95_curvature_x_font": {
+      "mean": 0.1363286614440081,
+      "median": 0.13738935960136864,
+      "n": 16
+    },
+    "upside_down_share": {
+      "mean": 0.0008348998196452758,
+      "median": 0.0,
+      "n": 16
+    },
+    "render_seconds": {
+      "mean": 6.191125,
+      "median": 6.413,
+      "n": 16
+    }
+  },
+  "per_image": [
+    {
+      "id": "nina_simone",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 6.593,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1118,
+        1400
+      ],
+      "text_runs": 151,
+      "words_placed": 1185,
+      "mean_curvature": 0.003588605524421242,
+      "p95_curvature_x_font": 0.13016793722626324,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.6255672501552647,
+      "ink_share_canvas": 0.10340595451060568,
+      "source_face_found": true,
+      "source_face_box": [
+        381.2,
+        260.8,
+        357.4,
+        497.1
+      ],
+      "face_tone_r": 0.8793619050200453,
+      "face_tone_ssim": 0.6567296578919866,
+      "head_tone_r": 0.25611254407698464,
+      "head_tone_ssim": 0.49783014539205667,
+      "face_text_coverage": 0.9194992259540957,
+      "sface_forced": 0.10768928427023639,
+      "render_face_found": false,
+      "render_face_found_blur": true,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.37333333333333335,
+      "ocr_char_accuracy_z1": 0.696388888888889,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.92,
+      "ocr_char_accuracy_z4": 0.974452380952381,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.87,
+      "ocr_sampled_face_z4": 300
+    },
+    {
+      "id": "alfons_fink",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 6.418,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1084,
+        1400
+      ],
+      "text_runs": 124,
+      "words_placed": 794,
+      "mean_curvature": 0.0032667892854331836,
+      "p95_curvature_x_font": 0.14511772696768013,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.58035250333544,
+      "ink_share_canvas": 0.14780113336847653,
+      "source_face_found": true,
+      "source_face_box": [
+        289.6,
+        388.7,
+        391.3,
+        547.8
+      ],
+      "face_tone_r": 0.8000677248959718,
+      "face_tone_ssim": 0.6163401908705303,
+      "head_tone_r": 0.7673757564552054,
+      "head_tone_ssim": 0.6511734070260816,
+      "face_text_coverage": 0.9330043492806959,
+      "sface_forced": 0.05430866923597932,
+      "render_face_found": false,
+      "render_face_found_blur": false,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.6666666666666666,
+      "ocr_char_accuracy_z1": 0.8579047619047618,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.8933333333333333,
+      "ocr_char_accuracy_z4": 0.9645357142857143,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8442028985507246,
+      "ocr_sampled_face_z4": 276
+    },
+    {
+      "id": "leeuwenburg_hordijk",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 3.285,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        923,
+        1400
+      ],
+      "text_runs": 159,
+      "words_placed": 1302,
+      "mean_curvature": 0.0035611019118576386,
+      "p95_curvature_x_font": 0.1411390950917615,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.6326991861489814,
+      "ink_share_canvas": 0.1443739359232317,
+      "source_face_found": true,
+      "source_face_box": [
+        268.7,
+        285.7,
+        346.1,
+        472.5
+      ],
+      "face_tone_r": 0.8322198373057432,
+      "face_tone_ssim": 0.6323632216992923,
+      "head_tone_r": 0.7077038365542737,
+      "head_tone_ssim": 0.6830205735596226,
+      "face_text_coverage": 0.9574654361069566,
+      "sface_forced": -0.028270959579458577,
+      "render_face_found": false,
+      "render_face_found_blur": false,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.5133333333333333,
+      "ocr_char_accuracy_z1": 0.7730753968253968,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.9266666666666666,
+      "ocr_char_accuracy_z4": 0.973861111111111,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8833333333333333,
+      "ocr_sampled_face_z4": 300
+    },
+    {
+      "id": "clementis",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 3.702,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1084,
+        1400
+      ],
+      "text_runs": 122,
+      "words_placed": 725,
+      "mean_curvature": 0.0028845611796855923,
+      "p95_curvature_x_font": 0.14501396731136348,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.5145693538009009,
+      "ink_share_canvas": 0.13308249868212968,
+      "source_face_found": true,
+      "source_face_box": [
+        240.5,
+        217.5,
+        506.0,
+        652.1
+      ],
+      "face_tone_r": 0.7297090926275103,
+      "face_tone_ssim": 0.5803351008487525,
+      "head_tone_r": 0.35849799058770104,
+      "head_tone_ssim": 0.5305977591019244,
+      "face_text_coverage": 0.9372793147089296,
+      "sface_forced": -0.2648819478080213,
+      "render_face_found": false,
+      "render_face_found_blur": false,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.8133333333333334,
+      "ocr_char_accuracy_z1": 0.9396984126984126,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.8866666666666667,
+      "ocr_char_accuracy_z4": 0.9646071428571429,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8597785977859779,
+      "ocr_sampled_face_z4": 271
+    },
+    {
+      "id": "odette",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 5.881,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1400,
+        1376
+      ],
+      "text_runs": 139,
+      "words_placed": 653,
+      "mean_curvature": 0.0030587519527114615,
+      "p95_curvature_x_font": 0.15065967164973051,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.39818290122778505,
+      "ink_share_canvas": 0.08949802740863787,
+      "source_face_found": true,
+      "source_face_box": [
+        400.5,
+        330.0,
+        537.1,
+        616.3
+      ],
+      "face_tone_r": 0.8543887114544007,
+      "face_tone_ssim": 0.743448253944338,
+      "head_tone_r": 0.6005045201979456,
+      "head_tone_ssim": 0.6991208883532959,
+      "face_text_coverage": 0.8592624005967204,
+      "sface_forced": -0.18334935250550188,
+      "render_face_found": false,
+      "render_face_found_blur": true,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.7466666666666667,
+      "ocr_char_accuracy_z1": 0.9267222222222222,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.9033333333333333,
+      "ocr_char_accuracy_z4": 0.9692698412698413,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8976377952755905,
+      "ocr_sampled_face_z4": 254
+    },
+    {
+      "id": "na_921_7169",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 6.408,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        927,
+        1400
+      ],
+      "text_runs": 273,
+      "words_placed": 2370,
+      "mean_curvature": 0.009496271214179602,
+      "p95_curvature_x_font": 0.12882416371419886,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.9269364247212583,
+      "ink_share_canvas": 0.026658961319155496,
+      "source_face_found": true,
+      "source_face_box": [
+        570.1,
+        286.3,
+        133.1,
+        165.8
+      ],
+      "face_tone_r": 0.8936128565664301,
+      "face_tone_ssim": 0.7990378481406494,
+      "head_tone_r": 0.08646506625412219,
+      "head_tone_ssim": 0.49829108287996027,
+      "face_text_coverage": 0.8368486906783448,
+      "sface_forced": -0.05217703106973204,
+      "render_face_found": false,
+      "render_face_found_blur": false,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.0,
+      "ocr_char_accuracy_z1": 0.1165952380952381,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.64,
+      "ocr_char_accuracy_z4": 0.9125476190476192,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.673469387755102,
+      "ocr_sampled_face_z4": 245
+    },
+    {
+      "id": "na_932_7106",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 11.941,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        932,
+        1400
+      ],
+      "text_runs": 336,
+      "words_placed": 2782,
+      "mean_curvature": 0.004643284213329263,
+      "p95_curvature_x_font": 0.12505325317593718,
+      "upside_down_share": 0.00828472320868063,
+      "edge_recall_adapted": 0.8729281612192942,
+      "ink_share_canvas": 0.19845800122624158,
+      "source_face_found": true,
+      "source_face_box": [
+        212.9,
+        427.9,
+        213.8,
+        275.0
+      ],
+      "face_tone_r": 0.7436145735385626,
+      "face_tone_ssim": 0.6261225360036677,
+      "head_tone_r": 0.7598698156166275,
+      "head_tone_ssim": 0.6374267434629237,
+      "face_text_coverage": 0.951567239635996,
+      "sface_forced": 0.20887833742017392,
+      "render_face_found": true,
+      "render_face_found_blur": false,
+      "sface_detected": 0.011474370980636195,
+      "ocr_word_recovery_z1": 0.07666666666666666,
+      "ocr_char_accuracy_z1": 0.3630952380952381,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.86,
+      "ocr_char_accuracy_z4": 0.9592896825396826,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8154981549815498,
+      "ocr_sampled_face_z4": 271
+    },
+    {
+      "id": "jerry_linenger",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 5.661,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1120,
+        1400
+      ],
+      "text_runs": 168,
+      "words_placed": 873,
+      "mean_curvature": 0.003883377144446119,
+      "p95_curvature_x_font": 0.13924296751652843,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.5565381315329646,
+      "ink_share_canvas": 0.08877997448979592,
+      "source_face_found": true,
+      "source_face_box": [
+        361.7,
+        363.1,
+        384.8,
+        491.9
+      ],
+      "face_tone_r": 0.7451862841423101,
+      "face_tone_ssim": 0.5887332825376519,
+      "head_tone_r": 0.5145147920174237,
+      "head_tone_ssim": 0.5245240318988943,
+      "face_text_coverage": 0.8871740595644299,
+      "sface_forced": -0.02337379008076823,
+      "render_face_found": false,
+      "render_face_found_blur": true,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.49333333333333335,
+      "ocr_char_accuracy_z1": 0.8221031746031746,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.9333333333333333,
+      "ocr_char_accuracy_z4": 0.9856150793650791,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8228346456692913,
+      "ocr_sampled_face_z4": 254
+    },
+    {
+      "id": "samantha_cristoforetti",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 4.548,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1120,
+        1400
+      ],
+      "text_runs": 299,
+      "words_placed": 1823,
+      "mean_curvature": 0.0072693832609336045,
+      "p95_curvature_x_font": 0.16599238048282783,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.94135947694058,
+      "ink_share_canvas": 0.138703443877551,
+      "source_face_found": true,
+      "source_face_box": [
+        438.5,
+        395.6,
+        184.4,
+        226.9
+      ],
+      "face_tone_r": 0.8376807718384269,
+      "face_tone_ssim": 0.6539096562152676,
+      "head_tone_r": 0.3676014958830882,
+      "head_tone_ssim": 0.5059332642369824,
+      "face_text_coverage": 0.9587482219061166,
+      "sface_forced": 0.04841835980528231,
+      "render_face_found": true,
+      "render_face_found_blur": true,
+      "sface_detected": 0.022340495775551972,
+      "ocr_word_recovery_z1": 0.06333333333333334,
+      "ocr_char_accuracy_z1": 0.31383730158730155,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.69,
+      "ocr_char_accuracy_z4": 0.8660555555555557,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8109090909090909,
+      "ocr_sampled_face_z4": 275
+    },
+    {
+      "id": "john_young",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 4.458,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1111,
+        1400
+      ],
+      "text_runs": 288,
+      "words_placed": 2442,
+      "mean_curvature": 0.006258407063473746,
+      "p95_curvature_x_font": 0.1301116457842286,
+      "upside_down_share": 0.0013222630555187447,
+      "edge_recall_adapted": 0.8602959250830604,
+      "ink_share_canvas": 0.05834704899061335,
+      "source_face_found": true,
+      "source_face_box": [
+        538.0,
+        302.3,
+        196.8,
+        251.6
+      ],
+      "face_tone_r": 0.5634333595899447,
+      "face_tone_ssim": 0.6478126419027468,
+      "head_tone_r": 0.2833861477371843,
+      "head_tone_ssim": 0.6529362531427757,
+      "face_text_coverage": 0.9242624659291326,
+      "sface_forced": 0.10879549125729682,
+      "render_face_found": true,
+      "render_face_found_blur": true,
+      "sface_detected": -0.038589886022691644,
+      "ocr_word_recovery_z1": 0.006666666666666667,
+      "ocr_char_accuracy_z1": 0.16576190476190475,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.8933333333333333,
+      "ocr_char_accuracy_z4": 0.9743928571428571,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8243727598566308,
+      "ocr_sampled_face_z4": 279
+    },
+    {
+      "id": "roberto_vittori",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 6.664,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1120,
+        1400
+      ],
+      "text_runs": 251,
+      "words_placed": 2668,
+      "mean_curvature": 0.004979388695594189,
+      "p95_curvature_x_font": 0.11126333305595282,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.8261215619506388,
+      "ink_share_canvas": 0.07537627551020408,
+      "source_face_found": true,
+      "source_face_box": [
+        475.1,
+        199.3,
+        221.7,
+        303.6
+      ],
+      "face_tone_r": 0.7149872923013489,
+      "face_tone_ssim": 0.5990270618524601,
+      "head_tone_r": 0.20424629052446255,
+      "head_tone_ssim": 0.5740512870712402,
+      "face_text_coverage": 0.9142958748221907,
+      "sface_forced": -0.02631979093348491,
+      "render_face_found": true,
+      "render_face_found_blur": true,
+      "sface_detected": -0.191396765073506,
+      "ocr_word_recovery_z1": 0.01,
+      "ocr_char_accuracy_z1": 0.19190079365079366,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.97,
+      "ocr_char_accuracy_z4": 0.991234126984127,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.9064748201438849,
+      "ocr_sampled_face_z4": 278
+    },
+    {
+      "id": "peter_wisoff",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 7.862,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1120,
+        1400
+      ],
+      "text_runs": 207,
+      "words_placed": 2609,
+      "mean_curvature": 0.00489474076190031,
+      "p95_curvature_x_font": 0.10385841061717843,
+      "upside_down_share": 0.003181060008227288,
+      "edge_recall_adapted": 0.9178037686809617,
+      "ink_share_canvas": 0.061950255102040816,
+      "source_face_found": true,
+      "source_face_box": [
+        441.9,
+        238.0,
+        187.3,
+        232.3
+      ],
+      "face_tone_r": 0.8021593866659688,
+      "face_tone_ssim": 0.5885998015341002,
+      "head_tone_r": 0.6006901465477428,
+      "head_tone_ssim": 0.6809239448083617,
+      "face_text_coverage": 0.8991756931671094,
+      "sface_forced": -0.11593850544113593,
+      "render_face_found": true,
+      "render_face_found_blur": true,
+      "sface_detected": -0.06227159425975515,
+      "ocr_word_recovery_z1": 0.0033333333333333335,
+      "ocr_char_accuracy_z1": 0.15793650793650793,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.9233333333333333,
+      "ocr_char_accuracy_z4": 0.9828095238095238,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.7181467181467182,
+      "ocr_sampled_face_z4": 259
+    },
+    {
+      "id": "franz_lehar",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 6.552,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        987,
+        1400
+      ],
+      "text_runs": 158,
+      "words_placed": 969,
+      "mean_curvature": 0.0032644370512689806,
+      "p95_curvature_x_font": 0.1326154944476421,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.6390640692384947,
+      "ink_share_canvas": 0.15561079751049356,
+      "source_face_found": true,
+      "source_face_box": [
+        269.2,
+        224.9,
+        349.8,
+        463.9
+      ],
+      "face_tone_r": 0.8845780701618633,
+      "face_tone_ssim": 0.7179305172660982,
+      "head_tone_r": 0.8758089010752329,
+      "head_tone_ssim": 0.7183235279585164,
+      "face_text_coverage": 0.8492050363018105,
+      "sface_forced": -0.013319100723776955,
+      "render_face_found": false,
+      "render_face_found_blur": false,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.41,
+      "ocr_char_accuracy_z1": 0.7070833333333333,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.8733333333333333,
+      "ocr_char_accuracy_z4": 0.9597182539682539,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8571428571428571,
+      "ocr_sampled_face_z4": 259
+    },
+    {
+      "id": "woodrow_wilson",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 2.88,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        1050,
+        1400
+      ],
+      "text_runs": 142,
+      "words_placed": 814,
+      "mean_curvature": 0.0031911654815835484,
+      "p95_curvature_x_font": 0.14008511580628774,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.4756586110430982,
+      "ink_share_canvas": 0.11927006802721088,
+      "source_face_found": true,
+      "source_face_box": [
+        263.1,
+        156.6,
+        466.3,
+        699.4
+      ],
+      "face_tone_r": 0.8413246345768288,
+      "face_tone_ssim": 0.56665627761772,
+      "head_tone_r": 0.5144207023175259,
+      "head_tone_ssim": 0.5614618501683988,
+      "face_text_coverage": 0.9034875231773514,
+      "sface_forced": -0.009251264731346964,
+      "render_face_found": false,
+      "render_face_found_blur": true,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.61,
+      "ocr_char_accuracy_z1": 0.8748571428571429,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.8833333333333333,
+      "ocr_char_accuracy_z4": 0.9606349206349205,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8166666666666667,
+      "ocr_sampled_face_z4": 300
+    },
+    {
+      "id": "hattie_caraway",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 8.157,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        930,
+        1400
+      ],
+      "text_runs": 562,
+      "words_placed": 3695,
+      "mean_curvature": 0.008233176487967002,
+      "p95_curvature_x_font": 0.15657766857033967,
+      "upside_down_share": 0.0005703508418977483,
+      "edge_recall_adapted": 0.9541951256948022,
+      "ink_share_canvas": 0.20773809523809525,
+      "source_face_found": true,
+      "source_face_box": [
+        395.6,
+        215.7,
+        133.9,
+        166.6
+      ],
+      "face_tone_r": 0.8263194314387395,
+      "face_tone_ssim": 0.6192233046394152,
+      "head_tone_r": 0.6881212427184425,
+      "head_tone_ssim": 0.6677053889701109,
+      "face_text_coverage": 0.8385361552028219,
+      "sface_forced": 0.08677490354602924,
+      "render_face_found": false,
+      "render_face_found_blur": true,
+      "sface_detected": null,
+      "ocr_word_recovery_z1": 0.0,
+      "ocr_char_accuracy_z1": 0.14182936507936506,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.6966666666666667,
+      "ocr_char_accuracy_z4": 0.8733849206349207,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.6724890829694323,
+      "ocr_sampled_face_z4": 229
+    },
+    {
+      "id": "pearl_bailey",
+      "tags": [
+        "holdout"
+      ],
+      "render_seconds": 8.048,
+      "mask_source": "pphumanseg+grabcut",
+      "mask_warnings": [],
+      "mask_warnings_rendered": false,
+      "canvas": [
+        950,
+        1400
+      ],
+      "text_runs": 368,
+      "words_placed": 2593,
+      "mean_curvature": 0.004634434453081816,
+      "p95_curvature_x_font": 0.13553575168620885,
+      "upside_down_share": 0.0,
+      "edge_recall_adapted": 0.9304574643987849,
+      "ink_share_canvas": 0.254303007518797,
+      "source_face_found": true,
+      "source_face_box": [
+        337.9,
+        389.2,
+        192.6,
+        247.0
+      ],
+      "face_tone_r": 0.2501324390243456,
+      "face_tone_ssim": 0.41040459607099433,
+      "head_tone_r": 0.13734501761770943,
+      "head_tone_ssim": 0.3874467458213599,
+      "face_text_coverage": 0.8983829398071167,
+      "sface_forced": -0.03689441535459537,
+      "render_face_found": true,
+      "render_face_found_blur": false,
+      "sface_detected": -0.10685466324298432,
+      "ocr_word_recovery_z1": 0.13,
+      "ocr_char_accuracy_z1": 0.37973809523809526,
+      "ocr_sampled_z1": 300,
+      "ocr_word_recovery_z4": 0.74,
+      "ocr_char_accuracy_z4": 0.8689444444444444,
+      "ocr_sampled_z4": 300,
+      "ocr_word_recovery_face_z4": 0.8455284552845529,
+      "ocr_sampled_face_z4": 246
+    }
+  ]
+}

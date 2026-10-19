@@ -199,3 +199,15 @@ def test_grabcut_is_deterministic():
     init[25:55, 25:55] = cv2.GC_FGD
     init[:5, :] = cv2.GC_BGD
     assert np.array_equal(segment._grabcut(rgb, init.copy()), segment._grabcut(rgb, init.copy()))
+
+
+def test_wash_is_an_embedded_image_under_the_text(tmp_path):
+    import cv2
+
+    ok, png = cv2.imencode(".png", np.full((4, 6, 3), 40, np.uint8))
+    pts = np.column_stack([np.linspace(10, 200, 20), np.full(20, 30.0)])
+    levels = tone_levels()
+    layouts = layout_text([Streamline(points=pts, separation=12.0)], ["HOPE"], lambda x, y: 0.5, lambda x, y: 12.0, lambda x, y, f: (255, 255, 255), levels)
+    svg = write_svg(layouts, levels, (220, 60), tmp_path / "w.svg", embed_fonts=False, wash_png=png.tobytes()).read_text()
+    assert svg.index("<image") < svg.index("<textPath"), "wash must sit below the text"
+    assert "<image" not in write_svg(layouts, levels, (220, 60), tmp_path / "n.svg", embed_fonts=False).read_text()

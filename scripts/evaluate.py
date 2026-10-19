@@ -59,13 +59,13 @@ def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
     return out_dir / "current_best.svg"
 
 
-WASH = 0.0  # set by --wash; the streamline engine's tonal wash under the text
+WASH: float | None = None  # set by --wash; None keeps the engine default
 
 
 def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.streamline.pipeline import RenderOptions, render_portrait
 
-    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH))
+    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed) if WASH is None else RenderOptions(seed=seed, wash=WASH))
     return result.svg_path
 
 
@@ -135,7 +135,7 @@ def main() -> None:
     parser.add_argument("--tag", default="current")
     parser.add_argument("--only", nargs="*", help="Restrict to these image ids.")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--wash", type=float, default=0.0, help="Streamline engine: peak brightness of the tonal wash under the text (0 = off).")
+    parser.add_argument("--wash", type=float, default=None, help="Streamline engine: peak brightness of the tonal wash under the text (0 = off; default: engine default).")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument("--rescore", action="store_true", help="Re-score existing renders (after a harness fix); keeps their render_seconds.")
     args = parser.parse_args()
