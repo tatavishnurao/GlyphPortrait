@@ -8,12 +8,12 @@ from glyphforge.svg.parse import parse_svg_text
 from glyphforge.prep.faces import Face
 from glyphforge.prep.quality import MaskQualityError
 from glyphforge.prep import segment
-from glyphforge.streamline.field import OrientationField
-from glyphforge.streamline.landmarks import detail_map, face_guides
-from glyphforge.streamline.layout import layout_text
+from glyphforge.field.field import OrientationField
+from glyphforge.field.landmarks import detail_map, face_guides
+from glyphforge.textfit.layout import layout_text
 from glyphforge.svg.write import write_svg
-from glyphforge.streamline.tone import tone_levels
-from glyphforge.streamline.trace import Streamline, TraceParams, _Grid, trace_streamlines
+from glyphforge.tone.tone import tone_levels
+from glyphforge.lanes.trace import Streamline, TraceParams, _Grid, trace_streamlines
 
 
 def _horizontal_field(shape):

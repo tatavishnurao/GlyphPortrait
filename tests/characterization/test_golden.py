@@ -40,7 +40,7 @@ def _sha(path: Path) -> str:
 
 
 def render_streamline(entry: dict, out_dir: Path, wash: float | None = None):
-    from glyphforge.streamline.pipeline import RenderOptions, render_portrait
+    from glyphforge.pipeline import RenderOptions, render_portrait
 
     opts = RenderOptions(seed=SEED) if wash is None else RenderOptions(seed=SEED, wash=wash)
     return render_portrait(EVAL / entry["file"], _words(), out_dir, opts)

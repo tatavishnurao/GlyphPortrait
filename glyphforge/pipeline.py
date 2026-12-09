@@ -20,13 +20,13 @@ from glyphforge.prep.faces import Face, detect_faces
 from glyphforge.keywords.parser import parse_words
 from glyphforge.svg.raster import rasterize_svg, save_png
 from glyphforge.prep.quality import evaluate_portrait_mask
-from glyphforge.streamline.field import build_field
-from glyphforge.streamline.landmarks import FaceGuides, detail_map, face_guides
-from glyphforge.streamline.layout import LineLayout, layout_text
+from glyphforge.field.field import build_field
+from glyphforge.field.landmarks import FaceGuides, detail_map, face_guides
+from glyphforge.textfit.layout import LineLayout, layout_text
 from glyphforge.prep.segment import segment_portrait
 from glyphforge.svg.write import write_svg
-from glyphforge.streamline.tone import tone_levels, tone_map
-from glyphforge.streamline.trace import Streamline, TraceParams, trace_streamlines
+from glyphforge.tone.tone import tone_levels, tone_map
+from glyphforge.lanes.trace import Streamline, TraceParams, trace_streamlines
 
 ANALYSIS_LONG_EDGE = 700
 MONO_FILL = (246, 240, 228)

@@ -12,7 +12,11 @@ ROOT = Path(__file__).resolve().parents[2]
 PKG = ROOT / "glyphforge"
 
 ENGINE_PREFIXES = (
-    "glyphforge.streamline",
+    "glyphforge.pipeline",
+    "glyphforge.field",
+    "glyphforge.lanes",
+    "glyphforge.tone",
+    "glyphforge.textfit",
     "glyphforge.prep",
     "glyphforge.svg",
     "glyphforge.models",
@@ -64,7 +68,7 @@ def violations() -> list[str]:
 
 def test_engine_imports_no_forbidden_module_fixed_layout_check_is_in_place():
     # Sanity: the lint sees the engine modules at all.
-    assert any(_module_name(p).startswith("glyphforge.streamline") for p in PKG.rglob("*.py"))
+    assert any(_module_name(p).startswith("glyphforge.pipeline") for p in PKG.rglob("*.py"))
 
 
 def test_engine_has_no_forbidden_imports():

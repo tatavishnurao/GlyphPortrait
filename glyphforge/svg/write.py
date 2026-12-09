@@ -13,8 +13,8 @@ import io
 from pathlib import Path
 
 from glyphforge.svg.fonts import BUNDLED_FAMILY, BUNDLED_WEIGHTS, FONT_DIR
-from glyphforge.streamline.layout import LineLayout
-from glyphforge.streamline.tone import ToneLevel
+from glyphforge.textfit.layout import LineLayout
+from glyphforge.tone.tone import ToneLevel
 
 
 def _path_d(points) -> str:

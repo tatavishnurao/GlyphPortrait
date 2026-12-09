@@ -63,7 +63,7 @@ WASH: float | None = None  # set by --wash; None keeps the engine default
 
 
 def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
-    from glyphforge.streamline.pipeline import RenderOptions, render_portrait
+    from glyphforge.pipeline import RenderOptions, render_portrait
 
     result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed) if WASH is None else RenderOptions(seed=seed, wash=WASH))
     return result.svg_path

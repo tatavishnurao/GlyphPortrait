@@ -16,7 +16,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from glyphforge.streamline.field import OrientationField
+from glyphforge.field.field import OrientationField
 
 
 @dataclass(frozen=True)
