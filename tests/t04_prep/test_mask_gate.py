@@ -10,8 +10,13 @@ def test_swallowed_background_fails_loudly(monkeypatch):
     rgb = np.zeros((120, 100, 3), np.uint8)
     full = np.full((120, 100), 255, np.uint8)
     monkeypatch.setattr(segment, "_candidates", lambda *a, **k: iter([("everything", lambda: full)]))
-    with pytest.raises(MaskQualityError, match="background likely swallowed"):
+    with pytest.raises(MaskQualityError, match="background likely swallowed") as excinfo:
         segment.segment_portrait(rgb, faces=[])
+    # A full-canvas mask trips two independent checks. Each must be reported on its own,
+    # so disabling either one fails this test.
+    message = str(excinfo.value)
+    assert "Subject mask covers most of the canvas; background likely swallowed." in message
+    assert "Subject mask touches most of the top and side edges; background likely swallowed." in message
 
 
 def test_first_passing_candidate_is_used(monkeypatch):
