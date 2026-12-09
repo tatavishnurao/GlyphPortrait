@@ -1,20 +1,27 @@
-# GlyphForge Limitations
+# GlyphPortrait Limitations
 
-This project is in a strong MVP state, but there are known technical limits.
+## Streamline engine (`glyphforge/pipeline.py`)
 
-## Current limitations
+- Output is an SVG master. Text follows curved streamlines (`<textPath>`), so it is not axis-aligned. The PNG is rasterised from the SVG with resvg.
+- The subject mask must pass a quality gate. If no candidate passes, the render fails with an error that lists each attempt. It does not render with a bad mask. A manual mask is gated too.
+- Face-guided segmentation needs a detected face. Without one, the mask gate can fail.
+- Face-recognition scores drift slightly between runs of identical code (about 2e-4 in the characterization replay).
+- Models download on first use (face detector, face recogniser, OCR, person segmentation) unless `GLYPHPORTRAIT_OFFLINE=1` is set.
+- There is no command-line entry point yet. The Gradio app (`app.py`) still runs the older typography engine.
 
-- Output quality depends heavily on mask quality.
-- Text placement is currently axis-aligned (no rotation or curved baselines).
-- Face landmarks are not explicitly preserved yet.
-- Rendering is raster-based PNG output, not true vector typography export.
-- Long words/phrases reduce packing efficiency and can lower density.
-- Fallback segmentation can underperform on complex or cluttered backgrounds.
+## Older typography engine (`cli.py`, `app.py`, `glyphforge/typography`)
 
-## Practical impact
+- Raster output only: PNG, no vector export.
+- Text is axis-aligned: no rotation and no curved baselines.
+- Long words or phrases reduce packing efficiency and can lower density.
+- Fallback segmentation (without rembg) can underperform on cluttered backgrounds. Tuning: a smaller font range, a different density, or more placement attempts.
 
-- Great outputs are possible with strong input portraits and curated word lists.
-- Harder backgrounds or long phrase-heavy inputs may need tuning:
-  - lower font size range
-  - adjust density
-  - increase placement attempts
+## Frozen baseline (`glyphforge/baselines/lanes`)
+
+- It is a comparator. Its recorded numbers describe that engine, not a target.
+- Its PNG uses a Pillow fallback unless `cairosvg` is installed. `cairosvg` is not a declared dependency, so the committed metrics record `rasterizer: pillow_fallback`.
+
+## Dependencies
+
+- `scipy` is needed only by the quarantined code (`legacy` extra).
+- `torch` is optional (`gpu` extra). The older typography engine uses it for GPU reporting only.
