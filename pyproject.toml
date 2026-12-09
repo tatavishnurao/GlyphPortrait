@@ -25,7 +25,9 @@ segmentation = ["rembg[cpu]>=2.0.59"]
 gpu = ["torch>=2.3.0"]
 # The Gradio demo (python app.py).
 demo = ["gradio>=4.44.0"]
-dev = ["pytest>=8.2.0", "ruff>=0.6"]
+# Quarantined code still importable under legacy/ (flow_layout, word_tribute) needs scipy.
+legacy = ["scipy>=1.10"]
+dev = ["pytest>=8.2.0", "ruff>=0.6", "hypothesis>=6.100"]
 
 [tool.setuptools.packages.find]
 include = ["glyphforge*"]
