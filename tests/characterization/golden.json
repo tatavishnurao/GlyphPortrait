@@ -1,0 +1,83 @@
+{
+  "env": {
+    "resvg_py": "0.5.0",
+    "seed": 7
+  },
+  "semantic": {
+    "astronaut_collins": {
+      "rasterizer": "pillow_fallback",
+      "svg_sha256": "91155e163e2c51698a15c5c91ce2e07fb794f9d9be82f9728452f533ddeb67b7"
+    },
+    "vishnu": {
+      "rasterizer": "pillow_fallback",
+      "svg_sha256": "be3c7731ef279740ec97e421161f28ad86c00b24a0851d359b093885cbc0c6d4"
+    }
+  },
+  "streamline": {
+    "abraham_lincoln": {
+      "png_sha256": "8668f01d9310aa81959893dd8d002e4a68308739ed63cfd90bffe5c7d02022c4",
+      "svg_sha256": "8d6f8b1a0b2fad6c634b2c0c4556277b4c89a676a9b82bdf34cedb61cac534d0"
+    },
+    "albert_einstein": {
+      "png_sha256": "f8f0218e38bd5bf84e2ae747128ff47d39cb412a37ccef1f58d953eef56ee2f4",
+      "svg_sha256": "09fec32422834f696e732dfbbc8eb95e7a09ca6ac81f0e228fa12af03de9c7a8"
+    },
+    "astronaut_collins": {
+      "png_sha256": "1dba82f183c4dc15ff4e152b6b72148c493861263e634efa61c64aaecdcc4983",
+      "svg_sha256": "5c4d21200c3e53e21f89bf33902574686a5bce300d34950f758e80e5c304d772"
+    },
+    "barack_obama": {
+      "png_sha256": "aa9b55c5d1d480e0079160861ee0318e5abd3a5d8de2d89e06c5ff76d43402f5",
+      "svg_sha256": "5877bce52924621bb0daabe7cfd3218079ab2347d67893539d81614161c71912"
+    },
+    "frederick_douglass": {
+      "png_sha256": "9d09c1aef1acb1fe37120a1740fd32b1af67d7941754615fd3e6335a2b89e3cb",
+      "svg_sha256": "2e60d65fa2f5904dd9a7be093894567fad2ca5e3fa7a1594ef9a1fc316bf5826"
+    },
+    "guion_bluford": {
+      "png_sha256": "9e72272b90eec48921e1924951b96301f313a961739624a8c0fa5f5aaaa1ef28",
+      "svg_sha256": "3ab84f67ebcf625bc4c49cea2f8b5e0cf47acea74f6f8857f2956ddab5522e91"
+    },
+    "harriet_tubman": {
+      "png_sha256": "69a30e257508a8950c3488bdd5bc4d76bcd0183db9cddcd606dd228758446ef5",
+      "svg_sha256": "614368ede4e2c85690c26dcdd781ff4b61d507c3d37d675868029483535b4da6"
+    },
+    "kalpana_chawla": {
+      "png_sha256": "86c9791ee09ae4537e44a43c632d7216bb11d189c423488a348ea72440c0175c",
+      "svg_sha256": "87b14bf880a87a9f7679846764dd8f257bf2fde321c10fe80f74b8b78c468081"
+    },
+    "mae_jemison": {
+      "png_sha256": "92fcb341391fbc188aab61e883c708c44c33422b29a861688fec52841c01a41c",
+      "svg_sha256": "219bd25cc24f78a9b57904b0092aff57fe015ab3b893ddbe655565945e388cb2"
+    },
+    "marie_curie": {
+      "png_sha256": "b8f194b841682c0fee29c209ad228b8aa8ed55af25462de7301b09ab303940ef",
+      "svg_sha256": "49862ec1b821437d60008e0cce8423c89684ae4a4baa4ea3c02ff96c1b58a055"
+    },
+    "michelle_obama": {
+      "png_sha256": "625ee9b64ca684bd444bea1a8550011e33f17f480aeadc15bf49b55209057235",
+      "svg_sha256": "38a21c18997650e37484494e86d6a800bf80b952d14e77b1a250772055734431"
+    },
+    "migrant_mother": {
+      "png_sha256": "fb1a6ce693e787094c2225cd5d71dd63ebf8bdfeb33b698e7120225e8ce416a2",
+      "svg_sha256": "41cbe8a2f322e9ba7e144b0ea0096209e803a8ce0fa7d48715cf20fdd7a2601b"
+    },
+    "mona_lisa": {
+      "png_sha256": "785ef4eb6a5cb523d62563e2095237c69ec99f4101d62cd364f592a873ecb048",
+      "svg_sha256": "bb36a860e23093990a11d71a310dad38295cd6a02f470a70aa40f13f921f0e21"
+    },
+    "pearl_earring": {
+      "png_sha256": "6d60cd33448dcf25927e653a85ef35d537243b8bcdff67ec34b420fe2babc651",
+      "svg_sha256": "7880d65f38d3c77e31291c1c4bfafe0fdf6d1128f38e010c6ee2dfa65d2029e9"
+    },
+    "van_gogh": {
+      "png_sha256": "7d8e337b72b7260b66c0031bde7bc653504a93bf2aa1102ec2a09415072277bd",
+      "svg_sha256": "fb8e0164daca891ddb8129215675fa754e38f38c0861ac3390ebf6c0789a8c6e"
+    },
+    "vishnu": {
+      "png_sha256": "6dc2dbd3635f7d1bd2086e8539ef5a085dcd8ca655af63f912aad24dc551b9b8",
+      "svg_sha256": "5cbfc5d3c078dc923a4ad74b7e56fc63c8f7d2b52354ce179e4d525d8c86448d"
+    }
+  },
+  "thresholds_sha256": "b7978e905efe1ee7f4d376fa18a8bf93c50a81dacaf1d4ea4164e87f726d125a"
+}
