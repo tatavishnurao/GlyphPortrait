@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from scipy import ndimage as ndi
 
-from glyphforge.micrography import generate_flow_layout
+from legacy.micrography import generate_flow_layout
 
 
 DEFAULT_WORDS = {
