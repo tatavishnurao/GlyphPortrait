@@ -6,8 +6,8 @@ from typing import Any
 import cv2
 import numpy as np
 
-from glyphforge.semantic_micrography.lanes import TextLane
-from glyphforge.semantic_micrography.text_layout import TextLayoutResult, TextPathLayout
+from glyphforge.baselines.lanes.lanes import TextLane
+from glyphforge.baselines.lanes.text_layout import TextLayoutResult, TextPathLayout
 
 
 def _draw_lane_mask(shape: tuple[int, int], lanes: list[TextLane], width: int = 7) -> np.ndarray:

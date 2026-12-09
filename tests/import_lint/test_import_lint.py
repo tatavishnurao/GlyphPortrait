@@ -19,8 +19,8 @@ ENGINE_PREFIXES = (
     "glyphforge.keywords",
 )
 FORBIDDEN_FROM_ENGINE = (
-    "glyphforge.evaluation",
-    "glyphforge.semantic_micrography",
+    "glyphforge.gate",
+    "glyphforge.baselines.lanes",
     "glyphforge.typography",
     "legacy",
     "studies",

@@ -33,7 +33,7 @@ dev = ["pytest>=8.2.0", "ruff>=0.6", "hypothesis>=6.100"]
 include = ["glyphforge*"]
 
 [tool.setuptools.package-data]
-glyphforge = ["assets/fonts/*", "assets/models/*"]
+glyphforge = ["assets/fonts/*", "assets/models/*", "gate/thresholds.*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

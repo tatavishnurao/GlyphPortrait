@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from glyphforge.semantic_micrography.config import MicrographyStyleConfig
-from glyphforge.semantic_micrography.text_layout import TextLayoutResult
+from glyphforge.baselines.lanes.config import MicrographyStyleConfig
+from glyphforge.baselines.lanes.text_layout import TextLayoutResult
 
 
 def rasterize_svg(svg_path: Path, png_path: Path) -> Path:

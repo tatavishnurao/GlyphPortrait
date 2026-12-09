@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
-from glyphforge.semantic_micrography.config import MicrographyStyleConfig
-from glyphforge.semantic_micrography.lanes import TextLane
-from glyphforge.semantic_micrography.profiles import WordProfile
+from glyphforge.baselines.lanes.config import MicrographyStyleConfig
+from glyphforge.baselines.lanes.lanes import TextLane
+from glyphforge.baselines.lanes.profiles import WordProfile
 
 
 @dataclass(frozen=True)

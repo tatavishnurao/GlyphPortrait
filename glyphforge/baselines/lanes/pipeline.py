@@ -8,21 +8,21 @@ from typing import Any
 import cv2
 import numpy as np
 
-from glyphforge.semantic_micrography.config import PipelineConfig, style_config
-from glyphforge.semantic_micrography.lanes import generate_lanes, gate_lanes_to_subject
-from glyphforge.semantic_micrography.metrics import compute_micrography_metrics
-from glyphforge.semantic_micrography.ordering import order_lanes
-from glyphforge.semantic_micrography.preprocess import load_and_preprocess
-from glyphforge.semantic_micrography.profiles import WordProfile
-from glyphforge.semantic_micrography.rasterize import (
+from glyphforge.baselines.lanes.config import PipelineConfig, style_config
+from glyphforge.baselines.lanes.lanes import generate_lanes, gate_lanes_to_subject
+from glyphforge.baselines.lanes.metrics import compute_micrography_metrics
+from glyphforge.baselines.lanes.ordering import order_lanes
+from glyphforge.baselines.lanes.preprocess import load_and_preprocess
+from glyphforge.baselines.lanes.profiles import WordProfile
+from glyphforge.baselines.lanes.rasterize import (
     rasterize_lane_overlay_preview,
     rasterize_layout_preview,
     rasterize_svg,
 )
-from glyphforge.semantic_micrography.regions import extract_regions, save_regions_panel
-from glyphforge.semantic_micrography.render_svg import render_lane_overlay_svg, render_master_svg
-from glyphforge.semantic_micrography.text_layout import assign_text_to_lanes
-from glyphforge.semantic_micrography.vectorize import vectorize_regions
+from glyphforge.baselines.lanes.regions import extract_regions, save_regions_panel
+from glyphforge.baselines.lanes.render_svg import render_lane_overlay_svg, render_master_svg
+from glyphforge.baselines.lanes.text_layout import assign_text_to_lanes
+from glyphforge.baselines.lanes.vectorize import vectorize_regions
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:

@@ -10,9 +10,9 @@ from typing import Any, Callable
 
 from PIL import Image, ImageDraw
 
-from glyphforge.semantic_micrography.config import MicrographyStyleConfig, PipelineConfig
-from glyphforge.semantic_micrography.pipeline import run_pipeline
-from glyphforge.semantic_micrography.profiles import WordProfile
+from glyphforge.baselines.lanes.config import MicrographyStyleConfig, PipelineConfig
+from glyphforge.baselines.lanes.pipeline import run_pipeline
+from glyphforge.baselines.lanes.profiles import WordProfile
 
 
 CANONICAL_OUTPUTS = (

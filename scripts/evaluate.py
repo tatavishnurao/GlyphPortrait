@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from glyphforge.evaluation.metrics import evaluate_svg  # noqa: E402
+from glyphforge.gate.metrics import evaluate_svg  # noqa: E402
 
 SETS = {
     "public": ROOT / "data" / "eval",
@@ -50,9 +50,9 @@ def engine_info(out_dir: Path) -> dict[str, object]:
 
 
 def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
-    from glyphforge.semantic_micrography.config import CanvasConfig, PipelineConfig
-    from glyphforge.semantic_micrography.pipeline import run_pipeline
-    from glyphforge.semantic_micrography.profiles import profile_from_prompt
+    from glyphforge.baselines.lanes.config import CanvasConfig, PipelineConfig
+    from glyphforge.baselines.lanes.pipeline import run_pipeline
+    from glyphforge.baselines.lanes.profiles import profile_from_prompt
 
     config = PipelineConfig(canvas=CanvasConfig(long_edge=1400), output_dir=out_dir, seed=seed)
     run_pipeline(image, profile_from_prompt(WORDS), out_dir, config=config)

@@ -21,7 +21,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "data" / "eval"
 GOLDEN_PATH = Path(__file__).with_name("golden.json")
-THRESHOLDS = EVAL / "thresholds.json"
+THRESHOLDS = ROOT / "glyphforge" / "gate" / "thresholds.json"
 SEMANTIC_IDS = ["astronaut_collins", "vishnu"]
 SEED = 7
 REPLAY_SKIP_KEYS = {"id", "tags", "render_seconds", "mask_source", "mask_warnings", "mask_warnings_rendered"}
@@ -47,9 +47,9 @@ def render_streamline(entry: dict, out_dir: Path, wash: float | None = None):
 
 
 def render_semantic(entry: dict, out_dir: Path) -> dict:
-    from glyphforge.semantic_micrography.config import CanvasConfig, PipelineConfig
-    from glyphforge.semantic_micrography.pipeline import run_pipeline
-    from glyphforge.semantic_micrography.profiles import profile_from_prompt
+    from glyphforge.baselines.lanes.config import CanvasConfig, PipelineConfig
+    from glyphforge.baselines.lanes.pipeline import run_pipeline
+    from glyphforge.baselines.lanes.profiles import profile_from_prompt
 
     config = PipelineConfig(canvas=CanvasConfig(long_edge=1400), output_dir=out_dir, seed=SEED)
     return run_pipeline(EVAL / entry["file"], profile_from_prompt(_words()), out_dir, config=config)
@@ -125,7 +125,7 @@ def test_semantic_baseline_matches_golden(golden, sid, tmp_path):
 
 def test_metric_replay_matches_committed_results(tmp_path):
     """Recompute the committed metrics for every public image and compare them with the stored record."""
-    from glyphforge.evaluation.metrics import evaluate_svg
+    from glyphforge.gate.metrics import evaluate_svg
 
     committed = json.loads((EVAL / "results" / "streamlines_current.json").read_text(encoding="utf-8"))
     rows = {r["id"]: r for r in committed["per_image"]}

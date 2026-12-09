@@ -6,8 +6,8 @@ from dataclasses import dataclass, field
 import cv2
 import numpy as np
 
-from glyphforge.semantic_micrography.config import MicrographyStyleConfig
-from glyphforge.semantic_micrography.vectorize import ContourPath
+from glyphforge.baselines.lanes.config import MicrographyStyleConfig
+from glyphforge.baselines.lanes.vectorize import ContourPath
 
 
 @dataclass(frozen=True)

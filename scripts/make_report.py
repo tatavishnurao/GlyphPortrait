@@ -17,7 +17,7 @@ from statistics import mean, median
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "data" / "eval" / "results"
-THRESHOLDS = ROOT / "data" / "eval" / "thresholds.json"
+THRESHOLDS = ROOT / "glyphforge" / "gate" / "thresholds.json"
 DOC = ROOT / "docs" / "evaluation.md"
 CURRENT = "streamlines_current.json"
 

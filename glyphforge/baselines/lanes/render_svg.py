@@ -3,9 +3,9 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
-from glyphforge.semantic_micrography.config import MicrographyStyleConfig
-from glyphforge.semantic_micrography.text_layout import TextLayoutResult
-from glyphforge.semantic_micrography.vectorize import ContourPath
+from glyphforge.baselines.lanes.config import MicrographyStyleConfig
+from glyphforge.baselines.lanes.text_layout import TextLayoutResult
+from glyphforge.baselines.lanes.vectorize import ContourPath
 
 
 def _path_d(points: list[tuple[float, float]], closed: bool = False) -> str:

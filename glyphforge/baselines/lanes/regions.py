@@ -7,8 +7,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-from glyphforge.semantic_micrography.config import RegionConfig
-from glyphforge.semantic_micrography.preprocess import PreprocessResult
+from glyphforge.baselines.lanes.config import RegionConfig
+from glyphforge.baselines.lanes.preprocess import PreprocessResult
 
 REGION_KEYS = [
     "subject",

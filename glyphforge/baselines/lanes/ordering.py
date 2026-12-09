@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from glyphforge.semantic_micrography.lanes import TextLane
+from glyphforge.baselines.lanes.lanes import TextLane
 
 
 def _lane_key(lane: TextLane) -> tuple[str, float, float, float]:

@@ -3,20 +3,20 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from glyphforge.semantic_micrography.auto import (
+from glyphforge.baselines.lanes.auto import (
     CANONICAL_OUTPUTS,
     generate_candidate_specs,
     run_auto_search,
     score_candidate,
 )
-from glyphforge.semantic_micrography.config import CanvasConfig, MicrographyStyleConfig, PipelineConfig
-from glyphforge.semantic_micrography.lanes import generate_lanes
-from glyphforge.semantic_micrography.ordering import order_lanes
-from glyphforge.semantic_micrography.pipeline import run_pipeline
-from glyphforge.semantic_micrography.preprocess import PreprocessResult, load_and_preprocess
-from glyphforge.semantic_micrography.profiles import profile_from_mapping, profile_from_prompt
-from glyphforge.semantic_micrography.regions import REGION_KEYS, extract_regions
-from glyphforge.semantic_micrography.vectorize import vectorize_mask, vectorize_regions
+from glyphforge.baselines.lanes.config import CanvasConfig, MicrographyStyleConfig, PipelineConfig
+from glyphforge.baselines.lanes.lanes import generate_lanes
+from glyphforge.baselines.lanes.ordering import order_lanes
+from glyphforge.baselines.lanes.pipeline import run_pipeline
+from glyphforge.baselines.lanes.preprocess import PreprocessResult, load_and_preprocess
+from glyphforge.baselines.lanes.profiles import profile_from_mapping, profile_from_prompt
+from glyphforge.baselines.lanes.regions import REGION_KEYS, extract_regions
+from glyphforge.baselines.lanes.vectorize import vectorize_mask, vectorize_regions
 
 
 def test_profile_parsing_from_prompt_and_json_shape():

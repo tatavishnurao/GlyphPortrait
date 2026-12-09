@@ -10,7 +10,7 @@ from PIL import Image
 from glyphforge.prep.masks import cleanup_mask
 from glyphforge.prep.quality import evaluate_mask_quality
 from glyphforge.image.segment import segment_subject
-from glyphforge.semantic_micrography.config import BackgroundMode, CanvasConfig
+from glyphforge.baselines.lanes.config import BackgroundMode, CanvasConfig
 
 
 @dataclass(frozen=True)

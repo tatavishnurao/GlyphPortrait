@@ -34,7 +34,7 @@ from typing import Any
 import cv2
 import numpy as np
 
-from glyphforge.evaluation.ocr import ocr_words
+from glyphforge.gate.ocr import ocr_words
 from glyphforge.svg.parse import TextRun, parse_svg_text, turning_curvature
 from glyphforge.prep.faces import Face, box_iou, detect_faces, embedding_cosine, face_embedding
 from glyphforge.svg.raster import rasterize_svg
@@ -121,7 +121,7 @@ def geometry_metrics(runs: list[TextRun]) -> dict[str, float]:
 
 
 def adapted_edge_recall(source_rgb: np.ndarray, runs: list[TextRun], subject: np.ndarray) -> float:
-    """identity_edge_recall (semantic_micrography/metrics.py) with all text paths as feature lanes."""
+    """identity_edge_recall (baselines/lanes/metrics.py) with all text paths as feature lanes."""
     gray = cv2.cvtColor(source_rgb, cv2.COLOR_RGB2GRAY)
     edges = cv2.dilate(cv2.Canny(cv2.equalizeHist(gray), 70, 150), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
     lanes = np.zeros(subject.shape, np.uint8)

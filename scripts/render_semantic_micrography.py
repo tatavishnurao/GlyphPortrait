@@ -9,10 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from glyphforge.semantic_micrography.config import PipelineConfig, RenderConfig, style_config
-from glyphforge.semantic_micrography.auto import run_auto_search
-from glyphforge.semantic_micrography.pipeline import run_pipeline
-from glyphforge.semantic_micrography.profiles import load_profile
+from glyphforge.baselines.lanes.config import PipelineConfig, RenderConfig, style_config
+from glyphforge.baselines.lanes.auto import run_auto_search
+from glyphforge.baselines.lanes.pipeline import run_pipeline
+from glyphforge.baselines.lanes.profiles import load_profile
 
 
 def build_parser() -> argparse.ArgumentParser:
