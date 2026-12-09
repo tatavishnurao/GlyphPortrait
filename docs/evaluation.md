@@ -29,7 +29,7 @@ different images (`data/dev/`), never these.
 
 ## Metrics
 
-Defined in `glyphforge/evaluation/metrics.py`; the definitions were fixed
+Defined in `glyphforge/gate/metrics.py`; the definitions were fixed
 before any tuning. All metrics read only the source photo and the engine's
 SVG, rasterized with resvg.
 
@@ -50,7 +50,7 @@ unaided. CRNN is case-insensitive and alphanumeric-only.
 
 ## Targets
 
-Committed in `data/eval/thresholds.json` on 2026-10-18, after the baseline
+Committed in `glyphforge/gate/thresholds.json` on 2026-10-18, after the baseline
 below was recorded and before the new engine was run on any evaluation
 image. A failed render scores 0 on every metric.
 
@@ -206,7 +206,7 @@ honest generalisation check.
 
 ## Baseline: lane engine (before this work)
 
-`glyphforge/semantic_micrography` at commit `ff2399e`, default settings,
+`glyphforge/semantic_micrography` at commit `ff2399e` (now `glyphforge/baselines/lanes`), default settings,
 automatic mask (rembg not installed, so GrabCut). ⚠ marks renders made on a
 mask the engine's own gate had flagged; it flagged all 16 ("background likely
 swallowed") but rendered anyway, because the gate only warns by default.
