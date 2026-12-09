@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 
 from glyphforge.evaluation.svgtext import parse_svg_text
-from glyphforge.faces import Face
-from glyphforge.semantic_micrography.preprocess import MaskQualityError
-from glyphforge.streamline import segment
+from glyphforge.prep.faces import Face
+from glyphforge.prep.quality import MaskQualityError
+from glyphforge.prep import segment
 from glyphforge.streamline.field import OrientationField
 from glyphforge.streamline.landmarks import detail_map, face_guides
 from glyphforge.streamline.layout import layout_text

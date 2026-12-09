@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from glyphforge.config import AppConfig
-from glyphforge.image.masks import cleanup_mask
+from glyphforge.prep.masks import cleanup_mask
 from glyphforge.image.preprocess import preprocess_portrait
 from glyphforge.image.segment import segment_subject
 from glyphforge.keywords.parser import parse_weighted_words

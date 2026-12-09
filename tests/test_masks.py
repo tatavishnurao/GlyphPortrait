@@ -1,6 +1,6 @@
 import numpy as np
 
-from glyphforge.image.masks import cleanup_mask
+from glyphforge.prep.masks import cleanup_mask
 
 
 def test_cleanup_mask_produces_binary_mask():

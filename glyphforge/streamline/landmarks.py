@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-from glyphforge.faces import Face
+from glyphforge.prep.faces import Face
 
 
 @dataclass(frozen=True)

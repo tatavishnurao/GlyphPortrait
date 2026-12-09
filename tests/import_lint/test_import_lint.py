@@ -17,7 +17,7 @@ PKG = ROOT / "glyphforge"
 
 ENGINE_PREFIXES = (
     "glyphforge.streamline",
-    "glyphforge.faces",
+    "glyphforge.prep",
     "glyphforge.raster",
     "glyphforge.fonts",
     "glyphforge.models",

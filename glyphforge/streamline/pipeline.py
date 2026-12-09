@@ -16,14 +16,14 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from glyphforge.faces import Face, detect_faces
+from glyphforge.prep.faces import Face, detect_faces
 from glyphforge.keywords.parser import parse_words
 from glyphforge.raster import rasterize_svg, save_png
-from glyphforge.semantic_micrography.preprocess import evaluate_portrait_mask
+from glyphforge.prep.quality import evaluate_portrait_mask
 from glyphforge.streamline.field import build_field
 from glyphforge.streamline.landmarks import FaceGuides, detail_map, face_guides
 from glyphforge.streamline.layout import LineLayout, layout_text
-from glyphforge.streamline.segment import segment_portrait
+from glyphforge.prep.segment import segment_portrait
 from glyphforge.streamline.svg import write_svg
 from glyphforge.streamline.tone import tone_levels, tone_map
 from glyphforge.streamline.trace import Streamline, TraceParams, trace_streamlines
@@ -144,7 +144,7 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
         mask_source = "manual"
         quality = evaluate_portrait_mask(mask, [f.box for f in faces])
         if quality["mask_quality_warnings"] and not opts.allow_mask_warnings:
-            from glyphforge.semantic_micrography.preprocess import MaskQualityError
+            from glyphforge.prep.quality import MaskQualityError
 
             raise MaskQualityError("Manual mask failed the quality gate: " + "; ".join(quality["mask_quality_warnings"]))
     else:

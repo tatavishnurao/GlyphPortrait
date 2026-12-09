@@ -36,7 +36,7 @@ import numpy as np
 
 from glyphforge.evaluation.ocr import ocr_words
 from glyphforge.evaluation.svgtext import TextRun, parse_svg_text, turning_curvature
-from glyphforge.faces import Face, box_iou, detect_faces, embedding_cosine, face_embedding
+from glyphforge.prep.faces import Face, box_iou, detect_faces, embedding_cosine, face_embedding
 from glyphforge.raster import rasterize_svg
 
 OCR_ZOOM = 4.0

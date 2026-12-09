@@ -19,9 +19,9 @@ from collections.abc import Callable, Iterator
 import cv2
 import numpy as np
 
-from glyphforge.faces import Face
+from glyphforge.prep.faces import Face
 from glyphforge.models import ModelUnavailable, model_path
-from glyphforge.semantic_micrography.preprocess import MaskQualityError, evaluate_portrait_mask
+from glyphforge.prep.quality import MaskQualityError, evaluate_portrait_mask
 
 
 def _largest_component(mask: np.ndarray, seed_box: tuple[float, float, float, float] | None) -> np.ndarray:
