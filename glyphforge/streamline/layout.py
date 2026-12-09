@@ -14,8 +14,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from glyphforge.evaluation.svgtext import font_for
-from glyphforge.fonts import BUNDLED_FAMILY
+from glyphforge.svg.parse import font_for
+from glyphforge.svg.fonts import BUNDLED_FAMILY
 from glyphforge.streamline.tone import ToneLevel, level_for
 from glyphforge.streamline.trace import Streamline
 

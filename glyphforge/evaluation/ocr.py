@@ -16,7 +16,7 @@ from functools import lru_cache
 import cv2
 import numpy as np
 
-from glyphforge.evaluation.svgtext import TextRun, font_for
+from glyphforge.svg.parse import TextRun, font_for
 from glyphforge.models import model_path
 
 _VOCAB = list("0123456789abcdefghijklmnopqrstuvwxyz")

@@ -18,13 +18,13 @@ from PIL import Image
 
 from glyphforge.prep.faces import Face, detect_faces
 from glyphforge.keywords.parser import parse_words
-from glyphforge.raster import rasterize_svg, save_png
+from glyphforge.svg.raster import rasterize_svg, save_png
 from glyphforge.prep.quality import evaluate_portrait_mask
 from glyphforge.streamline.field import build_field
 from glyphforge.streamline.landmarks import FaceGuides, detail_map, face_guides
 from glyphforge.streamline.layout import LineLayout, layout_text
 from glyphforge.prep.segment import segment_portrait
-from glyphforge.streamline.svg import write_svg
+from glyphforge.svg.write import write_svg
 from glyphforge.streamline.tone import tone_levels, tone_map
 from glyphforge.streamline.trace import Streamline, TraceParams, trace_streamlines
 

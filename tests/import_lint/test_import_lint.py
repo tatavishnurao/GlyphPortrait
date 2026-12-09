@@ -1,8 +1,6 @@
 """Engine code must not import the harness, the frozen baselines, legacy code or studies.
 
-Engine modules are listed by prefix. The lint is strict-xfail while the layout still has
-violations; the xfail is removed in the commit that removes the last one (strict=True makes
-an unexpected pass an error).
+Engine modules are listed by prefix. The lint is enforced; it has no expected failures.
 """
 
 from __future__ import annotations
@@ -10,16 +8,13 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[2]
 PKG = ROOT / "glyphforge"
 
 ENGINE_PREFIXES = (
     "glyphforge.streamline",
     "glyphforge.prep",
-    "glyphforge.raster",
-    "glyphforge.fonts",
+    "glyphforge.svg",
     "glyphforge.models",
     "glyphforge.keywords",
 )
@@ -72,6 +67,5 @@ def test_engine_imports_no_forbidden_module_fixed_layout_check_is_in_place():
     assert any(_module_name(p).startswith("glyphforge.streamline") for p in PKG.rglob("*.py"))
 
 
-@pytest.mark.xfail(strict=True, reason="layout still has engine -> harness/baseline edges; removed when fixed")
 def test_engine_has_no_forbidden_imports():
     assert violations() == []

@@ -12,7 +12,7 @@ import html
 import io
 from pathlib import Path
 
-from glyphforge.fonts import BUNDLED_FAMILY, BUNDLED_WEIGHTS, FONT_DIR
+from glyphforge.svg.fonts import BUNDLED_FAMILY, BUNDLED_WEIGHTS, FONT_DIR
 from glyphforge.streamline.layout import LineLayout
 from glyphforge.streamline.tone import ToneLevel
 

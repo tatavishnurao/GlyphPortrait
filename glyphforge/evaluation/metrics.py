@@ -35,9 +35,9 @@ import cv2
 import numpy as np
 
 from glyphforge.evaluation.ocr import ocr_words
-from glyphforge.evaluation.svgtext import TextRun, parse_svg_text, turning_curvature
+from glyphforge.svg.parse import TextRun, parse_svg_text, turning_curvature
 from glyphforge.prep.faces import Face, box_iou, detect_faces, embedding_cosine, face_embedding
-from glyphforge.raster import rasterize_svg
+from glyphforge.svg.raster import rasterize_svg
 
 OCR_ZOOM = 4.0
 INK_THRESHOLD = 24

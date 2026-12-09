@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from glyphforge.fonts import FONT_DIR
+from glyphforge.svg.fonts import FONT_DIR
 
 
 class RasterizerUnavailable(RuntimeError):

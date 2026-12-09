@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 from PIL import ImageFont
 
-from glyphforge.fonts import resolve_font_file
+from glyphforge.svg.fonts import resolve_font_file
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
 XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
