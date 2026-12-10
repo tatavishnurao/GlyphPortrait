@@ -71,7 +71,9 @@ def _ssim(a: np.ndarray, b: np.ndarray) -> float:
     return float(ssim.mean())
 
 
-def tone_metrics(source_l: np.ndarray, render_l: np.ndarray, region: tuple[int, int, int, int], face_w: float) -> dict[str, float]:
+def tone_metrics(
+    source_l: np.ndarray, render_l: np.ndarray, region: tuple[int, int, int, int], face_w: float
+) -> dict[str, float]:
     x0, y0, x1, y1 = region
     sigma = max(1.0, face_w / 30.0)
     s = cv2.GaussianBlur(source_l, (0, 0), sigma)[y0:y1, x0:x1]
@@ -136,11 +138,18 @@ def adapted_edge_recall(source_rgb: np.ndarray, runs: list[TextRun], subject: np
     zone = np.zeros_like(subject)
     zone[int(y0 + 0.08 * height) : int(y0 + 0.70 * height), int(x0 + 0.12 * width) : int(x0 + 0.88 * width)] = True
     face_subject = zone & subject
-    support = cv2.dilate(((edges > 0) & face_subject).astype(np.uint8) * 255, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+    support = (
+        cv2.dilate(
+            ((edges > 0) & face_subject).astype(np.uint8) * 255, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        )
+        > 0
+    )
     return float(((lanes > 0) & face_subject & support).sum() / max(int(support.sum()), 1))
 
 
-def evaluate_svg(source_path: Path, svg_path: Path, ocr_max_words: int = 300, subject_mask: Path | None = None) -> dict[str, Any]:
+def evaluate_svg(
+    source_path: Path, svg_path: Path, ocr_max_words: int = 300, subject_mask: Path | None = None
+) -> dict[str, Any]:
     from PIL import Image
 
     render = rasterize_svg(svg_path, zoom=1.0)

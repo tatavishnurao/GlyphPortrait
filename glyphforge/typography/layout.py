@@ -48,9 +48,7 @@ def _inside_mask(
     return float((region > 0).mean()) >= threshold
 
 
-def _normalize_importance_map(
-    importance_map: np.ndarray | None, mask: np.ndarray
-) -> np.ndarray | None:
+def _normalize_importance_map(importance_map: np.ndarray | None, mask: np.ndarray) -> np.ndarray | None:
     if importance_map is None:
         return None
     if importance_map.shape != mask.shape:
@@ -116,9 +114,7 @@ def generate_layout(
     rng = np.random.default_rng(seed)
     h, w = mask.shape[:2]
     occupancy = np.zeros((h, w), dtype=np.uint8)
-    importance_cdf = _build_importance_cdf(
-        _normalize_importance_map(importance_map=importance_map, mask=mask)
-    )
+    importance_cdf = _build_importance_cdf(_normalize_importance_map(importance_map=importance_map, mask=mask))
 
     ordered = sorted(words, key=lambda x: x[1], reverse=True)
     placements: List[LayoutWord] = []

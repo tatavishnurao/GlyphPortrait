@@ -5,12 +5,12 @@
   },
   "semantic": {
     "astronaut_collins": {
-      "rasterizer": "pillow_fallback",
-      "svg_sha256": "91155e163e2c51698a15c5c91ce2e07fb794f9d9be82f9728452f533ddeb67b7"
+      "rasterizer": "resvg",
+      "svg_sha256": "87ee7bb62fd5ba4f0db966182074bc729379c24f0dc829c903dde281a0ff457e"
     },
     "vishnu": {
-      "rasterizer": "pillow_fallback",
-      "svg_sha256": "be3c7731ef279740ec97e421161f28ad86c00b24a0851d359b093885cbc0c6d4"
+      "rasterizer": "resvg",
+      "svg_sha256": "b1978c8b762a6026823974eb77ba17c94ff69584b9105ab17db559a37eed944d"
     }
   },
   "streamline": {

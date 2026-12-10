@@ -65,7 +65,9 @@ WASH: float | None = None  # set by --wash; None keeps the engine default
 def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.pipeline import RenderOptions, render_portrait
 
-    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed) if WASH is None else RenderOptions(seed=seed, wash=WASH))
+    result = render_portrait(
+        image, WORDS, out_dir, RenderOptions(seed=seed) if WASH is None else RenderOptions(seed=seed, wash=WASH)
+    )
     return result.svg_path
 
 
@@ -135,16 +137,29 @@ def main() -> None:
     parser.add_argument("--tag", default="current")
     parser.add_argument("--only", nargs="*", help="Restrict to these image ids.")
     parser.add_argument("--seed", type=int, default=7)
-    parser.add_argument("--wash", type=float, default=None, help="Streamline engine: peak brightness of the tonal wash under the text (0 = off; default: engine default).")
+    parser.add_argument(
+        "--wash",
+        type=float,
+        default=None,
+        help="Streamline engine: peak brightness of the tonal wash under the text (0 = off; default: engine default).",
+    )
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
-    parser.add_argument("--rescore", action="store_true", help="Re-score existing renders (after a harness fix); keeps their render_seconds.")
+    parser.add_argument(
+        "--rescore",
+        action="store_true",
+        help="Re-score existing renders (after a harness fix); keeps their render_seconds.",
+    )
     args = parser.parse_args()
 
     global WASH
     WASH = args.wash
     set_dir = SETS[args.image_set]
     manifest = json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))
-    out_base = {"public": ROOT / "outputs" / "eval", "holdout": ROOT / "outputs" / "eval-holdout", "local": ROOT / "local" / "outputs" / "eval"}[args.image_set]
+    out_base = {
+        "public": ROOT / "outputs" / "eval",
+        "holdout": ROOT / "outputs" / "eval-holdout",
+        "local": ROOT / "local" / "outputs" / "eval",
+    }[args.image_set]
     out_root = out_base / args.engine / args.tag
     results_dir = (ROOT / "local" / "eval" / "results") if args.image_set == "local" else (set_dir / "results")
     previous: dict[str, dict[str, object]] = {}
@@ -180,7 +195,11 @@ def main() -> None:
             row["error"] = f"{type(exc).__name__}: {exc}"
             traceback.print_exc()
         rows.append(row)
-        brief = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in row.items() if k in ("face_tone_r", "sface_forced", "ocr_word_recovery_z4", "render_seconds", "error")}
+        brief = {
+            k: (round(v, 3) if isinstance(v, float) else v)
+            for k, v in row.items()
+            if k in ("face_tone_r", "sface_forced", "ocr_word_recovery_z4", "render_seconds", "error")
+        }
         print(entry["id"], brief, flush=True)
 
     summary = {

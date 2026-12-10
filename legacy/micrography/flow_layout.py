@@ -455,7 +455,12 @@ def generate_flow_layout(
         region_diagnostics[region] = diagnostics
         for lane in region_lanes:
             points = np.array(lane["points_px"], dtype=np.float32)
-            lane_mask = _draw_polyline(subject.shape, points, max(1, int(round(float(lane["spacing"]) * 0.45))), bool(lane.get("closed", False)))
+            lane_mask = _draw_polyline(
+                subject.shape,
+                points,
+                max(1, int(round(float(lane["spacing"]) * 0.45))),
+                bool(lane.get("closed", False)),
+            )
             coverage_mask |= lane_mask > 0
 
     lengths = [float(lane["length_px"]) for lane in lanes]

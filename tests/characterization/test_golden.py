@@ -162,4 +162,6 @@ if __name__ == "__main__":
         raise SystemExit("usage: python tests/characterization/test_golden.py --record")
     data = collect_golden()
     GOLDEN_PATH.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"wrote {GOLDEN_PATH.relative_to(ROOT)}: {len(data['streamline'])} streamline, {len(data['semantic'])} semantic")
+    print(
+        f"wrote {GOLDEN_PATH.relative_to(ROOT)}: {len(data['streamline'])} streamline, {len(data['semantic'])} semantic"
+    )

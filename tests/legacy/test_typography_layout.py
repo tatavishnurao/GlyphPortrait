@@ -35,9 +35,7 @@ def test_layout_is_deterministic_for_seed():
         font_loader=font_loader,
     )
 
-    assert [(w.word, w.x, w.y, w.size) for w in a_layout] == [
-        (w.word, w.x, w.y, w.size) for w in b_layout
-    ]
+    assert [(w.word, w.x, w.y, w.size) for w in a_layout] == [(w.word, w.x, w.y, w.size) for w in b_layout]
 
 
 def test_layout_boxes_stay_inside_mask():

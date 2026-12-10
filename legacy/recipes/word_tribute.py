@@ -39,7 +39,9 @@ def build_parser(
     parser.add_argument("--profile", type=Path, default=default_profile)
     parser.add_argument("--subject", default=None, help="Optional subject label stored in the output profile.")
     parser.add_argument("--words", default=None, help="Comma-separated words appended to every semantic region.")
-    parser.add_argument("--words-file", type=Path, default=None, help="Plain text file with one word or phrase per line.")
+    parser.add_argument(
+        "--words-file", type=Path, default=None, help="Plain text file with one word or phrase per line."
+    )
     parser.add_argument("--mask", type=Path, default=None, help="Optional binary subject mask override.")
     parser.add_argument("--background", choices=("black", "preserve"), default=default_background)
     return parser
@@ -212,7 +214,9 @@ def clean_region(mask: np.ndarray, min_pixels: int = 80, close_size: int = 3) ->
     return keep_large_components(out, min_pixels)
 
 
-def build_masks(ref: np.ndarray, profile: dict[str, Any], subject_override: np.ndarray | None = None) -> dict[str, np.ndarray]:
+def build_masks(
+    ref: np.ndarray, profile: dict[str, Any], subject_override: np.ndarray | None = None
+) -> dict[str, np.ndarray]:
     h, w = ref.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     xnorm = xx / max(w - 1, 1)
@@ -240,14 +244,7 @@ def build_masks(ref: np.ndarray, profile: dict[str, Any], subject_override: np.n
     )
     primary = clean_region(primary, 240, 5)
 
-    secondary = (
-        allowed
-        & (hue > 0.60)
-        & (hue < 0.76)
-        & (sat > 0.24)
-        & (val < 0.55)
-        & (b > r * 0.72)
-    )
+    secondary = allowed & (hue > 0.60) & (hue < 0.76) & (sat > 0.24) & (val < 0.55) & (b > r * 0.72)
     secondary = clean_region(secondary, 120, 3)
 
     warm = (
@@ -315,7 +312,9 @@ def build_masks(ref: np.ndarray, profile: dict[str, Any], subject_override: np.n
 
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     names = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        if bold
+        else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
         if bold
         else "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
@@ -381,7 +380,9 @@ def local_luma(arr: np.ndarray, x: int, y: int) -> float:
     return float(luma(arr[y : y + 1, x : x + 1])[0, 0])
 
 
-def region_color(ref: np.ndarray, maps: dict[str, np.ndarray], region: str, x: int, y: int, rng: random.Random) -> tuple[int, int, int]:
+def region_color(
+    ref: np.ndarray, maps: dict[str, np.ndarray], region: str, x: int, y: int, rng: random.Random
+) -> tuple[int, int, int]:
     edge = float(maps["edge_strength"][y, x])
     base = ref[y, x].astype(np.float32)
     lum = local_luma(ref, x, y)
@@ -540,7 +541,9 @@ def interpolate_lane(lane: dict[str, Any], width: int, height: int, spacing: flo
         for x0, y0, x1, y1, length in segments:
             if cursor <= length:
                 ratio = cursor / length
-                samples.append((x0 + (x1 - x0) * ratio, y0 + (y1 - y0) * ratio, math.degrees(math.atan2(y1 - y0, x1 - x0))))
+                samples.append(
+                    (x0 + (x1 - x0) * ratio, y0 + (y1 - y0) * ratio, math.degrees(math.atan2(y1 - y0, x1 - x0)))
+                )
                 break
             cursor -= length
         dist += spacing
@@ -626,7 +629,9 @@ def build_lane_specs(
     profile: dict[str, Any],
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     flow_config = dict(profile.get("flow_layout", {}))
-    guide_lanes = [dict(lane, source="guide", closed=bool(lane.get("closed", False))) for lane in profile.get("lanes", [])]
+    guide_lanes = [
+        dict(lane, source="guide", closed=bool(lane.get("closed", False))) for lane in profile.get("lanes", [])
+    ]
     if not bool(flow_config.get("enabled", False)):
         lengths = []
         curvatures = []
@@ -654,7 +659,9 @@ def build_lane_specs(
     return guide_lanes + auto_layout["lanes"], diagnostics
 
 
-def render_anchors(ref: np.ndarray, maps: dict[str, np.ndarray], profile: dict[str, Any], rng: random.Random) -> tuple[Image.Image, Image.Image, int]:
+def render_anchors(
+    ref: np.ndarray, maps: dict[str, np.ndarray], profile: dict[str, Any], rng: random.Random
+) -> tuple[Image.Image, Image.Image, int]:
     h, w = ref.shape[:2]
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -672,7 +679,17 @@ def render_anchors(ref: np.ndarray, maps: dict[str, np.ndarray], profile: dict[s
         if region == "hair":
             color = tuple(max(c, 118) for c in color)
         alpha = int(np.clip(int(anchor["alpha"]) + maps["edge_strength"][py, px] * 48, 120, 245))
-        draw_text(layer, px, py, str(anchor["text"]), int(anchor["size"]), color, alpha, float(anchor["angle"]), bool(anchor.get("bold", False)))
+        draw_text(
+            layer,
+            px,
+            py,
+            str(anchor["text"]),
+            int(anchor["size"]),
+            color,
+            alpha,
+            float(anchor["angle"]),
+            bool(anchor.get("bold", False)),
+        )
         draw_overlay.ellipse((px - 8, py - 8, px + 8, py + 8), fill=(255, 230, 0, 210))
         draw_overlay.text((px + 10, py - 10), str(anchor["text"]), font=font(18, True), fill=(255, 255, 255, 225))
         placed += 1
@@ -697,7 +714,12 @@ def subject_base(
     recon[maps["blue_undershirt"]] = ref[maps["blue_undershirt"]] * 0.42
     recon[maps["light_subject"]] = ref[maps["light_subject"]] * 0.38 + 16
     recon[maps["outline"]] = ref[maps["outline"]] * 0.70
-    alpha = np.array(Image.fromarray(subject.astype(np.uint8) * 255, "L").filter(ImageFilter.GaussianBlur(1.2)), dtype=np.float32) / 255.0
+    alpha = (
+        np.array(
+            Image.fromarray(subject.astype(np.uint8) * 255, "L").filter(ImageFilter.GaussianBlur(1.2)), dtype=np.float32
+        )
+        / 255.0
+    )
     return np.clip(base * (1.0 - alpha[..., None]) + recon * alpha[..., None], 0, 255)
 
 
@@ -733,12 +755,19 @@ def composite_layers(
         canvas = Image.alpha_composite(canvas, layer)
     arr = np.array(canvas.convert("RGB"), dtype=np.float32)
     edge_overlay, edge_mask = build_edge_overlay(ref, maps, background)
-    arr = np.array(Image.alpha_composite(Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").convert("RGBA"), edge_overlay).convert("RGB"), dtype=np.float32)
+    arr = np.array(
+        Image.alpha_composite(
+            Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").convert("RGBA"), edge_overlay
+        ).convert("RGB"),
+        dtype=np.float32,
+    )
     if background == "preserve":
         arr[~maps["subject"]] = ref[~maps["subject"]]
     else:
         arr[~maps["subject"]] = 0
-        rim = ndi.binary_dilation(maps["subject"], structure=np.ones((5, 5), dtype=bool), iterations=1) & ~maps["subject"]
+        rim = (
+            ndi.binary_dilation(maps["subject"], structure=np.ones((5, 5), dtype=bool), iterations=1) & ~maps["subject"]
+        )
         edge = maps["edge_strength"]
         arr[rim] = np.maximum(arr[rim], np.clip(edge[rim, None] * 95.0, 0, 95))
     return np.clip(arr, 0, 255), edge_mask
@@ -767,7 +796,11 @@ def make_mask_panel(maps: dict[str, np.ndarray]) -> Image.Image:
     for idx, (key, label) in enumerate(names):
         x = (idx % 4) * thumb_w
         y = (idx // 4) * (thumb_h + 44)
-        mask_img = Image.fromarray(maps[key].astype(np.uint8) * 255, "L").resize((thumb_w, thumb_h), Image.Resampling.NEAREST).convert("RGB")
+        mask_img = (
+            Image.fromarray(maps[key].astype(np.uint8) * 255, "L")
+            .resize((thumb_w, thumb_h), Image.Resampling.NEAREST)
+            .convert("RGB")
+        )
         panel.paste(mask_img, (x, y + 34))
         draw.text((x + 12, y + 8), label, font=font(20, True), fill=(255, 255, 255))
     return panel
@@ -908,7 +941,9 @@ def compute_metrics(
     }
 
 
-def write_diagnostics(out_dir: Path, maps: dict[str, np.ndarray], lane_overlay: Image.Image, anchor_overlay: Image.Image) -> None:
+def write_diagnostics(
+    out_dir: Path, maps: dict[str, np.ndarray], lane_overlay: Image.Image, anchor_overlay: Image.Image
+) -> None:
     diagnostics = out_dir / "diagnostics"
     diagnostics.mkdir(parents=True, exist_ok=True)
     save_mask(maps["subject"], diagnostics / "subject_mask.png")
@@ -940,24 +975,80 @@ def render_word_tribute(
 
     hard_black = background == "black" and reconstruction_strength == "hard"
     texture_scale = 0.28 if flow_enabled and hard_black else 1.0
-    hair_count = int(max(180 if hard_black else 90, int(maps["hair"].sum() / (180 if hard_black else 520)) * texture_scale))
-    skin_count = int(max(220 if hard_black else 120, int(maps["skin"].sum() / (165 if hard_black else 470)) * texture_scale))
-    primary_count = int(max(260 if hard_black else 150, int(maps["orange_gi"].sum() / (170 if hard_black else 620)) * texture_scale))
-    secondary_count = int(max(150 if hard_black else 90, int(maps["blue_undershirt"].sum() / (150 if hard_black else 430)) * texture_scale))
-    outline_count = int(max(140 if hard_black else 100, int(maps["outline"].sum() / (95 if hard_black else 180)) * texture_scale))
-    light_count = int(max(80 if hard_black else 50, int(maps["light_subject"].sum() / (210 if hard_black else 900)) * texture_scale))
+    hair_count = int(
+        max(180 if hard_black else 90, int(maps["hair"].sum() / (180 if hard_black else 520)) * texture_scale)
+    )
+    skin_count = int(
+        max(220 if hard_black else 120, int(maps["skin"].sum() / (165 if hard_black else 470)) * texture_scale)
+    )
+    primary_count = int(
+        max(260 if hard_black else 150, int(maps["orange_gi"].sum() / (170 if hard_black else 620)) * texture_scale)
+    )
+    secondary_count = int(
+        max(
+            150 if hard_black else 90, int(maps["blue_undershirt"].sum() / (150 if hard_black else 430)) * texture_scale
+        )
+    )
+    outline_count = int(
+        max(140 if hard_black else 100, int(maps["outline"].sum() / (95 if hard_black else 180)) * texture_scale)
+    )
+    light_count = int(
+        max(80 if hard_black else 50, int(maps["light_subject"].sum() / (210 if hard_black else 900)) * texture_scale)
+    )
 
     text_layers = [
         render_region_texture(ref, maps, "hair", words["hair"], hair_count, (10, 30), (130, 238), rng),
-        render_region_texture(ref, maps, "hair", words["hair"], max(110 if flow_enabled else 320, hair_count // 2), (6, 11), (108, 200), rng),
-        render_region_texture(ref, maps, "skin", words["skin"] + words.get("neck", []), skin_count, (9, 22), (132, 228), rng),
-        render_region_texture(ref, maps, "skin", words["skin"] + words.get("neck", []), max(120 if flow_enabled else 420, skin_count // 2), (5, 10), (98, 182), rng),
+        render_region_texture(
+            ref,
+            maps,
+            "hair",
+            words["hair"],
+            max(110 if flow_enabled else 320, hair_count // 2),
+            (6, 11),
+            (108, 200),
+            rng,
+        ),
+        render_region_texture(
+            ref, maps, "skin", words["skin"] + words.get("neck", []), skin_count, (9, 22), (132, 228), rng
+        ),
+        render_region_texture(
+            ref,
+            maps,
+            "skin",
+            words["skin"] + words.get("neck", []),
+            max(120 if flow_enabled else 420, skin_count // 2),
+            (5, 10),
+            (98, 182),
+            rng,
+        ),
         render_region_texture(ref, maps, "orange_gi", words["orange_gi"], primary_count, (11, 28), (138, 236), rng),
-        render_region_texture(ref, maps, "orange_gi", words["orange_gi"], max(160 if flow_enabled else 520, primary_count // 2), (6, 11), (106, 192), rng),
-        render_region_texture(ref, maps, "blue_undershirt", words["blue_undershirt"], secondary_count, (10, 24), (136, 232), rng),
-        render_region_texture(ref, maps, "blue_undershirt", words["blue_undershirt"], max(90 if flow_enabled else 260, secondary_count // 2), (5, 10), (104, 182), rng),
+        render_region_texture(
+            ref,
+            maps,
+            "orange_gi",
+            words["orange_gi"],
+            max(160 if flow_enabled else 520, primary_count // 2),
+            (6, 11),
+            (106, 192),
+            rng,
+        ),
+        render_region_texture(
+            ref, maps, "blue_undershirt", words["blue_undershirt"], secondary_count, (10, 24), (136, 232), rng
+        ),
+        render_region_texture(
+            ref,
+            maps,
+            "blue_undershirt",
+            words["blue_undershirt"],
+            max(90 if flow_enabled else 260, secondary_count // 2),
+            (5, 10),
+            (104, 182),
+            rng,
+        ),
         render_region_texture(ref, maps, "outline", words["outline"], outline_count, (6, 13), (136, 224), rng),
-        render_region_texture(ref, maps, "light_subject", words["skin"] + words["orange_gi"], light_count, (6, 12), (88, 168), rng),
+        render_region_texture(
+            ref, maps, "light_subject", words["skin"] + words["orange_gi"], light_count, (6, 12), (88, 168), rng
+        ),
     ]
     lane_specs, lane_diagnostics = build_lane_specs(maps, profile)
     lane_layer, lane_overlay, lane_words = render_lanes(ref, maps, profile, lane_specs, rng)

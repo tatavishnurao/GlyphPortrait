@@ -82,9 +82,7 @@ def render_typographic_portrait(
     s = normalize_seed(seed, cfg.default_seed)
     start = perf_counter()
 
-    prep = preprocess_portrait(
-        image_input, ratio_label=ratio_label, long_edge=long_edge
-    )
+    prep = preprocess_portrait(image_input, ratio_label=ratio_label, long_edge=long_edge)
     raw_mask = segment_subject(prep.image_rgb, prep.gray)
     mask = cleanup_mask(raw_mask)
     importance_map = _build_importance_map(prep.gray, mask)
@@ -137,18 +135,14 @@ def render_typographic_portrait(
 
         if torch.cuda.is_available():
             metrics["gpu"] = torch.cuda.get_device_name(0)
-            metrics["gpu_mem_alloc_mb"] = round(
-                torch.cuda.memory_allocated(0) / (1024 * 1024), 2
-            )
+            metrics["gpu_mem_alloc_mb"] = round(torch.cuda.memory_allocated(0) / (1024 * 1024), 2)
     except Exception:
         pass
 
     preprocessed_preview = Image.fromarray(prep.image_rgb, mode="RGB")
     mask_preview = Image.fromarray(mask, mode="L")
     if float(importance_map.max()) > 0:
-        norm_importance = (importance_map / float(importance_map.max()) * 255.0).astype(
-            np.uint8
-        )
+        norm_importance = (importance_map / float(importance_map.max()) * 255.0).astype(np.uint8)
     else:
         norm_importance = np.zeros_like(mask, dtype=np.uint8)
     importance_preview = Image.fromarray(norm_importance, mode="L")

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="300" viewBox="0 0 300 300">
+<rect width="300" height="300" fill="#000"/>
+<defs><path id="ring" d="M 150 90 A 60 60 0 1 1 149.9 90"/></defs>
+<text font-family="GlyphPortrait Barlow" font-size="28" font-weight="700" fill="#fff"><textPath href="#ring">MMMMMMMMMMMMMMMM</textPath></text>
+</svg>

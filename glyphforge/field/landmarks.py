@@ -43,7 +43,9 @@ class FaceGuides:
         ]
 
 
-def _ellipse(cx: float, cy: float, a: float, b: float, angle: float, t0: float = 0.0, t1: float = 2 * math.pi, n: int = 64) -> np.ndarray:
+def _ellipse(
+    cx: float, cy: float, a: float, b: float, angle: float, t0: float = 0.0, t1: float = 2 * math.pi, n: int = 64
+) -> np.ndarray:
     ts = np.linspace(t0, t1, n, endpoint=(t1 - t0) < 2 * math.pi - 1e-6)
     ca, sa = math.cos(angle), math.sin(angle)
     xs = a * np.cos(ts)
@@ -86,8 +88,12 @@ def face_guides(face: Face, luma: np.ndarray, eye_style: str = "rings") -> FaceG
     rings = []
     for ex, ey in (face.right_eye, face.left_eye):
         if eye_style == "arcs":
-            rings.append(_ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(200), t1=math.radians(340), n=24))
-            rings.append(_ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(20), t1=math.radians(160), n=24))
+            rings.append(
+                _ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(200), t1=math.radians(340), n=24)
+            )
+            rings.append(
+                _ellipse(ex, ey, 0.36 * eye_d, 0.2 * eye_d, roll, t0=math.radians(20), t1=math.radians(160), n=24)
+            )
         else:
             rings.append(_ellipse(ex, ey, 0.33 * eye_d, 0.2 * eye_d, roll))
     (mrx, mry), (mlx, mly) = face.mouth_right, face.mouth_left

@@ -33,7 +33,11 @@ def tone_levels(size_min: float = 0.62, size_max: float = 1.22, fill_min: float 
     out = []
     for i in range(LEVELS):
         u = i / (LEVELS - 1)
-        out.append(ToneLevel(weight=WEIGHTS[i], size_factor=size_min + (size_max - size_min) * u, fill=fill_min + (1 - fill_min) * u))
+        out.append(
+            ToneLevel(
+                weight=WEIGHTS[i], size_factor=size_min + (size_max - size_min) * u, fill=fill_min + (1 - fill_min) * u
+            )
+        )
     return out
 
 
@@ -41,7 +45,9 @@ def level_for(t: float) -> int:
     return int(min(LEVELS - 1, max(0, t * LEVELS)))
 
 
-def tone_map(rgb: np.ndarray, mask: np.ndarray, clahe_tile_px: float, gamma: float = 1.0, reference: np.ndarray | None = None) -> np.ndarray:
+def tone_map(
+    rgb: np.ndarray, mask: np.ndarray, clahe_tile_px: float, gamma: float = 1.0, reference: np.ndarray | None = None
+) -> np.ndarray:
     """Tone in [0, 1]: luminance stretched, then local contrast (CLAHE).
 
     The stretch range comes from ``reference`` (the face, when one is found)

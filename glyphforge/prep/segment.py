@@ -59,7 +59,11 @@ def _pphumanseg_prob(rgb: np.ndarray, allow_download: bool) -> np.ndarray | None
     # flipped vs onnxruntime on data/dev/sally_ride); the classic engine
     # matches onnxruntime to 6e-6. OpenCV 4.x only has the classic engine.
     classic = getattr(cv2.dnn, "ENGINE_CLASSIC", None)
-    net = cv2.dnn.readNetFromONNX(str(path), engine=classic) if classic is not None else cv2.dnn.readNetFromONNX(str(path))
+    net = (
+        cv2.dnn.readNetFromONNX(str(path), engine=classic)
+        if classic is not None
+        else cv2.dnn.readNetFromONNX(str(path))
+    )
     small = cv2.resize(rgb, (192, 192), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.0
     small = (small - 0.5) / 0.5
     net.setInput(cv2.dnn.blobFromImage(small))
@@ -115,11 +119,22 @@ def _face_prior(shape: tuple[int, int], face: Face) -> np.ndarray:
     cx, cy = x + fw / 2, y + fh / 2
     # Probable foreground: head and a trapezoid torso widening to the bottom edge.
     cv2.ellipse(init, (int(cx), int(cy)), (int(fw * 0.85), int(fh * 0.95)), 0, 0, 360, cv2.GC_PR_FGD, -1)
-    torso = np.array([[cx - fw * 0.9, y + fh * 1.05], [cx + fw * 0.9, y + fh * 1.05], [cx + fw * 2.4, h], [cx - fw * 2.4, h]], np.int32)
+    torso = np.array(
+        [[cx - fw * 0.9, y + fh * 1.05], [cx + fw * 0.9, y + fh * 1.05], [cx + fw * 2.4, h], [cx - fw * 2.4, h]],
+        np.int32,
+    )
     cv2.fillPoly(init, [torso], cv2.GC_PR_FGD)
     # Definite foreground: inner face and the neck/chest core.
     cv2.ellipse(init, (int(cx), int(cy)), (int(fw * 0.32), int(fh * 0.4)), 0, 0, 360, cv2.GC_FGD, -1)
-    core = np.array([[cx - fw * 0.25, y + fh * 1.1], [cx + fw * 0.25, y + fh * 1.1], [cx + fw * 0.6, min(h, y + fh * 2.2)], [cx - fw * 0.6, min(h, y + fh * 2.2)]], np.int32)
+    core = np.array(
+        [
+            [cx - fw * 0.25, y + fh * 1.1],
+            [cx + fw * 0.25, y + fh * 1.1],
+            [cx + fw * 0.6, min(h, y + fh * 2.2)],
+            [cx - fw * 0.6, min(h, y + fh * 2.2)],
+        ],
+        np.int32,
+    )
     cv2.fillPoly(init, [core], cv2.GC_FGD)
     # Definite background: a band along the top and sides.
     band = max(2, int(min(h, w) * 0.02))
@@ -129,7 +144,9 @@ def _face_prior(shape: tuple[int, int], face: Face) -> np.ndarray:
     return init
 
 
-def _candidates(rgb: np.ndarray, faces: list[Face], allow_download: bool) -> Iterator[tuple[str, Callable[[], np.ndarray | None]]]:
+def _candidates(
+    rgb: np.ndarray, faces: list[Face], allow_download: bool
+) -> Iterator[tuple[str, Callable[[], np.ndarray | None]]]:
     yield "rembg", lambda: _rembg(rgb)
     face = faces[0] if faces else None
 
@@ -144,7 +161,9 @@ def _candidates(rgb: np.ndarray, faces: list[Face], allow_download: bool) -> Ite
         yield "face_grabcut", lambda: _grabcut(rgb, _face_prior(rgb.shape[:2], face))
 
 
-def segment_portrait(rgb: np.ndarray, faces: list[Face], allow_download: bool = True) -> tuple[np.ndarray, str, dict[str, object]]:
+def segment_portrait(
+    rgb: np.ndarray, faces: list[Face], allow_download: bool = True
+) -> tuple[np.ndarray, str, dict[str, object]]:
     """Return (mask uint8 0/255, source name, gate report) or raise MaskQualityError."""
     boxes = [f.box for f in faces]
     attempts: list[str] = []
@@ -161,6 +180,9 @@ def segment_portrait(rgb: np.ndarray, faces: list[Face], allow_download: bool = 
         attempts.append(f"{name}: " + "; ".join(quality["mask_quality_warnings"]))
     hint = "" if faces else " No face was detected, so face-guided segmentation could not run."
     raise MaskQualityError(
-        "No subject mask passed the quality gate." + hint + " Attempts: " + " | ".join(attempts)
+        "No subject mask passed the quality gate."
+        + hint
+        + " Attempts: "
+        + " | ".join(attempts)
         + ". Pass --mask with a hand-made mask, or install the 'segmentation' extra for rembg."
     )

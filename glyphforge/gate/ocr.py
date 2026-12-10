@@ -45,7 +45,9 @@ def levenshtein(a: str, b: str) -> int:
     return prev[-1]
 
 
-def rectify_word(raster: np.ndarray, zoom: float, run: TextRun, s0: float, s1: float, font_size: float, family: str, weight: int) -> np.ndarray:
+def rectify_word(
+    raster: np.ndarray, zoom: float, run: TextRun, s0: float, s1: float, font_size: float, family: str, weight: int
+) -> np.ndarray:
     """Sample the pixels under a word into an upright strip, dark text on white."""
     font = font_for(family, weight, font_size)
     ascent, descent = font.getmetrics()
@@ -70,7 +72,9 @@ def rectify_word(raster: np.ndarray, zoom: float, run: TextRun, s0: float, s1: f
     upx, upy = ty, -tx  # y grows downward; "up" is the left-hand normal
     map_x = (xs[None, :] + vs[:, None] * upx[None, :]) * zoom
     map_y = (ys[None, :] + vs[:, None] * upy[None, :]) * zoom
-    strip = cv2.remap(raster, map_x.astype(np.float32), map_y.astype(np.float32), cv2.INTER_LINEAR, borderValue=(0, 0, 0))
+    strip = cv2.remap(
+        raster, map_x.astype(np.float32), map_y.astype(np.float32), cv2.INTER_LINEAR, borderValue=(0, 0, 0)
+    )
     gray = cv2.cvtColor(strip, cv2.COLOR_RGB2GRAY)
     gray = 255 - cv2.normalize(gray, None, 0, 255, cv2.NORM_MINMAX)
     return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
@@ -87,7 +91,9 @@ class OcrResult:
         return self.exact / self.sampled if self.sampled else 0.0
 
 
-def ocr_words(raster: np.ndarray, zoom: float, runs: list[TextRun], max_words: int = 300, seed: int = 0, region=None) -> OcrResult:
+def ocr_words(
+    raster: np.ndarray, zoom: float, runs: list[TextRun], max_words: int = 300, seed: int = 0, region=None
+) -> OcrResult:
     """OCR a deterministic sample of words. ``region`` optionally filters by word centre (x, y)."""
     candidates = []
     for run in runs:

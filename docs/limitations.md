@@ -19,7 +19,9 @@
 ## Frozen baseline (`glyphforge/baselines/lanes`)
 
 - It is a comparator. Its recorded numbers describe that engine, not a target.
-- Its PNG uses a Pillow fallback unless `cairosvg` is installed. `cairosvg` is not a declared dependency, so the committed metrics record `rasterizer: pillow_fallback`.
+- Its PNG is rasterised with resvg, the same renderer as the engine. Older outputs recorded `rasterizer: pillow_fallback` (the Pillow fallback was removed in T0). The evaluation scores the SVG, so the committed evaluation numbers do not change.
+- Since T0b it sets text in the bundled font. `data/eval/results/lanes_baseline.json` was measured earlier with system DejaVu Sans, so those lane numbers do not describe the current comparator until they are measured again.
+- Rendering loads only the bundled fonts. Text that names any other family, or none, is an error.
 
 ## Dependencies
 

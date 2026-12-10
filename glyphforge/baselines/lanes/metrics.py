@@ -66,11 +66,14 @@ def compute_micrography_metrics(
         face_text_coverage = float((lane_mask & face_subject).sum() / max(int(face_subject.sum()), 1))
         if edge_map is not None:
             face_edges = (edge_map > 0) & face_subject
-            edge_support = cv2.dilate(
-                face_edges.astype(np.uint8) * 255,
-                cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)),
-                iterations=1,
-            ) > 0
+            edge_support = (
+                cv2.dilate(
+                    face_edges.astype(np.uint8) * 255,
+                    cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)),
+                    iterations=1,
+                )
+                > 0
+            )
             face_feature = feature_lane_mask & face_subject
             identity_edge_alignment = float((face_feature & edge_support).sum() / max(int(face_feature.sum()), 1))
             identity_edge_recall = float((face_feature & edge_support).sum() / max(int(edge_support.sum()), 1))

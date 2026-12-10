@@ -33,7 +33,11 @@ USER_AGENT = "GlyphPortrait-eval/0.1 (https://github.com/tatavishnurao/GlyphPort
 # Fixed public set. Chosen for variety: color/B&W/painting, skin tone, age,
 # gender, lighting, background clutter, and one known mask failure (astronaut).
 PUBLIC_SET: list[tuple[str, str, list[str]]] = [
-    ("astronaut_collins", "File:Commander Eileen Collins - GPN-2000-001177.jpg", ["color", "busy_background", "mask_hard"]),
+    (
+        "astronaut_collins",
+        "File:Commander Eileen Collins - GPN-2000-001177.jpg",
+        ["color", "busy_background", "mask_hard"],
+    ),
     ("mae_jemison", "File:Mae Carol Jemison.jpg", ["color", "studio"]),
     ("guion_bluford", "File:Guion Bluford.jpg", ["color", "studio"]),
     ("kalpana_chawla", "File:Kalpana Chawla, NASA photo portrait in orange suit.jpg", ["color", "studio"]),
@@ -124,7 +128,16 @@ def refresh() -> None:
             raise SystemExit(f"{title}: license is {info['license']!r}, not public domain or CC0")
         path = EVAL_DIR / "images" / f"{image_id}.jpg"
         sha = _store(_download(str(info["download_url"])), path)
-        entries.append({"id": image_id, "file": f"images/{image_id}.jpg", "commons_title": title, **info, "tags": tags, "sha256": sha})
+        entries.append(
+            {
+                "id": image_id,
+                "file": f"images/{image_id}.jpg",
+                "commons_title": title,
+                **info,
+                "tags": tags,
+                "sha256": sha,
+            }
+        )
         print(f"{image_id}: {info['license']}")
     for own in OWN_SET:
         path = EVAL_DIR / str(own["file"])
@@ -144,7 +157,9 @@ def fetch_dev() -> None:
             _store(_download(str(info["download_url"])), path)
         entries.append({"id": image_id, "file": f"images/{image_id}.jpg", "commons_title": title, **info, "tags": tags})
         print(f"dev {image_id}: {info['license']}")
-    (dev_dir / "manifest.json").write_text(json.dumps({"long_edge": LONG_EDGE, "images": entries}, indent=2) + "\n", encoding="utf-8")
+    (dev_dir / "manifest.json").write_text(
+        json.dumps({"long_edge": LONG_EDGE, "images": entries}, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def verify() -> int:

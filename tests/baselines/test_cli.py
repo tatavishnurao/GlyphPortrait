@@ -1,7 +1,3 @@
-
-
-
-
 def test_semantic_micrography_cli_accepts_auto_args():
     from scripts.render_semantic_micrography import build_parser
 

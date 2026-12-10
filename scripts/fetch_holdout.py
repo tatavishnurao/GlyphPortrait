@@ -34,7 +34,11 @@ SOURCES = ROOT / "assets" / "SOURCES.md"
 HOLDOUT: list[tuple[str, str, str]] = [
     ("nina_simone", "File:Nina Simone 1965 - restoration1.jpg", "Nationaal Archief"),
     ("alfons_fink", "File:Portret van de acteur Alfons Fink, Bestanddeelnr 190-0996.jpg", "Nationaal Archief"),
-    ("leeuwenburg_hordijk", "File:Een portret van mevrouw Leeuwenburg-Hordijk, Bestanddeelnr 926-9449.jpg", "Nationaal Archief"),
+    (
+        "leeuwenburg_hordijk",
+        "File:Een portret van mevrouw Leeuwenburg-Hordijk, Bestanddeelnr 926-9449.jpg",
+        "Nationaal Archief",
+    ),
     ("clementis", "File:Portret Prins Vladimir Clementis, Bestanddeelnr 934-6773 (cropped).jpg", "Nationaal Archief"),
     ("odette", "File:Odette, gospelzangeres in Amsterdam. Portret, Bestanddeelnr 913-2564.jpg", "Nationaal Archief"),
     ("na_921_7169", "File:Nationaal Archief, Bestanddeelnr 921-7169.jpg", "Nationaal Archief"),
@@ -45,9 +49,17 @@ HOLDOUT: list[tuple[str, str, str]] = [
     ("roberto_vittori", "File:Roberto Vittori NASA portrait.jpg", "NASA"),
     ("peter_wisoff", "File:Peter J. K. Wisoff - Official portrait of astronaut candidate.jpg", "NASA"),
     ("franz_lehar", "File:Bain News Service - Franz Lehár.png", "Library of Congress (Bain News Service)"),
-    ("woodrow_wilson", "File:Thomas Woodrow Wilson, Harris & Ewing bw photo portrait, 1919 (cropped 3x4).jpg", "Library of Congress (Harris & Ewing)"),
+    (
+        "woodrow_wilson",
+        "File:Thomas Woodrow Wilson, Harris & Ewing bw photo portrait, 1919 (cropped 3x4).jpg",
+        "Library of Congress (Harris & Ewing)",
+    ),
     ("hattie_caraway", "File:Hattie Caraway by Harris & Ewing, 1914.jpg", "Library of Congress (Harris & Ewing)"),
-    ("pearl_bailey", "File:Portrait of Pearl Bailey as Butterfly in St. Louis Woman.jpg", "Library of Congress (Van Vechten collection)"),
+    (
+        "pearl_bailey",
+        "File:Portrait of Pearl Bailey as Butterfly in St. Louis Woman.jpg",
+        "Library of Congress (Van Vechten collection)",
+    ),
 ]
 
 
@@ -60,7 +72,17 @@ def fetch() -> None:
             raise SystemExit(f"{title}: licence is {info['license']!r}, not public domain or CC0")
         path = OUT / "images" / f"{image_id}.jpg"
         sha = _store(_download(str(info["download_url"])), path)
-        entries.append({"id": image_id, "file": f"images/{image_id}.jpg", "commons_title": title, "collection": source, **info, "tags": ["holdout"], "sha256": sha})
+        entries.append(
+            {
+                "id": image_id,
+                "file": f"images/{image_id}.jpg",
+                "commons_title": title,
+                "collection": source,
+                **info,
+                "tags": ["holdout"],
+                "sha256": sha,
+            }
+        )
         print(f"{image_id}: {info['license']}")
     MANIFEST.write_text(json.dumps({"long_edge": LONG_EDGE, "images": entries}, indent=2) + "\n", encoding="utf-8")
     lines = [

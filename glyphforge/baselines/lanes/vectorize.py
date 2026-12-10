@@ -15,7 +15,9 @@ class ContourPath:
     area_px: float
 
 
-def vectorize_mask(region: str, mask: np.ndarray, min_area_px: float = 64.0, simplify_epsilon_px: float = 2.0) -> list[ContourPath]:
+def vectorize_mask(
+    region: str, mask: np.ndarray, min_area_px: float = 64.0, simplify_epsilon_px: float = 2.0
+) -> list[ContourPath]:
     binary = (mask > 0).astype(np.uint8) * 255
     contours, _ = cv2.findContours(binary, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
     paths: list[ContourPath] = []

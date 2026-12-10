@@ -63,7 +63,13 @@ def extract_regions(prep: PreprocessResult, config: RegionConfig | None = None) 
     dark = subject_bool & ((lum < 82) | ((val < 0.32) & (sat > 0.10)))
     warm = subject_bool & (hue > 0.015) & (hue < 0.14) & (sat > 0.10) & (val > 0.28) & (r > b * 1.08)
     primary = subject_bool & (ynorm > 0.32) & (sat > 0.34) & (r > g * 1.10) & (r > b * 1.28)
-    secondary = subject_bool & (ynorm > 0.38) & (sat > 0.20) & ~primary & (((b > r * 0.86) & (hue > 0.52)) | ((g > r * 0.86) & (hue > 0.20)))
+    secondary = (
+        subject_bool
+        & (ynorm > 0.38)
+        & (sat > 0.20)
+        & ~primary
+        & (((b > r * 0.86) & (hue > 0.52)) | ((g > r * 0.86) & (hue > 0.20)))
+    )
     if np.any(subject_bool):
         subject_lum = lum[subject_bool]
         high_cut = float(np.percentile(subject_lum, 78))
@@ -74,9 +80,15 @@ def extract_regions(prep: PreprocessResult, config: RegionConfig | None = None) 
     # Generic grayscale fallback: if cleaned color evidence is too fragmented,
     # use coarse silhouette zones so text lanes can fill regions instead of
     # tracing only sparse source marks.
-    warm_fallback = int((_clean(warm, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(subject_pixels * 0.035)
-    primary_fallback = int((_clean(primary, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(subject_pixels * 0.035)
-    secondary_fallback = int((_clean(secondary, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(subject_pixels * 0.015)
+    warm_fallback = int((_clean(warm, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(
+        subject_pixels * 0.035
+    )
+    primary_fallback = int((_clean(primary, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(
+        subject_pixels * 0.035
+    )
+    secondary_fallback = int((_clean(secondary, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(
+        subject_pixels * 0.015
+    )
     if warm_fallback:
         warm = subject_bool & (ynorm < 0.64)
     if primary_fallback:
@@ -86,14 +98,23 @@ def extract_regions(prep: PreprocessResult, config: RegionConfig | None = None) 
 
     highlight = subject_bool & (lum >= high_cut) & ~primary
     edge = subject_bool & (prep.edge_map > 0)
-    edge = cv2.dilate(edge.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (cfg.edge_dilate_px, cfg.edge_dilate_px)), iterations=1) > 0
+    edge = (
+        cv2.dilate(
+            edge.astype(np.uint8),
+            cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (cfg.edge_dilate_px, cfg.edge_dilate_px)),
+            iterations=1,
+        )
+        > 0
+    )
     outline = edge | (dark & (prep.edge_map > 0))
 
     if not primary_fallback:
         primary = primary & ~dark
     if not secondary_fallback:
         secondary = secondary & ~dark
-    if int((_clean(primary, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(subject_pixels * 0.035):
+    if int((_clean(primary, cfg.min_component_area_px, cfg.morphology_kernel_px) > 0).sum()) < int(
+        subject_pixels * 0.035
+    ):
         primary = subject_bool & (ynorm >= 0.58)
         primary_fallback = True
     secondary = secondary & ~primary
@@ -109,11 +130,10 @@ def extract_regions(prep: PreprocessResult, config: RegionConfig | None = None) 
         "highlight": _clean(highlight, max(30, cfg.min_component_area_px // 2), 3),
         "outline_or_edge": _clean(outline, max(20, cfg.min_component_area_px // 3), 3),
     }
-    diagnostics: dict[str, float | int] = {
-        f"{key}_pixels": int((mask > 0).sum()) for key, mask in masks.items()
-    }
+    diagnostics: dict[str, float | int] = {f"{key}_pixels": int((mask > 0).sum()) for key, mask in masks.items()}
     diagnostics["subject_coverage"] = float((masks["subject"] > 0).mean())
     return RegionResult(masks=masks, diagnostics=diagnostics)
+
 
 def save_regions_panel(
     region_result: RegionResult,
@@ -140,7 +160,11 @@ def save_regions_panel(
     for idx, name in enumerate(names):
         x = (idx % cols) * thumb_w
         y = (idx // cols) * (thumb_h + 30)
-        img = Image.fromarray(arrays[name].astype(np.uint8), "L").resize((thumb_w, thumb_h), Image.Resampling.NEAREST).convert("RGB")
+        img = (
+            Image.fromarray(arrays[name].astype(np.uint8), "L")
+            .resize((thumb_w, thumb_h), Image.Resampling.NEAREST)
+            .convert("RGB")
+        )
         panel.paste(img, (x, y + 30))
         label = name
         if name == "subject":

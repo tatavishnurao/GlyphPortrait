@@ -27,7 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--background", choices=("black", "original", "transparent"), default="black")
     parser.add_argument("--style", choices=("tribute_dark",), default="tribute_dark")
     parser.add_argument("--long-edge", type=int, default=1400)
-    parser.add_argument("--auto", action="store_true", help="Search deterministic style candidates and keep the best canonical output.")
+    parser.add_argument(
+        "--auto", action="store_true", help="Search deterministic style candidates and keep the best canonical output."
+    )
     parser.add_argument("--candidate-count", type=int, default=32, help="Number of auto-mode candidates to evaluate.")
     parser.add_argument("--seed", type=int, default=23, help="Seed for deterministic auto-mode candidate generation.")
     parser.add_argument("--debug-candidates", action="store_true", help=argparse.SUPPRESS)

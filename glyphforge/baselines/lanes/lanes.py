@@ -148,7 +148,14 @@ def _line_mask(shape: tuple[int, int], points: list[tuple[float, float]], width:
     canvas = np.zeros(shape, dtype=np.uint8)
     if len(points) < 2:
         return canvas
-    cv2.polylines(canvas, [np.array(points, dtype=np.int32)], isClosed=False, color=255, thickness=max(1, width), lineType=cv2.LINE_AA)
+    cv2.polylines(
+        canvas,
+        [np.array(points, dtype=np.int32)],
+        isClosed=False,
+        color=255,
+        thickness=max(1, width),
+        lineType=cv2.LINE_AA,
+    )
     return canvas > 0
 
 
@@ -202,7 +209,9 @@ def _scanline_candidates(
     angle_override: float | None = None,
 ) -> list[list[tuple[float, float]]]:
     h, w = mask.shape
-    angle = _dominant_angle(mask, allow_vertical=angle_override is not None) if angle_override is None else angle_override
+    angle = (
+        _dominant_angle(mask, allow_vertical=angle_override is not None) if angle_override is None else angle_override
+    )
     theta = math.radians(angle)
     dx, dy = math.cos(theta), math.sin(theta)
     nx, ny = -dy, dx
@@ -470,7 +479,9 @@ def generate_feature_lanes(
     diagnostics.total_lane_length_px = float(sum(lengths))
     diagnostics.mean_lane_length_px = float(np.mean(lengths)) if lengths else 0.0
     diagnostics.mean_lane_curvature = float(np.mean(curvatures)) if curvatures else 0.0
-    diagnostics.short_lane_ratio = float(diagnostics.discarded_short_lanes / diagnostics.candidate_lanes) if diagnostics.candidate_lanes else 0.0
+    diagnostics.short_lane_ratio = (
+        float(diagnostics.discarded_short_lanes / diagnostics.candidate_lanes) if diagnostics.candidate_lanes else 0.0
+    )
     return lanes, diagnostics.to_dict()
 
 
@@ -511,7 +522,11 @@ def generate_lanes_for_region(
 
     scored: list[tuple[float, list[tuple[float, float]], bool]] = []
     for points in candidates:
-        closed = region == "outline_or_edge" and len(points) > 8 and math.hypot(points[0][0] - points[-1][0], points[0][1] - points[-1][1]) < spacing * 1.5
+        closed = (
+            region == "outline_or_edge"
+            and len(points) > 8
+            and math.hypot(points[0][0] - points[-1][0], points[0][1] - points[-1][1]) < spacing * 1.5
+        )
         length = lane_length(points, closed=closed)
         if length < min_length:
             diagnostics.discarded_short_lanes += 1
@@ -530,7 +545,9 @@ def generate_lanes_for_region(
         if bool(np.any(lane_mask & occupancy)):
             diagnostics.discarded_spacing_lanes += 1
             continue
-        occupancy |= _line_mask(mask.shape, points + ([points[0]] if closed else []), max(2, int(round(spacing * 0.82))))
+        occupancy |= _line_mask(
+            mask.shape, points + ([points[0]] if closed else []), max(2, int(round(spacing * 0.82)))
+        )
         lanes.append(
             TextLane(
                 id=f"{region}_lane_{len(lanes):04d}",
@@ -549,7 +566,9 @@ def generate_lanes_for_region(
     diagnostics.total_lane_length_px = float(sum(lengths))
     diagnostics.mean_lane_length_px = float(np.mean(lengths)) if lengths else 0.0
     diagnostics.mean_lane_curvature = float(np.mean(curvatures)) if curvatures else 0.0
-    diagnostics.short_lane_ratio = float(diagnostics.discarded_short_lanes / diagnostics.candidate_lanes) if diagnostics.candidate_lanes else 0.0
+    diagnostics.short_lane_ratio = (
+        float(diagnostics.discarded_short_lanes / diagnostics.candidate_lanes) if diagnostics.candidate_lanes else 0.0
+    )
     return lanes, diagnostics, occupancy
 
 
@@ -584,9 +603,13 @@ def generate_lanes(
             continue
         if region in {"dark_hair_or_shadow", "highlight", "outline_or_edge"}:
             detail_occupancy = feature_occupancy.copy()
-            lanes, diag, _ = generate_lanes_for_region(region, masks[region], contours.get(region, []), style, detail_occupancy)
+            lanes, diag, _ = generate_lanes_for_region(
+                region, masks[region], contours.get(region, []), style, detail_occupancy
+            )
         else:
-            lanes, diag, occupancy = generate_lanes_for_region(region, masks[region], contours.get(region, []), style, occupancy)
+            lanes, diag, occupancy = generate_lanes_for_region(
+                region, masks[region], contours.get(region, []), style, occupancy
+            )
         all_lanes.extend(lanes)
         diagnostics[region] = diag.to_dict()
     return all_lanes, diagnostics
@@ -665,7 +688,12 @@ def gate_lanes_to_subject(
             continue
         margin_x = max(40.0, (max_x - min_x) * 0.05)
         margin_y = max(40.0, (max_y - min_y) * 0.05)
-        if max(xs) < (min_x - margin_x) or min(xs) > (max_x + margin_x) or max(ys) < (min_y - margin_y) or min(ys) > (max_y + margin_y):
+        if (
+            max(xs) < (min_x - margin_x)
+            or min(xs) > (max_x + margin_x)
+            or max(ys) < (min_y - margin_y)
+            or min(ys) > (max_y + margin_y)
+        ):
             dropped_far += 1
             continue
         if lane.length_px < 70.0:

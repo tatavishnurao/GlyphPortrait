@@ -1,4 +1,3 @@
-
 import numpy as np
 
 from glyphforge.svg.parse import parse_svg_text
@@ -17,7 +16,14 @@ def test_svg_word_positions_match_layout(tmp_path):
     def tone_at(x, y):  # varies along the line, so several weights/sizes appear
         return float(next(tones, 1.0))
 
-    layouts = layout_text(lines, ["LIGHT", "SHADOW", "HOPE", "MEMORY"], tone_at, lambda x, y: 12.0, lambda x, y, f: (255, 255, 255), levels)
+    layouts = layout_text(
+        lines,
+        ["LIGHT", "SHADOW", "HOPE", "MEMORY"],
+        tone_at,
+        lambda x, y: 12.0,
+        lambda x, y, f: (255, 255, 255),
+        levels,
+    )
     svg = write_svg(layouts, levels, (600, 100), tmp_path / "t.svg", embed_fonts=False)
     runs = parse_svg_text(svg)
     assert len(runs) == 1

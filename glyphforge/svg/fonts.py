@@ -48,7 +48,11 @@ def _css_pick(available: list[int], desired: int) -> int:
 def _family_table(family: str) -> dict[int, Path]:
     key = family.strip().strip("'\"").lower()
     if key == BUNDLED_FAMILY.lower():
-        return {w: FONT_DIR / f"GlyphPortraitBarlow-{name}.ttf" for w, name in BUNDLED_WEIGHTS.items() if (FONT_DIR / f"GlyphPortraitBarlow-{name}.ttf").exists()}
+        return {
+            w: FONT_DIR / f"GlyphPortraitBarlow-{name}.ttf"
+            for w, name in BUNDLED_WEIGHTS.items()
+            if (FONT_DIR / f"GlyphPortraitBarlow-{name}.ttf").exists()
+        }
     table = {w: Path(p) for w, p in _SYSTEM_FAMILIES.get(key, {}).items() if Path(p).exists()}
     return table
 

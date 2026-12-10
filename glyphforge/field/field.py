@@ -82,7 +82,9 @@ def structure_tensor_term(luma: np.ndarray, sigma_grad: float, sigma_tensor: flo
     return unit_re * weight, unit_im * weight
 
 
-def tangent_term(points: np.ndarray, closed: bool, shape: tuple[int, int], width: float, weight: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def tangent_term(
+    points: np.ndarray, closed: bool, shape: tuple[int, int], width: float, weight: float
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Rasterize a guide curve's tangent into doubled-angle form with a soft band."""
     h, w = shape
     re = np.zeros((h, w), np.float32)
