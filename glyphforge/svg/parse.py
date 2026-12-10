@@ -21,7 +21,16 @@ from glyphforge.svg.fonts import resolve_font_file
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
 XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
-_INHERITED = ("font-family", "font-size", "font-weight", "letter-spacing", "text-anchor", "dominant-baseline", "fill", "opacity")
+_INHERITED = (
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "text-anchor",
+    "dominant-baseline",
+    "fill",
+    "opacity",
+)
 
 
 @dataclass(frozen=True)
@@ -131,7 +140,9 @@ def parse_svg_text(svg_path: Path) -> list[TextRun]:
         style = {**style, **{k: v for k, v in el.attrib.items() if k in _INHERITED}}
         if el.tag == f"{SVG_NS}text":
             for tp in el.iter(f"{SVG_NS}textPath"):
-                run = _run_from_textpath(tp, {**style, **{k: v for k, v in tp.attrib.items() if k in _INHERITED}}, paths)
+                run = _run_from_textpath(
+                    tp, {**style, **{k: v for k, v in tp.attrib.items() if k in _INHERITED}}, paths
+                )
                 if run is not None:
                     runs.append(run)
             return
@@ -142,7 +153,9 @@ def parse_svg_text(svg_path: Path) -> list[TextRun]:
     return runs
 
 
-def _run_from_textpath(tp: ET.Element, style: dict[str, str], paths: dict[str, tuple[np.ndarray, bool]]) -> TextRun | None:
+def _run_from_textpath(
+    tp: ET.Element, style: dict[str, str], paths: dict[str, tuple[np.ndarray, bool]]
+) -> TextRun | None:
     href = tp.attrib.get("href") or tp.attrib.get(XLINK_HREF) or ""
     if href.lstrip("#") not in paths:
         return None

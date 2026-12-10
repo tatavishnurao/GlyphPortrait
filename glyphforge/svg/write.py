@@ -38,7 +38,9 @@ def _font_faces(layouts: list[LineLayout], levels: list[ToneLevel]) -> str:
                 used.setdefault(levels[g.level].weight, set()).add(g.char)
     rules = []
     for weight, chars in sorted(used.items()):
-        font = TTFont(FONT_DIR / f"GlyphPortraitBarlow-{BUNDLED_WEIGHTS[weight]}.ttf", recalcTimestamp=False)  # fixed timestamp: keeps the SVG reproducible
+        font = TTFont(
+            FONT_DIR / f"GlyphPortraitBarlow-{BUNDLED_WEIGHTS[weight]}.ttf", recalcTimestamp=False
+        )  # fixed timestamp: keeps the SVG reproducible
         options = subset.Options()
         options.layout_features = []
         options.name_IDs = ["*"]
@@ -91,7 +93,9 @@ def write_svg(
             f'<tspan font-size="{size_px:g}" font-weight="{levels[level].weight}" fill="{_hex(fill)}">{html.escape(text)}</tspan>'
             for text, level, size_px, fill in line_runs(line)
         )
-        body.append(f'<text xml:space="preserve"><textPath href="#l{line.line_id}" startOffset="{line.words[0].offset:.2f}">{spans}</textPath></text>')
+        body.append(
+            f'<text xml:space="preserve"><textPath href="#l{line.line_id}" startOffset="{line.words[0].offset:.2f}">{spans}</textPath></text>'
+        )
     wash = (
         f'<image width="{w}" height="{h}" preserveAspectRatio="none" href="data:image/png;base64,{base64.b64encode(wash_png).decode("ascii")}"/>\n'
         if wash_png
@@ -103,8 +107,10 @@ def write_svg(
         f"<title>{html.escape(title)}</title>\n"
         f"<defs>{style}\n" + "\n".join(defs) + "\n</defs>\n"
         f'<rect width="{w}" height="{h}" fill="{background}"/>\n'
-        + wash +
-        f'<g font-family="{BUNDLED_FAMILY}" dominant-baseline="central">\n' + "\n".join(body) + "\n</g>\n</svg>\n"
+        + wash
+        + f'<g font-family="{BUNDLED_FAMILY}" dominant-baseline="central">\n'
+        + "\n".join(body)
+        + "\n</g>\n</svg>\n"
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(svg, encoding="utf-8")

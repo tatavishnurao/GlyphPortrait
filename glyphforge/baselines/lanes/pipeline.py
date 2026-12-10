@@ -97,10 +97,7 @@ def run_pipeline(
     mask_quality = prep.mask_quality
     mask_warnings = mask_quality.get("mask_quality_warnings", [])
     if render_cfg.strict_mask_quality and mask_warnings:
-        raise ValueError(
-            "Subject mask quality check failed: "
-            + "; ".join(str(warning) for warning in mask_warnings)
-        )
+        raise ValueError("Subject mask quality check failed: " + "; ".join(str(warning) for warning in mask_warnings))
     region_result = extract_regions(prep, cfg.regions)
     contours = vectorize_regions(region_result.masks)
     lanes, lane_diagnostics = generate_lanes(

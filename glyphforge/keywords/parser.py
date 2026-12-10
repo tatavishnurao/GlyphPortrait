@@ -17,9 +17,7 @@ def parse_words(text: str) -> List[str]:
     return [w for w in words if w]
 
 
-def parse_weighted_words(
-    text: str, max_words: int = 600
-) -> Sequence[Tuple[str, float]]:
+def parse_weighted_words(text: str, max_words: int = 600) -> Sequence[Tuple[str, float]]:
     words = parse_words(text)[:max_words]
     if not words:
         return [

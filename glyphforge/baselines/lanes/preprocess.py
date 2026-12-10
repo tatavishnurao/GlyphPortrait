@@ -35,7 +35,9 @@ def _resize_to_canvas(image: np.ndarray, config: CanvasConfig) -> np.ndarray:
     scale = min(1.0, long_edge / max(h, w))
     if scale == 1.0:
         return image.copy()
-    return cv2.resize(image, (max(1, int(round(w * scale))), max(1, int(round(h * scale)))), interpolation=cv2.INTER_AREA)
+    return cv2.resize(
+        image, (max(1, int(round(w * scale))), max(1, int(round(h * scale)))), interpolation=cv2.INTER_AREA
+    )
 
 
 def _load_mask(path: Path, shape: tuple[int, int]) -> np.ndarray:
@@ -81,7 +83,9 @@ def _black_background_subject_hint(rgb: np.ndarray, gray: np.ndarray) -> np.ndar
     close_size = max(9, int(round(min(rgb.shape[:2]) * 0.028)) | 1)
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (close_size, close_size))
     nonblack = cv2.morphologyEx(nonblack, cv2.MORPH_CLOSE, kernel, iterations=2)
-    nonblack = cv2.morphologyEx(nonblack, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)), iterations=1)
+    nonblack = cv2.morphologyEx(
+        nonblack, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)), iterations=1
+    )
     min_area = max(80, int(rgb.shape[0] * rgb.shape[1] * 0.001))
     components = _largest_components(nonblack, min_area=min_area)
     contours, _ = cv2.findContours(components, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)

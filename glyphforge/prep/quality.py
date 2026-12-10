@@ -84,7 +84,9 @@ def evaluate_portrait_mask(
         ratio = float(binary.sum() / max(fw * fh, 1.0))
         quality["mask_to_face_area"] = ratio
         if ratio > 40:
-            warnings.append("Subject mask is far larger than a person around the detected face; background likely swallowed.")
+            warnings.append(
+                "Subject mask is far larger than a person around the detected face; background likely swallowed."
+            )
     quality["mask_quality_warnings"] = warnings
     quality["mask_quality_status"] = "warning" if warnings else "ok"
     return quality

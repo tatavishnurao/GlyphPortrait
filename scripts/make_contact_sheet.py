@@ -50,7 +50,10 @@ def main() -> None:
             fw = row.get("source_face_box", [0, 0, ren.shape[1] / 6, 0])[2]
             blur = cv2.GaussianBlur(ren, (0, 0), max(1.0, fw / 30))
             blur = cv2.normalize(blur, None, 0, 255, cv2.NORM_MINMAX)
-        panels = [cv2.resize(p, (round(p.shape[1] * args.cell / p.shape[0]), args.cell), interpolation=cv2.INTER_AREA) for p in (src, ren, blur)]
+        panels = [
+            cv2.resize(p, (round(p.shape[1] * args.cell / p.shape[0]), args.cell), interpolation=cv2.INTER_AREA)
+            for p in (src, ren, blur)
+        ]
         strip = Image.fromarray(np.hstack(panels))
         draw = ImageDraw.Draw(strip)
         if row.get("error"):

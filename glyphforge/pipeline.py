@@ -83,12 +83,22 @@ def _seeds(mask_a: np.ndarray, scale: float, faces: list[Face], spacing_px: floa
     """Seeds in priority order: facial features first, then a grid outward from the face."""
     seeds: list[tuple[float, float]] = []
     for f in faces[:1]:
-        seeds += [f.nose, f.right_eye, f.left_eye, ((f.mouth_left[0] + f.mouth_right[0]) / 2, (f.mouth_left[1] + f.mouth_right[1]) / 2 + 0.1 * f.box[3])]
+        seeds += [
+            f.nose,
+            f.right_eye,
+            f.left_eye,
+            ((f.mouth_left[0] + f.mouth_right[0]) / 2, (f.mouth_left[1] + f.mouth_right[1]) / 2 + 0.1 * f.box[3]),
+        ]
     ys, xs = np.nonzero(mask_a)
     if xs.size == 0:
         return seeds
     step = max(2, int(spacing_px * scale))
-    grid = [(x / scale, y / scale) for y in range(0, mask_a.shape[0], step) for x in range(0, mask_a.shape[1], step) if mask_a[y, x]]
+    grid = [
+        (x / scale, y / scale)
+        for y in range(0, mask_a.shape[0], step)
+        for x in range(0, mask_a.shape[1], step)
+        if mask_a[y, x]
+    ]
     cx, cy = faces[0].center if faces else (float(xs.mean() / scale), float(ys.mean() / scale))
     grid.sort(key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
     return seeds + grid
@@ -121,7 +131,9 @@ def _wash_png(tone_smooth: np.ndarray, mask_a: np.ndarray, opts: RenderOptions, 
     return buf.tobytes()
 
 
-def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: RenderOptions | None = None) -> RenderResult:
+def render_portrait(
+    image_path: Path, words_text: str, out_dir: Path, options: RenderOptions | None = None
+) -> RenderResult:
     opts = options or RenderOptions()
     timings: dict[str, float] = {}
     t0 = time.perf_counter()
@@ -146,7 +158,9 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
         if quality["mask_quality_warnings"] and not opts.allow_mask_warnings:
             from glyphforge.prep.quality import MaskQualityError
 
-            raise MaskQualityError("Manual mask failed the quality gate: " + "; ".join(quality["mask_quality_warnings"]))
+            raise MaskQualityError(
+                "Manual mask failed the quality gate: " + "; ".join(quality["mask_quality_warnings"])
+            )
     else:
         mask, mask_source, quality = segment_portrait(rgb, faces, allow_download=opts.allow_download)
     lap("segment")
@@ -162,7 +176,9 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     face_w = face.box[2] if face else max(h, w) / 6
     d_face = max(4.0, face_w / 40.0) * opts.line_scale
     d_body = max(5.5, face_w / 22.0) * opts.line_scale
-    guides: list[FaceGuides] = [face_guides(face, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), opts.eye_style)] if face else []
+    guides: list[FaceGuides] = (
+        [face_guides(face, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), opts.eye_style)] if face else []
+    )
     detail = detail_map((ah, aw), scale, guides) if guides else np.zeros((ah, aw), np.float32)
     base = d_body + (d_face - d_body) * detail  # canvas px; text size scales from this
 
@@ -170,7 +186,9 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     if face is not None:
         reference = np.zeros((ah, aw), np.uint8)
         fx, fy, fw_, fh_ = (v * scale for v in face.box)
-        cv2.ellipse(reference, (int(fx + fw_ / 2), int(fy + fh_ * 0.55)), (int(fw_ * 0.45), int(fh_ * 0.5)), 0, 0, 360, 255, -1)
+        cv2.ellipse(
+            reference, (int(fx + fw_ / 2), int(fy + fh_ * 0.55)), (int(fw_ * 0.45), int(fh_ * 0.5)), 0, 0, 360, 255, -1
+        )
         reference &= mask_a.astype(np.uint8) * 255
     tone = tone_map(rgb_a, mask_a.astype(np.uint8), clahe_tile_px=max(16.0, face_w * scale / 3), reference=reference)
     if opts.face_boost > 0 and guides:
@@ -199,8 +217,12 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
     if opts.gap_fill:
         fill_seeds = _seeds(mask_a, scale, [], spacing_px=d_face)
         lines += trace_streamlines(
-            orient, mask_a, separation.astype(np.float32), fill_seeds,
-            TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5), existing=lines,
+            orient,
+            mask_a,
+            separation.astype(np.float32),
+            fill_seeds,
+            TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5),
+            existing=lines,
         )
     lines = [Streamline(_smooth_line(s.points, step=max(2.0, s.separation * 0.4)), s.separation) for s in lines]
     lines.sort(key=lambda s: (round(float(s.points[:, 1].mean()) / max(d_body, 1)), float(s.points[:, 0].mean())))
@@ -227,13 +249,23 @@ def render_portrait(image_path: Path, words_text: str, out_dir: Path, options: R
         def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
             return tuple(int(round(c * fill)) for c in MONO_FILL)
 
-    layouts = layout_text(lines, words, lambda x, y: sample(tone, x, y), lambda x, y: sample(base, x, y), color_at, levels)
+    layouts = layout_text(
+        lines, words, lambda x, y: sample(tone, x, y), lambda x, y: sample(base, x, y), color_at, levels
+    )
     lap("layout")
 
     out_dir.mkdir(parents=True, exist_ok=True)
     Image.fromarray(mask).save(out_dir / "mask.png")
     wash_png = _wash_png(tone_smooth, mask_a, opts, rgb_a) if opts.wash > 0 else None
-    svg_path = write_svg(layouts, levels, (w, h), out_dir / "portrait.svg", background=opts.background, embed_fonts=opts.embed_fonts, wash_png=wash_png)
+    svg_path = write_svg(
+        layouts,
+        levels,
+        (w, h),
+        out_dir / "portrait.svg",
+        background=opts.background,
+        embed_fonts=opts.embed_fonts,
+        wash_png=wash_png,
+    )
     lap("svg")
     png_path = None
     if opts.write_png:

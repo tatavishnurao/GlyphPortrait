@@ -1,4 +1,3 @@
-
 import numpy as np
 
 from glyphforge.field.field import OrientationField
@@ -11,7 +10,9 @@ def _horizontal_field(shape):
 
 
 def _grid_seeds(mask, step):
-    return [(float(x), float(y)) for y in range(0, mask.shape[0], step) for x in range(0, mask.shape[1], step) if mask[y, x]]
+    return [
+        (float(x), float(y)) for y in range(0, mask.shape[0], step) for x in range(0, mask.shape[1], step) if mask[y, x]
+    ]
 
 
 def _min_distance(points_a, points_b):

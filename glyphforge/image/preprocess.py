@@ -22,9 +22,7 @@ class PreprocessResult:
     canvas_size: Tuple[int, int]
 
 
-def _fit_to_ratio(
-    image_rgb: np.ndarray, ratio_label: str, long_edge: int = 1600
-) -> np.ndarray:
+def _fit_to_ratio(image_rgb: np.ndarray, ratio_label: str, long_edge: int = 1600) -> np.ndarray:
     if ratio_label not in ASPECT_RATIOS:
         ratio_label = "4:5"
     rw, rh = ASPECT_RATIOS[ratio_label]
@@ -49,9 +47,7 @@ def _fit_to_ratio(
     return resized[y0 : y0 + target_h, x0 : x0 + target_w]
 
 
-def preprocess_portrait(
-    image: Image.Image | np.ndarray, ratio_label: str, long_edge: int
-) -> PreprocessResult:
+def preprocess_portrait(image: Image.Image | np.ndarray, ratio_label: str, long_edge: int) -> PreprocessResult:
     if isinstance(image, Image.Image):
         rgb = np.array(image.convert("RGB"))
     else:

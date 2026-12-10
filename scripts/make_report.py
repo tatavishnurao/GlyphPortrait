@@ -93,7 +93,9 @@ def per_image_table(summary: dict) -> str:
     return "\n".join(lines)
 
 
-def targets_table(baseline: dict, current: dict | None, targets: list[dict], reported_only: set[str] | None = None) -> tuple[str, bool]:
+def targets_table(
+    baseline: dict, current: dict | None, targets: list[dict], reported_only: set[str] | None = None
+) -> tuple[str, bool]:
     lines = ["| id | target | baseline | measured | result |", "|---|---|---|---|---|"]
     all_pass = True
     reported_only = reported_only or set()
@@ -107,7 +109,9 @@ def targets_table(baseline: dict, current: dict | None, targets: list[dict], rep
         measured_in_baseline = any(r.get(t["metric"]) is not None for r in baseline["per_image"])
         b = stat(baseline["per_image"], t) if measured_in_baseline else float("nan")
         if current is None:
-            lines.append(f"| {t['id']} | {label} | {'not measured' if not measured_in_baseline else format(b, '.3f')} | not run | – |")
+            lines.append(
+                f"| {t['id']} | {label} | {'not measured' if not measured_in_baseline else format(b, '.3f')} | not run | – |"
+            )
             all_pass = False
             continue
         c = stat(current["per_image"], t)
@@ -149,9 +153,17 @@ def main(argv: list[str] | None = None) -> int:
     table, ok = targets_table(baseline, current, thresholds["phase2"], reported_only)
     text = DOC.read_text(encoding="utf-8")
     text = replace_block(text, "TARGETS", table)
-    text = replace_block(text, "BASELINE", f"Command: `{baseline['command']}`  \nHardware: {_hardware(baseline)}\n\n" + per_image_table(baseline))
+    text = replace_block(
+        text,
+        "BASELINE",
+        f"Command: `{baseline['command']}`  \nHardware: {_hardware(baseline)}\n\n" + per_image_table(baseline),
+    )
     if current is not None:
-        text = replace_block(text, "CURRENT", f"Command: `{current['command']}`  \nHardware: {_hardware(current)}\n\n" + per_image_table(current))
+        text = replace_block(
+            text,
+            "CURRENT",
+            f"Command: `{current['command']}`  \nHardware: {_hardware(current)}\n\n" + per_image_table(current),
+        )
     DOC.write_text(text, encoding="utf-8")
     print(table)
     return 0 if (ok or not args.check) else 1

@@ -23,8 +23,12 @@ def rasterize_svg(svg_path: Path, png_path: Path) -> Path:
 
 def _font(size: int, bold: bool) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
     candidates = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        if bold
+        else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
+        if bold
+        else "/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
     ]
     for path in candidates:
         try:
@@ -136,7 +140,7 @@ def rasterize_lane_overlay_preview(
             continue
         draw.line(points, fill=color, width=width)
         x, y = points[0]
-        label = f'{lane.order_index}|{int(round(lane.length_px))}'
+        label = f"{lane.order_index}|{int(round(lane.length_px))}"
         draw.text((x, y), label, fill=color, font=_font(10, False))
         region_counts[lane.region] = region_counts.get(lane.region, 0) + 1
 
@@ -155,7 +159,9 @@ def rasterize_lane_overlay_preview(
     ]:
         color = colors.get(region, (204, 204, 204))
         draw.rectangle((26, y - 8, 40, y - 2), fill=color)
-        draw.text((48, y - 10), f"{region}: {region_counts.get(region, 0)}", fill=(232, 232, 232), font=_font(12, False))
+        draw.text(
+            (48, y - 10), f"{region}: {region_counts.get(region, 0)}", fill=(232, 232, 232), font=_font(12, False)
+        )
         y += 20
     png_path.parent.mkdir(parents=True, exist_ok=True)
     image.save(png_path)

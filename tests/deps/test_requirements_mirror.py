@@ -17,7 +17,8 @@ def test_core_dependencies_match_requirements_txt():
     data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     core = {_name(d) for d in data["project"]["dependencies"]}
     lines = [
-        line for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        line
+        for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
     listed = {_name(line) for line in lines}
