@@ -3,6 +3,7 @@
 - `eval/`: evaluation and tuning photos.
 - `holdout/`: held-out photos, not used for tuning.
 - `dev/`: manifest only; the images are not tracked.
+- `sealed/`: baselines only until the final report; never used for tuning (see DECISIONS.md).
 - `DECISIONS.md`: dated log of changes to the sets.
 
 ## Manifest fields

@@ -131,6 +131,26 @@ def _wash_png(tone_smooth: np.ndarray, mask_a: np.ndarray, opts: RenderOptions, 
     return buf.tobytes()
 
 
+def subject_mask(rgb: np.ndarray, faces: list[Face], opts: RenderOptions) -> tuple[np.ndarray, str, dict]:
+    """The engine's subject mask: a gated manual mask if given, else the segmentation candidates.
+
+    Controls that must use "the same mask as the engine" call this function.
+    """
+    if opts.mask_path is not None:
+        h, w = rgb.shape[:2]
+        manual = np.array(Image.open(opts.mask_path).convert("L").resize((w, h), Image.Resampling.NEAREST))
+        mask = (manual > 127).astype(np.uint8) * 255
+        quality = evaluate_portrait_mask(mask, [f.box for f in faces])
+        if quality["mask_quality_warnings"] and not opts.allow_mask_warnings:
+            from glyphforge.prep.quality import MaskQualityError
+
+            raise MaskQualityError(
+                "Manual mask failed the quality gate: " + "; ".join(quality["mask_quality_warnings"])
+            )
+        return mask, "manual", quality
+    return segment_portrait(rgb, faces, allow_download=opts.allow_download)
+
+
 def render_portrait(
     image_path: Path, words_text: str, out_dir: Path, options: RenderOptions | None = None
 ) -> RenderResult:
@@ -150,19 +170,7 @@ def render_portrait(
     faces = detect_faces(rgb)
     lap("load_and_faces")
 
-    if opts.mask_path is not None:
-        manual = np.array(Image.open(opts.mask_path).convert("L").resize((w, h), Image.Resampling.NEAREST))
-        mask = (manual > 127).astype(np.uint8) * 255
-        mask_source = "manual"
-        quality = evaluate_portrait_mask(mask, [f.box for f in faces])
-        if quality["mask_quality_warnings"] and not opts.allow_mask_warnings:
-            from glyphforge.prep.quality import MaskQualityError
-
-            raise MaskQualityError(
-                "Manual mask failed the quality gate: " + "; ".join(quality["mask_quality_warnings"])
-            )
-    else:
-        mask, mask_source, quality = segment_portrait(rgb, faces, allow_download=opts.allow_download)
+    mask, mask_source, quality = subject_mask(rgb, faces, opts)
     lap("segment")
 
     # Analysis grid.

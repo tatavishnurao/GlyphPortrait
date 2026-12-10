@@ -239,3 +239,39 @@ Hardware: Intel(R) Core(TM) i7-14650HX (24 threads, 7.6 GB RAM), Linux-6.6.87.2-
 | van_gogh | painting, textured | auto ⚠ | -0.18 | 0.29 | -0.19 | no | n/a | n/a | 0.52 | 0.70 | 0.74 | 0.00 | 40.0 |
 | vishnu | color, plain_background, own | auto ⚠ | -0.32 | 0.38 | -0.04 | no | n/a | n/a | 0.22 | 0.76 | 0.78 | 0.41 | 31.3 |
 <!-- END BASELINE -->
+
+## T2 similarity gate (2026-12-10)
+
+Definitions are in `glyphforge/gate/similarity.py`. They were fixed before they were measured. The target is
+the source inside the engine's subject mask, black outside. Controls are the plain halftone, the masked
+halftone (rows inside the same mask), a block-shuffled copy of the target, and uniform noise.
+
+Required ordering, on the holdout mean, for every metric: target > masked halftone > plain halftone > shuffled > noise.
+
+| Metric | target | masked | plain | shuffled | noise | plain > shuffled, per photo |
+|---|---|---|---|---|---|---|
+| blur_r (higher) | 1.000 | 0.946 | 0.378 | 0.058 | -0.002 | 11/14 |
+| face_mae (lower) | 0.000 | 15.52 | 19.02 | 40.24 | 40.78 | 14/14 |
+| ssim (higher) | 1.000 | 0.489 | 0.163 | 0.121 | 0.028 | 6/14 |
+| edge (higher) | 1.000 | 0.763 | 0.532 | 0.048 | 0.007 | 14/14 |
+
+Limits:
+
+- The ordering holds on means, not on every photo. SSIM ranks the plain halftone above the shuffled copy on
+  only 6 of 14 photos, so it cannot gate a single photo at that rung. Shuffled and noise are nearly tied.
+- The target uses the engine's own mask, so these metrics do not judge the mask.
+- With the raw photo as target instead, all four orderings fail.
+- OCR legibility and SVG validity apply to SVG renders only; they are not part of this ordering.
+
+Observation on the evaluation set (15 photos, tuning data, not a gate result):
+
+| Metric | masked halftone | engine, wash 0.30 | engine, no wash |
+|---|---|---|---|
+| blur_r | 0.954 | 0.955 | 0.882 |
+| face_mae | 15.04 | 13.34 | 20.27 |
+| ssim | 0.509 | 0.550 | 0.399 |
+| edge | 0.778 | 0.800 | 0.652 |
+
+Without the wash, the engine scores below the masked halftone on all four. The wash is a blurred image of the
+source drawn under the text, and these metrics compare at a blur. This has to be settled before thresholds
+are frozen.

@@ -30,3 +30,15 @@ Consequences:
 
 Tracked photos plus the sha256 in each manifest are the source of truth.
 `python scripts/verify_data.py` checks them without a network connection.
+
+## 2026-12-10: sealed set for the photos still to be added
+
+The owner will add four photos (profile and three-quarter poses). They go in `data/sealed/`, not in
+the evaluation or holdout sets.
+
+- Baselines (plain halftone, masked halftone, lanes) may run on them at any time.
+- Nothing is tuned on them: no engine, metric, threshold or preset decision may use their results.
+- The engine is scored on them only at T13. `scripts/evaluate.py` refuses `--engine streamlines
+  --set sealed` without `--final-report`. This guard covers the harness only; calling the engine
+  directly on these files is also not allowed before T13.
+- Each photo needs a recorded source URL and licence before it is added.

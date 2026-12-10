@@ -4,6 +4,8 @@
     python scripts/evaluate.py --engine lanes --tag baseline    # the pre-existing engine
     python scripts/evaluate.py --engine streamlines --set holdout --tag base  # fresh holdout, no report rewrite
     python scripts/evaluate.py --engine streamlines --set local # local-only set, results stay in local/
+    python scripts/evaluate.py --engine masked-halftone         # controls: halftone, masked-halftone
+    python scripts/evaluate.py --engine halftone --set sealed   # sealed set: baselines only until T13
 
 Renders go to outputs/eval/<engine>/<tag>/ (git-ignored). The summary JSON
 records per-image metrics, aggregates and the hardware the timings ran on.
@@ -31,7 +33,9 @@ SETS = {
     "public": ROOT / "data" / "eval",
     "holdout": ROOT / "data" / "holdout",
     "local": ROOT / "local" / "eval",
+    "sealed": ROOT / "data" / "sealed",
 }
+BASELINE_ENGINES = {"lanes", "halftone", "masked-halftone"}
 WORDS = (ROOT / "data" / "eval" / "words.txt").read_text(encoding="utf-8")
 
 
@@ -71,7 +75,49 @@ def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     return result.svg_path
 
 
-ENGINES = {"lanes": render_lanes, "streamlines": render_streamlines}
+def render_plain_halftone(image: Path, out_dir: Path, seed: int) -> Path:
+    from glyphforge.baselines.halftone import render_halftone
+
+    return render_halftone(image, WORDS, out_dir).svg_path
+
+
+def render_masked(image: Path, out_dir: Path, seed: int) -> Path:
+    from glyphforge.baselines.halftone import render_masked_halftone
+
+    return render_masked_halftone(image, WORDS, out_dir).svg_path
+
+
+ENGINES = {
+    "lanes": render_lanes,
+    "streamlines": render_streamlines,
+    "halftone": render_plain_halftone,
+    "masked-halftone": render_masked,
+}
+
+
+def scoring_mask(image: Path, out_dir: Path) -> Path | None:
+    """The engine's subject mask for this photo. Every engine is scored against it.
+
+    None where the engine's mask gate refuses the photo; mask-based metrics are then absent.
+    """
+    from PIL import Image
+
+    from glyphforge.baselines.halftone import engine_mask
+    from glyphforge.prep.quality import MaskQualityError
+
+    try:
+        mask = engine_mask(image)
+    except MaskQualityError:
+        return None
+    out_dir.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(mask).save(out_dir / "scoring_mask.png")
+    return out_dir / "scoring_mask.png"
+
+
+def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
+    """The sealed set takes baselines at any time; the engine only for the final report."""
+    if image_set == "sealed" and engine not in BASELINE_ENGINES and not final_report:
+        raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
 def hardware() -> dict[str, object]:
@@ -115,6 +161,10 @@ AGG_KEYS = [
     "ocr_word_recovery_z4",
     "ocr_word_recovery_face_z4",
     "face_text_coverage",
+    "target_blur_r",
+    "target_face_mae",
+    "target_ssim",
+    "target_edge",
     "p95_curvature_x_font",
     "upside_down_share",
     "render_seconds",
@@ -149,7 +199,9 @@ def main() -> None:
         action="store_true",
         help="Re-score existing renders (after a harness fix); keeps their render_seconds.",
     )
+    parser.add_argument("--final-report", action="store_true", help="T13 only: allows the engine on the sealed set.")
     args = parser.parse_args()
+    check_sealed(args.image_set, args.engine, args.final_report)
 
     global WASH
     WASH = args.wash
@@ -159,6 +211,7 @@ def main() -> None:
         "public": ROOT / "outputs" / "eval",
         "holdout": ROOT / "outputs" / "eval-holdout",
         "local": ROOT / "local" / "outputs" / "eval",
+        "sealed": ROOT / "outputs" / "eval-sealed",
     }[args.image_set]
     out_root = out_base / args.engine / args.tag
     results_dir = (ROOT / "local" / "eval" / "results") if args.image_set == "local" else (set_dir / "results")
@@ -182,14 +235,15 @@ def main() -> None:
                     row["error"] = prev["error"]
                     rows.append(row)
                     continue
-                svg = next(p for p in (out_dir / "portrait.svg", out_dir / "current_best.svg") if p.exists())
+                names = ("portrait.svg", "current_best.svg", "halftone.svg", "masked_halftone.svg")
+                svg = next(out_dir / n for n in names if (out_dir / n).exists())
             else:
                 svg = ENGINES[args.engine](image, out_dir, args.seed)
                 row["render_seconds"] = round(time.perf_counter() - start, 3)
             info = engine_info(out_dir)
             row.update(info)
             row["mask_warnings_rendered"] = bool(info.get("mask_warnings"))
-            row.update(evaluate_svg(image, svg, subject_mask=out_dir / "mask.png"))
+            row.update(evaluate_svg(image, svg, subject_mask=scoring_mask(image, out_dir)))
         except Exception as exc:  # a failed render is a published result, not a crash
             row["render_seconds"] = round(time.perf_counter() - start, 3)
             row["error"] = f"{type(exc).__name__}: {exc}"

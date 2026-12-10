@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SETS = [ROOT / "data" / "eval", ROOT / "data" / "holdout"]
+SETS = [ROOT / "data" / "eval", ROOT / "data" / "holdout", ROOT / "data" / "sealed"]
 LICENCE_STATUS = {"cleared", "pending_owner_check", "owner_photo"}
 BOOL = {True, False}
 APPEARANCE = {

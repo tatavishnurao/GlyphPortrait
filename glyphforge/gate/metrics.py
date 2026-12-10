@@ -20,6 +20,7 @@ docs/evaluation.md):
   percentile of curvature x font size, and the share of text running
   right-to-left (upside down).
 * Coverage: share of face-box pixels within face_width/40 px of ink.
+* ``target_*``: similarity to the subject-on-black target (see similarity.py).
 * Edge recall (adapted, coverage-sensitive): the lane engine's
   identity_edge_recall formula, with every text-bearing path counted as a
   "feature lane" and the engine's own subject mask. Denser coverage raises it
@@ -37,7 +38,7 @@ import numpy as np
 from glyphforge.gate.ocr import ocr_words
 from glyphforge.svg.parse import TextRun, parse_svg_text, turning_curvature
 from glyphforge.prep.faces import Face, box_iou, detect_faces, embedding_cosine, face_embedding
-from glyphforge.svg.raster import rasterize_svg
+from glyphforge.svg.raster import SvgError, check_svg, rasterize_svg
 
 OCR_ZOOM = 4.0
 INK_THRESHOLD = 24
@@ -147,6 +148,15 @@ def adapted_edge_recall(source_rgb: np.ndarray, runs: list[TextRun], subject: np
     return float(((lanes > 0) & face_subject & support).sum() / max(int(support.sum()), 1))
 
 
+def svg_valid(svg_path: Path) -> bool:
+    """Well-formed, unique ids, and every character drawable with the bundled fonts."""
+    try:
+        check_svg(svg_path.read_text(encoding="utf-8"))
+    except SvgError:
+        return False
+    return True
+
+
 def evaluate_svg(
     source_path: Path, svg_path: Path, ocr_max_words: int = 300, subject_mask: Path | None = None
 ) -> dict[str, Any]:
@@ -157,8 +167,10 @@ def evaluate_svg(
     source = np.array(Image.open(source_path).convert("RGB").resize((w, h), Image.Resampling.LANCZOS))
     runs = parse_svg_text(svg_path)
     out: dict[str, Any] = {"canvas": [w, h], "text_runs": len(runs), "words_placed": sum(len(r.words) for r in runs)}
+    out["svg_valid"] = svg_valid(svg_path)
     out.update(geometry_metrics(runs))
 
+    subject = None
     if subject_mask is not None and subject_mask.exists():
         subject = np.array(Image.open(subject_mask).convert("L").resize((w, h), Image.Resampling.NEAREST)) > 127
         out["edge_recall_adapted"] = adapted_edge_recall(source, runs, subject)
@@ -177,6 +189,12 @@ def evaluate_svg(
         for name, region in regions.items():
             for key, value in tone_metrics(src_l, ren_l, region, fw).items():
                 out[f"{name}_{key}"] = value
+        if subject is not None:
+            from glyphforge.gate.similarity import similarity, target_image  # similarity imports this module
+
+            target = target_image(src_l, subject)
+            for key, value in similarity(target, ren_l, regions, fw).items():
+                out[f"target_{key}"] = value
         x0, y0, x1, y1 = regions["face"]
         radius = max(1, round(fw / 40))
         near_ink = cv2.dilate(ink, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * radius + 1, 2 * radius + 1)))
