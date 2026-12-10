@@ -1,0 +1,9 @@
+# Output canvas presets: name: WIDTHxHEIGHT in pixels.
+# Flat "name: WxH" lines only; read by glyphforge/canvas/fit.py without a YAML library.
+1x1: 2400x2400
+4x5: 2400x3000
+3x4: 2400x3200
+2x3: 2400x3600
+9x16: 2160x3840
+16x9: 3840x2160
+a4: 2480x3508
