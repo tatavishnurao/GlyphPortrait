@@ -10,6 +10,7 @@ The engine writes an SVG (the master output) and rasterises a PNG from it with r
 - `glyphforge/prep`, `field`, `lanes`, `tone`, `textfit`, `svg`: the engine's stages.
 - `glyphforge/gate`: evaluation metrics and OCR. Used by the harness only.
 - `glyphforge/baselines/lanes`: the earlier semantic lane engine, kept as a frozen comparator. The engine does not import it.
+- `glyphforge/baselines/halftone.py`: the naive control, the engine's words and canvas in straight rows with no orientation field.
 - `glyphforge/typography`: the older word-packing engine behind `cli.py` and `app.py`. Raster (PNG) output only.
 - `legacy/`: quarantined code (flow layout, Goku recipe, stubs). Not part of the package.
 

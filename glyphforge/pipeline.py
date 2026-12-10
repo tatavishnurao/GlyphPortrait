@@ -59,7 +59,7 @@ class RenderResult:
     report: dict[str, Any] = field(default_factory=dict)
 
 
-def _load(path: Path, long_edge: int) -> np.ndarray:
+def load_canvas(path: Path, long_edge: int) -> np.ndarray:
     image = Image.open(path).convert("RGB")
     scale = min(1.0, long_edge / max(image.size))
     if scale < 1.0:
@@ -67,7 +67,7 @@ def _load(path: Path, long_edge: int) -> np.ndarray:
     return np.array(image)
 
 
-def _words(text: str, uppercase: bool) -> list[str]:
+def word_stream(text: str, uppercase: bool) -> list[str]:
     words = []
     for phrase in parse_words(text):
         for w in phrase.split():
@@ -144,9 +144,9 @@ def render_portrait(
         timings[name] = round(now - t0, 3)
         t0 = now
 
-    rgb = _load(Path(image_path), opts.long_edge)
+    rgb = load_canvas(Path(image_path), opts.long_edge)
     h, w = rgb.shape[:2]
-    words = _words(words_text, opts.uppercase)
+    words = word_stream(words_text, opts.uppercase)
     faces = detect_faces(rgb)
     lap("load_and_faces")
 
