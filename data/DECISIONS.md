@@ -42,3 +42,34 @@ the evaluation or holdout sets.
   --set sealed` without `--final-report`. This guard covers the harness only; calling the engine
   directly on these files is also not allowed before T13.
 - Each photo needs a recorded source URL and licence before it is added.
+
+## 2026-12-10: the gate scores the engine without the wash
+
+- The gate scores the streamline engine with the wash off.
+- The washed render contains a blurred image of the source photo. It is reported separately, labelled
+  `source-derived`, and takes no part in the gate.
+- `scripts/evaluate.py --wash` is optional and off by default.
+- The halftones get no wash.
+- The engine's own default (`RenderOptions.wash`) is not changed by this decision.
+
+## 2026-12-10: win rule, written before the T3 run
+
+The engine is compared with the masked halftone: same photo, words, canvas and subject mask.
+
+The engine passes only if all of these hold on the holdout set:
+
+1. Face MAE (`target_face_mae`, lower is better): better mean, and better on a majority of photos.
+2. Edge overlap (`target_edge`): better mean, and better on a majority of photos.
+3. Blur-compare (`target_blur_r`): better mean, and better on a majority of photos.
+4. Legibility floor: mean OCR word recovery at 4x zoom (`ocr_word_recovery_z4`) is not lower than the
+   masked halftone's. This comes from the project plan ("at equal OCR legibility"). Without it, smaller
+   text could win the other three.
+
+Details:
+
+- A majority is more than half of all photos in the set. A tie is not a win.
+- A photo that cannot be scored for either arm is not a win and is left out of both means.
+- If the engine cannot be scored on a photo where the masked halftone can, the engine fails.
+- SSIM (`target_ssim`) is reported. It cannot pass or fail the engine.
+- The evaluation set is the tuning set. It is reported in the same form and does not decide the gate.
+- The plain halftone, OCR at 1x and OCR inside the face are reported only.
