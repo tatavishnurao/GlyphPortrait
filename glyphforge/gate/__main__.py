@@ -19,7 +19,7 @@ def main() -> None:
     else:
         freeze = load_freeze(args.check)
         if build_freeze(args.check) != freeze:
-            raise SystemExit("the results, manifests or words no longer produce this freeze")
+            raise SystemExit("the results, photos or words no longer produce this freeze")
         print("freeze verified")
     print(f"engine passes the gate: {freeze['passed']}")
 

@@ -275,3 +275,52 @@ Observation on the evaluation set (15 photos, tuning data, not a gate result):
 Without the wash, the engine scores below the masked halftone on all four. The wash is a blurred image of the
 source drawn under the text, and these metrics compare at a blur. This has to be settled before thresholds
 are frozen.
+
+## T3 freeze (2026-12-10)
+
+Record: `glyphforge/gate/freeze-2026-12-10.json`, hash beside it. Win rule: `data/DECISIONS.md`.
+It replaces the numbers above for the current photo sets. `thresholds.json` stays as the historical record of
+the older sets and is not reused.
+
+Code: `dbdd2f1`. Seed 7, shared words file, engine wash off, scored against the engine's subject mask.
+`python -m glyphforge.gate --check 2026-12-10` verifies the hash and recomputes the record from the results.
+
+**Verdict: the engine does not pass.**
+
+Holdout (14 photos, decides the gate):
+
+| Metric | plain halftone | masked halftone | engine | engine wins vs masked |
+|---|---|---|---|---|
+| Face MAE (lower is better) | 19.02 | 15.52 | 20.59 | 2/14 |
+| Edge overlap | 0.532 | 0.763 | 0.643 | 2/14 |
+| Blur-compare | 0.378 | 0.946 | 0.870 | 0/14 |
+| OCR word recovery, 4x (floor) | 0.865 | 0.856 | 0.857 | floor met |
+| SSIM (reported) | 0.163 | 0.489 | 0.396 | 2/14 |
+| OCR word recovery, 1x (reported) | 0.287 | 0.275 | 0.311 | |
+| OCR word recovery, face 4x (reported) | 0.785 | 0.792 | 0.817 | |
+
+Evaluation set (15 photos, tuning set, reported only):
+
+| Metric | plain halftone | masked halftone | engine | engine wins vs masked |
+|---|---|---|---|---|
+| Face MAE (lower is better) | 17.74 | 15.04 | 20.27 | 1/15 |
+| Edge overlap | 0.606 | 0.778 | 0.652 | 1/15 |
+| Blur-compare | 0.427 | 0.954 | 0.882 | 0/15 |
+| OCR word recovery, 4x (floor) | 0.858 | 0.891 | 0.889 | floor missed |
+| SSIM (reported) | 0.144 | 0.509 | 0.399 | 1/15 |
+| OCR word recovery, 1x (reported) | 0.311 | 0.314 | 0.246 | |
+| OCR word recovery, face 4x (reported) | 0.809 | 0.821 | 0.850 | |
+
+All 87 gate renders produced a valid SVG; none failed.
+
+### Source-derived render (wash 0.30), excluded from the gate
+
+This render draws a blurred image of the source photo under the text, so its similarity scores partly measure
+the photo itself. It is listed for reference only.
+
+| Set | Face MAE | Edge overlap | Blur-compare | SSIM | OCR 4x |
+|---|---|---|---|---|---|
+| Holdout | 13.71 (8/14) | 0.790 (8/14) | 0.946 (8/14) | 0.529 (10/14) | 0.863 |
+| Evaluation | 13.34 (11/15) | 0.800 (8/15) | 0.955 (7/15) | 0.550 (8/15) | 0.896 |
+
+In brackets: photos where it beats the masked halftone.

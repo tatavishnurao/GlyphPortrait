@@ -79,6 +79,13 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def photos_sha(manifest_path: Path) -> str:
+    """Hash of which photos are in a set and their bytes; manifest notes such as appearance tags may change."""
+    images = json.loads(manifest_path.read_text(encoding="utf-8"))["images"]
+    listing = "".join(f"{e['id']} {e['sha256']}\n" for e in sorted(images, key=lambda e: e["id"]))
+    return hashlib.sha256(listing.encode("utf-8")).hexdigest()
+
+
 def build_freeze(date: str, root: Path = ROOT) -> dict[str, Any]:
     sets: dict[str, Any] = {}
     for name, folder in SET_DIRS.items():
@@ -101,7 +108,7 @@ def build_freeze(date: str, root: Path = ROOT) -> dict[str, Any]:
                 "means": means,
             }
         sets[name] = {
-            "manifest_sha256": _sha(set_dir / "manifest.json"),
+            "photos_sha256": photos_sha(set_dir / "manifest.json"),
             "arms": arms,
             "verdict": verdict(summaries["engine"], summaries["masked_halftone"]),
         }
