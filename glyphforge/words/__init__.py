@@ -1,0 +1,1 @@
+"""Word profile (T6)."""
