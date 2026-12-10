@@ -4,6 +4,7 @@
     python scripts/evaluate.py --engine lanes --tag baseline    # the pre-existing engine
     python scripts/evaluate.py --engine streamlines --set holdout --tag base  # fresh holdout, no report rewrite
     python scripts/evaluate.py --engine streamlines --set local # local-only set, results stay in local/
+    python scripts/evaluate.py --engine streamlines --wash      # source-derived render, reported apart from the gate
     python scripts/evaluate.py --engine masked-halftone         # controls: halftone, masked-halftone
     python scripts/evaluate.py --engine halftone --set sealed   # sealed set: baselines only until T13
 
@@ -63,15 +64,14 @@ def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
     return out_dir / "current_best.svg"
 
 
-WASH: float | None = None  # set by --wash; None keeps the engine default
+DEFAULT_WASH = 0.30  # strength used by a bare --wash
+WASH = 0.0  # set by --wash; the gate scores the engine without it
 
 
 def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.pipeline import RenderOptions, render_portrait
 
-    result = render_portrait(
-        image, WORDS, out_dir, RenderOptions(seed=seed) if WASH is None else RenderOptions(seed=seed, wash=WASH)
-    )
+    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH))
     return result.svg_path
 
 
@@ -118,6 +118,17 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
     """The sealed set takes baselines at any time; the engine only for the final report."""
     if image_set == "sealed" and engine not in BASELINE_ENGINES and not final_report:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
+
+
+def check_wash(engine: str, wash: float) -> None:
+    """Only the engine can be washed; the controls never are."""
+    if wash and engine != "streamlines":
+        raise SystemExit("--wash applies to --engine streamlines only (data/DECISIONS.md)")
+
+
+def results_name(engine: str, tag: str, wash: float) -> str:
+    """A washed render contains source pixels, so its results say so in the file name."""
+    return f"{engine}_{tag}.source-derived.json" if wash else f"{engine}_{tag}.json"
 
 
 def hardware() -> dict[str, object]:
@@ -190,8 +201,10 @@ def main() -> None:
     parser.add_argument(
         "--wash",
         type=float,
-        default=None,
-        help="Streamline engine: peak brightness of the tonal wash under the text (0 = off; default: engine default).",
+        nargs="?",
+        const=DEFAULT_WASH,
+        default=0.0,
+        help="Streamline engine: draw the source-derived tonal wash under the text. Off by default; excluded from the gate.",
     )
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument(
@@ -202,6 +215,7 @@ def main() -> None:
     parser.add_argument("--final-report", action="store_true", help="T13 only: allows the engine on the sealed set.")
     args = parser.parse_args()
     check_sealed(args.image_set, args.engine, args.final_report)
+    check_wash(args.engine, args.wash)
 
     global WASH
     WASH = args.wash
@@ -213,11 +227,11 @@ def main() -> None:
         "local": ROOT / "local" / "outputs" / "eval",
         "sealed": ROOT / "outputs" / "eval-sealed",
     }[args.image_set]
-    out_root = out_base / args.engine / args.tag
+    out_root = out_base / args.engine / (f"{args.tag}.source-derived" if args.wash else args.tag)
     results_dir = (ROOT / "local" / "eval" / "results") if args.image_set == "local" else (set_dir / "results")
     previous: dict[str, dict[str, object]] = {}
     if args.rescore:
-        old = json.loads((results_dir / f"{args.engine}_{args.tag}.json").read_text(encoding="utf-8"))
+        old = json.loads((results_dir / results_name(args.engine, args.tag, args.wash)).read_text(encoding="utf-8"))
         previous = {row["id"]: row for row in old["per_image"]}
     rows: list[dict[str, object]] = []
     for entry in manifest["images"]:
@@ -261,6 +275,8 @@ def main() -> None:
         "tag": args.tag,
         "image_set": args.image_set,
         "seed": args.seed,
+        "wash": args.wash,
+        "source_derived": bool(args.wash),
         "command": "python scripts/evaluate.py " + " ".join(a for a in sys.argv[1:] if a != "--rescore"),
         "rescored": bool(args.rescore),
         "hardware": hardware(),
@@ -268,7 +284,7 @@ def main() -> None:
         "per_image": rows,
     }
     results_dir.mkdir(parents=True, exist_ok=True)
-    path = results_dir / f"{args.engine}_{args.tag}.json"
+    path = results_dir / results_name(args.engine, args.tag, args.wash)
     path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {path.relative_to(ROOT)}")
     if args.image_set == "public" and not args.no_report:
