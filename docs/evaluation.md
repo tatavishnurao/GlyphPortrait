@@ -324,3 +324,22 @@ the photo itself. It is listed for reference only.
 | Evaluation | 13.34 (11/15) | 0.800 (8/15) | 0.955 (7/15) | 0.550 (8/15) | 0.896 |
 
 In brackets: photos where it beats the masked halftone.
+
+## T8 orientation field on synthetic images (2026-12-10)
+
+Angle between the field and the analytic line direction (modulo 180 degrees), from
+`python -m glyphforge.field.synthetic`. Line spacing 4 px, 240 px images, period 12 px.
+
+| Image | Median error | 90th percentile | Max |
+|---|---|---|---|
+| concentric rings | 0.2° | 0.3° | 1.0° |
+| stripes at 30 degrees | 0.3° | 0.3° | 0.3° |
+| stripes at -70 degrees | 0.3° | 0.3° | 0.3° |
+| constant image, disk mask | 0.6° | 1.2° | 2.7° |
+| concentric rings, disk mask | 0.2° | 0.5° | 1.0° |
+| horizontal stripes, disk mask, edge band | 5.1° | 29.4° | 89.2° |
+
+The last row is scored in the band within three line spacings of the disk edge, against the edge tangent.
+Before T8 the same cases read: flat disk 2.5 / 9.6 / 21.6 degrees and stripes in a disk 30.5 / 74.2 / 89.9
+(median / p90 / max); the other rows were unchanged. The image won over the silhouette just inside the outline. T8 adds a boundary term (structure tensor of the mask
+blurred by 2.5 line spacings), chosen on these synthetic images only.

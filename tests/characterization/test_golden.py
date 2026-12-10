@@ -22,6 +22,9 @@ ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "data" / "eval"
 HOLDOUT = ROOT / "data" / "holdout"
 GOLDEN_PATH = Path(__file__).with_name("golden.json")
+# Metrics of the current engine, re-recorded with golden.json (--record). The historical
+# data/eval/results/streamlines_current.json stays as it was.
+REPLAY_PATH = EVAL / "results" / "streamlines_characterization.json"
 THRESHOLDS = ROOT / "glyphforge" / "gate" / "thresholds.json"
 SEMANTIC_IDS = ["astronaut_collins", "vishnu"]
 SEED = 7
@@ -64,6 +67,27 @@ def render_naive(entry: dict, out_dir: Path):
     from glyphforge.baselines.halftone import render_halftone
 
     return render_halftone(HOLDOUT / entry["file"], _words(), out_dir)
+
+
+def collect_replay() -> dict:
+    """Score the current engine's render of every public image, as the replay test will."""
+    from glyphforge.gate.metrics import evaluate_svg
+
+    rows = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for entry in _manifest():
+            out = Path(tmp) / entry["id"]
+            result = render_streamline(entry, out)
+            rows.append(
+                {
+                    "id": entry["id"],
+                    **evaluate_svg(EVAL / entry["file"], result.svg_path, subject_mask=out / "mask.png"),
+                }
+            )
+    return {
+        "note": "Characterization record; re-recorded by tests/characterization/test_golden.py --record",
+        "per_image": rows,
+    }
 
 
 def _resvg_version() -> str:
@@ -141,13 +165,12 @@ def test_metric_replay_matches_committed_results(tmp_path):
     """Recompute the committed metrics for every public image and compare them with the stored record."""
     from glyphforge.gate.metrics import evaluate_svg
 
-    committed = json.loads((EVAL / "results" / "streamlines_current.json").read_text(encoding="utf-8"))
+    committed = json.loads(REPLAY_PATH.read_text(encoding="utf-8"))
     rows = {r["id"]: r for r in committed["per_image"]}
     mismatches: list[str] = []
     for entry in _manifest():
         out = tmp_path / entry["id"]
-        # streamlines_current.json predates the default wash (commit d4e7022); its values match wash=0.
-        result = render_streamline(entry, out, wash=0.0)
+        result = render_streamline(entry, out)
         metrics = evaluate_svg(EVAL / entry["file"], result.svg_path, subject_mask=out / "mask.png")
         row = rows[entry["id"]]
         for key, stored in row.items():
@@ -179,8 +202,12 @@ def test_thresholds_file_hash_matches_golden(golden):
 
 
 if __name__ == "__main__":
-    if "--record" not in sys.argv:
-        raise SystemExit("usage: python tests/characterization/test_golden.py --record")
+    if "--record" not in sys.argv and "--record-replay" not in sys.argv:
+        raise SystemExit("usage: python tests/characterization/test_golden.py --record | --record-replay")
+    REPLAY_PATH.write_text(json.dumps(collect_replay(), indent=2) + "\n", encoding="utf-8")
+    print(f"wrote {REPLAY_PATH.relative_to(ROOT)}")
+    if "--record-replay" in sys.argv:
+        raise SystemExit(0)
     data = collect_golden()
     GOLDEN_PATH.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(

@@ -25,6 +25,9 @@ import cv2
 import numpy as np
 
 
+BOUNDARY_REACH = 2.5  # blur of the mask, in line spacings, that sets how far the boundary constraint reaches
+
+
 @dataclass(frozen=True)
 class OrientationField:
     """Unit doubled-angle field (cos 2t, sin 2t) on the analysis grid."""
@@ -169,6 +172,14 @@ def build_field(
         if len(pts) > 20:
             pts = smooth_closed(pts, sigma=detail_px)
             all_guides.append((pts[:: max(1, int(detail_px // 2))], True, detail_px * 1.5, 0.8))
+    # Boundary constraint: within about two line spacings of the silhouette, lines run along it.
+    # The structure tensor of the blurred mask gives the boundary tangent, fading inward.
+    soft = cv2.GaussianBlur((mask > 0).astype(np.float32) * 255.0, (0, 0), max(1.0, detail_px * BOUNDARY_REACH))
+    bre, bim = structure_tensor_term(soft, 1.0, max(1.0, detail_px * 0.5))
+    bw = np.clip(np.sqrt(bre * bre + bim * bim), 0, 1)
+    re = re * (1 - bw) + bre
+    im = im * (1 - bw) + bim
+    weight = weight * (1 - bw) + bw
     for points, closed, width, wgt in all_guides:
         gr, gi, gw = tangent_term(points, closed, luma.shape, width, wgt)
         # Guides override image structure where they are drawn.
