@@ -57,6 +57,11 @@ def _family_table(family: str) -> dict[int, Path]:
     return table
 
 
+def family_available(family: str) -> bool:
+    """True if a font file for this family exists: bundled, or a known system family."""
+    return bool(_family_table(family))
+
+
 @lru_cache(maxsize=128)
 def resolve_font_file(family_list: str, weight: int = 400) -> Path:
     """Resolve a CSS font-family list to a file, the way an SVG renderer would."""

@@ -5,11 +5,11 @@
   },
   "semantic": {
     "astronaut_collins": {
-      "rasterizer": "pillow_fallback",
+      "rasterizer": "resvg",
       "svg_sha256": "91155e163e2c51698a15c5c91ce2e07fb794f9d9be82f9728452f533ddeb67b7"
     },
     "vishnu": {
-      "rasterizer": "pillow_fallback",
+      "rasterizer": "resvg",
       "svg_sha256": "be3c7731ef279740ec97e421161f28ad86c00b24a0851d359b093885cbc0c6d4"
     }
   },

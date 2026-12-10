@@ -14,11 +14,7 @@ from glyphforge.baselines.lanes.metrics import compute_micrography_metrics
 from glyphforge.baselines.lanes.ordering import order_lanes
 from glyphforge.baselines.lanes.preprocess import load_and_preprocess
 from glyphforge.baselines.lanes.profiles import WordProfile
-from glyphforge.baselines.lanes.rasterize import (
-    rasterize_lane_overlay_preview,
-    rasterize_layout_preview,
-    rasterize_svg,
-)
+from glyphforge.svg.raster import rasterize_svg, save_png
 from glyphforge.baselines.lanes.regions import extract_regions, save_regions_panel
 from glyphforge.baselines.lanes.render_svg import render_lane_overlay_svg, render_master_svg
 from glyphforge.baselines.lanes.text_layout import assign_text_to_lanes
@@ -124,22 +120,9 @@ def run_pipeline(
         mask_quality=mask_quality,
     )
 
-    rasterizer = "cairosvg"
-    try:
-        rasterize_svg(svg_path, out_dir / "current_best.png")
-    except RuntimeError:
-        rasterizer = "pillow_fallback"
-        rasterize_layout_preview(
-            layout,
-            prep.canvas_size,
-            style,
-            out_dir / "current_best.png",
-            clip_mask=region_result.masks["subject"],
-        )
-    try:
-        rasterize_svg(overlay_svg_path, out_dir / "lane_overlay.png")
-    except RuntimeError:
-        rasterize_lane_overlay_preview(layout, prep.canvas_size, out_dir / "lane_overlay.png")
+    rasterizer = "resvg"
+    save_png(rasterize_svg(svg_path), out_dir / "current_best.png")
+    save_png(rasterize_svg(overlay_svg_path), out_dir / "lane_overlay.png")
 
     metrics = compute_micrography_metrics(
         region_result.masks,

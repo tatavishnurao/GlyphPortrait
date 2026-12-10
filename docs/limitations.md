@@ -19,7 +19,7 @@
 ## Frozen baseline (`glyphforge/baselines/lanes`)
 
 - It is a comparator. Its recorded numbers describe that engine, not a target.
-- Its PNG uses a Pillow fallback unless `cairosvg` is installed. `cairosvg` is not a declared dependency, so the committed metrics record `rasterizer: pillow_fallback`.
+- Its PNG is rasterised with resvg, the same renderer as the engine. Older outputs recorded `rasterizer: pillow_fallback` (the Pillow fallback was removed in T0). The evaluation scores the SVG, so the committed evaluation numbers do not change.
 
 ## Dependencies
 
