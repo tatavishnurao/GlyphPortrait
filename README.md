@@ -48,6 +48,7 @@ There is no command-line entry point for this engine yet.
 ```bash
 pytest          # includes golden-hash checks; use requirements.lock for the pinned environment
 ruff check .
+python scripts/verify_data.py   # tracked photos against their manifests, no network
 ```
 
 ## Docs
