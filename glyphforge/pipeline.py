@@ -16,6 +16,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from glyphforge.prep.checks import check_photo
 from glyphforge.prep.faces import Face, detect_faces
 from glyphforge.keywords.parser import parse_words
 from glyphforge.svg.raster import rasterize_svg, save_png
@@ -168,6 +169,7 @@ def render_portrait(
     h, w = rgb.shape[:2]
     words = word_stream(words_text, opts.uppercase)
     faces = detect_faces(rgb)
+    check_photo(rgb, faces)
     lap("load_and_faces")
 
     mask, mask_source, quality = subject_mask(rgb, faces, opts)
