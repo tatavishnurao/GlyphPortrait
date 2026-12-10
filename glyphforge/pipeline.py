@@ -7,6 +7,7 @@ orientation field -> evenly spaced streamlines -> glyph layout -> SVG -> PNG.
 from __future__ import annotations
 
 import json
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -26,7 +27,8 @@ from glyphforge.field.landmarks import FaceGuides, detail_map, face_guides
 from glyphforge.textfit.layout import LineLayout, layout_text
 from glyphforge.prep.segment import segment_portrait
 from glyphforge.svg.write import write_svg
-from glyphforge.tone.tone import tone_levels, tone_map
+from glyphforge.tone.budget import LINES_ON_LONG_EDGE, LOOPS, fit_tone, linear_target, separation_map
+from glyphforge.tone.tone import engine_levels, tone_map
 from glyphforge.lanes.trace import Streamline, TraceParams, trace_streamlines
 
 ANALYSIS_LONG_EDGE = 700
@@ -39,6 +41,7 @@ class RenderOptions:
     seed: int = 7
     style: str = "mono"  # "mono" (warm white) or "color" (source hue)
     line_scale: float = 1.0  # >1 = coarser lines, bigger text
+    tone_loops: int = LOOPS  # tone-error correction passes (T7); 0 = lay out once
     mask_path: Path | None = None
     allow_mask_warnings: bool = False
     allow_download: bool = True
@@ -190,7 +193,9 @@ def render_portrait(
         [face_guides(face, cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), opts.eye_style)] if face else []
     )
     detail = detail_map((ah, aw), scale, guides) if guides else np.zeros((ah, aw), np.float32)
-    base = d_body + (d_face - d_body) * detail  # canvas px; text size scales from this
+    # Lane spacing (T7): one spacing for the whole canvas; text size scales from it.
+    spacing = max(h, w) / LINES_ON_LONG_EDGE * opts.line_scale
+    base = np.full((ah, aw), spacing, np.float32)
 
     reference = None
     if face is not None:
@@ -206,7 +211,7 @@ def render_portrait(
         zone = np.clip(detail / max(float(detail.max()), 1e-6), 0, 1)
         tone = tone ** (1.0 - opts.face_boost * zone)
     tone_smooth = cv2.GaussianBlur(tone, (0, 0), max(1.0, float(np.median(base)) * scale))
-    separation = base * (1.0 + 0.5 * (1.0 - tone_smooth))
+    separation = separation_map(base, tone_smooth)
     lap("tone")
 
     field_guides = []
@@ -238,7 +243,7 @@ def render_portrait(
     lines.sort(key=lambda s: (round(float(s.points[:, 1].mean()) / max(d_body, 1)), float(s.points[:, 0].mean())))
     lap("trace")
 
-    levels = tone_levels()
+    levels = engine_levels()
 
     def sample(arr: np.ndarray, x: float, y: float) -> float:
         i = min(ah - 1, max(0, int(y * scale)))
@@ -259,9 +264,22 @@ def render_portrait(
         def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
             return tuple(int(round(c * fill)) for c in MONO_FILL)
 
-    layouts = layout_text(
-        lines, words, lambda x, y: sample(tone, x, y), lambda x, y: sample(base, x, y), color_at, levels
-    )
+    def layout(tone_used: np.ndarray) -> list[LineLayout]:
+        return layout_text(
+            lines, words, lambda x, y: sample(tone_used, x, y), lambda x, y: sample(base, x, y), color_at, levels
+        )
+
+    def render_small(candidate: list[LineLayout]) -> np.ndarray:
+        with tempfile.TemporaryDirectory() as tmp:
+            svg = write_svg(
+                candidate, levels, (w, h), Path(tmp) / "fit.svg", background=opts.background, embed_fonts=False
+            )
+            small = cv2.cvtColor(rasterize_svg(svg, zoom=scale), cv2.COLOR_RGB2GRAY).astype(np.float32)
+        return cv2.resize(small, (aw, ah), interpolation=cv2.INTER_AREA)
+
+    target = linear_target(luma_a, mask_a)
+    sigma = max(1.0, spacing * scale)
+    layouts, tone_fit = fit_tone(layout, render_small, target, tone, mask_a, sigma, loops=opts.tone_loops)
     lap("layout")
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -289,7 +307,8 @@ def render_portrait(
         "faces_detected": len(faces),
         "mask_source": mask_source,
         "mask_quality": quality,
-        "line_spacing_px": {"face": round(d_face, 2), "body": round(d_body, 2)},
+        "line_spacing_px": round(spacing, 2),
+        "tone_error_rms": [round(e, 4) for e in tone_fit.errors],
         "streamlines": len(lines),
         "text_lines": len(layouts),
         "words": word_count,

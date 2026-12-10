@@ -41,6 +41,21 @@ def tone_levels(size_min: float = 0.62, size_max: float = 1.22, fill_min: float 
     return out
 
 
+ENGINE_MIN_WEIGHT = 600
+
+
+def engine_levels() -> list[ToneLevel]:
+    """The engine's levels (T7): tone mostly in fill, so dark text keeps a legible size and weight.
+
+    Size stays within 0.95-1.10 of the lane spacing and weight at SemiBold or heavier; fill runs 0.15-1.
+    The halftone controls keep ``tone_levels()``.
+    """
+    return [
+        ToneLevel(weight=max(lv.weight, ENGINE_MIN_WEIGHT), size_factor=lv.size_factor, fill=lv.fill)
+        for lv in tone_levels(size_min=0.95, size_max=1.10, fill_min=0.15)
+    ]
+
+
 def level_for(t: float) -> int:
     return int(min(LEVELS - 1, max(0, t * LEVELS)))
 
