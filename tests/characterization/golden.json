@@ -3,6 +3,22 @@
     "resvg_py": "0.5.0",
     "seed": 7
   },
+  "halftone": {
+    "alfons_fink": "5e2674e26720ffe5c62fb6282e273f5df47c5bc8b657effb263d8b91a4d3709b",
+    "clementis": "18cf6d119802a61966ebe2f77439aa28cf2659be8e96fcfac4a258fdb2557ef6",
+    "hattie_caraway": "03475d9b704ee11f452db278b637a9da4dda31f81fd1dc41d1b641da7722811a",
+    "jerry_linenger": "acb874edb80423d0284fd0a723b92901c05ae3844182df7977c556a10d157dfe",
+    "john_young": "ad868f33bee1df64206a432dc8a83420d6f3591338cbb14c2cb837c7fe2a020b",
+    "leeuwenburg_hordijk": "a01a7c818f567d9f20c401d30ffe4aca0132c15ae5eb737702378621cc1b00db",
+    "na_921_7169": "a4b2ff01052de4b29a7ad9d4ee6b1e69b8f783e36d64e0910369f97fe4b3ca1e",
+    "na_932_7106": "e98e153a2425d7ac149d6dbc23e78ed5d0811fd09a5215782fe383816e2d3ff4",
+    "nina_simone": "c137ecd919f9006bf43797ad56e07d236a12ad02119e2a0f42e8df34d31923d9",
+    "odette": "f6f7046e685ad47b18de99c711e1cedbbbf0b786545814db39f14bcb5f1d54d2",
+    "peter_wisoff": "cf25e859b819cec766d6a18d25ceb1fe1a94a8e20ae4d083675af7b111178d6f",
+    "roberto_vittori": "b41bef16a2f029d3df77432739a646393ab19b2edeefdc6363ef3ee9807c8058",
+    "samantha_cristoforetti": "bfbf0d27b8584fb65412160adb651fe9c3a16d87d14bd45af373ac9c33f1d674",
+    "woodrow_wilson": "e8f1d4a92d220a7e6f263fb1dba5195fbe39c544384eb08fd4f8b036a63551ad"
+  },
   "semantic": {
     "astronaut_collins": {
       "rasterizer": "resvg",

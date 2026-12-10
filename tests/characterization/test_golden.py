@@ -20,6 +20,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 EVAL = ROOT / "data" / "eval"
+HOLDOUT = ROOT / "data" / "holdout"
 GOLDEN_PATH = Path(__file__).with_name("golden.json")
 THRESHOLDS = ROOT / "glyphforge" / "gate" / "thresholds.json"
 SEMANTIC_IDS = ["astronaut_collins", "vishnu"]
@@ -55,6 +56,16 @@ def render_semantic(entry: dict, out_dir: Path) -> dict:
     return run_pipeline(EVAL / entry["file"], profile_from_prompt(_words()), out_dir, config=config)
 
 
+def _holdout() -> list[dict]:
+    return json.loads((HOLDOUT / "manifest.json").read_text(encoding="utf-8"))["images"]
+
+
+def render_naive(entry: dict, out_dir: Path):
+    from glyphforge.baselines.halftone import render_halftone
+
+    return render_halftone(HOLDOUT / entry["file"], _words(), out_dir)
+
+
 def _resvg_version() -> str:
     from importlib.metadata import version
 
@@ -67,6 +78,7 @@ def collect_golden() -> dict:
         "env": {"resvg_py": _resvg_version(), "seed": SEED},
         "streamline": {},
         "semantic": {},
+        "halftone": {},
         "thresholds_sha256": _sha(THRESHOLDS),
     }
     by_id = {e["id"]: e for e in _manifest()}
@@ -80,6 +92,8 @@ def collect_golden() -> dict:
             if (svg_a, png_a) != (svg_b, png_b):
                 raise SystemExit(f"NON-DETERMINISTIC render for {entry['id']}; not recording")
             golden["streamline"][entry["id"]] = {"svg_sha256": svg_a, "png_sha256": png_a}
+        for entry in _holdout():
+            golden["halftone"][entry["id"]] = _sha(render_naive(entry, tmp / "half" / entry["id"]).svg_path)
         for sid in SEMANTIC_IDS:
             metrics = render_semantic(by_id[sid], tmp / "sem" / sid)
             golden["semantic"][sid] = {
@@ -151,6 +165,13 @@ def test_metric_replay_matches_committed_results(tmp_path):
             elif got != stored:
                 mismatches.append(f"{entry['id']}.{key}: stored {stored!r} != replay {got!r}")
     assert not mismatches, "\n".join(mismatches[:40])
+
+
+@pytest.mark.parametrize("image_id", [e["id"] for e in _holdout()])
+def test_halftone_matches_golden(golden, image_id, tmp_path):
+    entry = next(e for e in _holdout() if e["id"] == image_id)
+    svg = render_naive(entry, tmp_path).svg_path
+    assert _sha(svg) == golden["halftone"][image_id], "halftone SVG changed (code, photo or words.txt)"
 
 
 def test_thresholds_file_hash_matches_golden(golden):
