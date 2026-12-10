@@ -21,7 +21,5 @@ Images are stored resized to a 1400 px long edge. Dev-set and evaluation-set sou
 | john_young | NASA | Public domain | <https://commons.wikimedia.org/wiki/File:Astronaut_John_Young_official_portrait.jpg> | NASA |
 | roberto_vittori | NASA | Public domain | <https://commons.wikimedia.org/wiki/File:Roberto_Vittori_NASA_portrait.jpg> | NASA |
 | peter_wisoff | NASA | Public domain | <https://commons.wikimedia.org/wiki/File:Peter_J._K._Wisoff_-_Official_portrait_of_astronaut_candidate.jpg> | NASA |
-| franz_lehar | Library of Congress (Bain News Service) | Public domain | <https://commons.wikimedia.org/wiki/File:Bain_News_Service_-_Franz_Leh%C3%A1r.png> | Unknown (Bain News Service, publisher). Restoration by User:Adam Cuerden |
 | woodrow_wilson | Library of Congress (Harris & Ewing) | Public domain | <https://commons.wikimedia.org/wiki/File:Thomas_Woodrow_Wilson,_Harris_%26_Ewing_bw_photo_portrait,_1919_(cropped_3x4).jpg> | Harris & Ewing |
 | hattie_caraway | Library of Congress (Harris & Ewing) | Public domain | <https://commons.wikimedia.org/wiki/File:Hattie_Caraway_by_Harris_%26_Ewing,_1914.jpg> | Harris & Ewing / Adam Cuerden |
-| pearl_bailey | Library of Congress (Van Vechten collection) | Public domain | <https://commons.wikimedia.org/wiki/File:Portrait_of_Pearl_Bailey_as_Butterfly_in_St._Louis_Woman.jpg> | Carl Van Vechten / Adam Cuerden |

@@ -18,7 +18,18 @@
         "busy_background",
         "mask_hard"
       ],
-      "sha256": "b049ec4f9693563ea626cf89df38d67f96f402eae999c79286f5e7590b4d8984"
+      "sha256": "b049ec4f9693563ea626cf89df38d67f96f402eae999c79286f5e7590b4d8984",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "mae_jemison",
@@ -36,7 +47,18 @@
         "color",
         "studio"
       ],
-      "sha256": "ce4b1e31b9e5e625d6792aeedf45b056dff0eaf5e26f324197943c204e355bc7"
+      "sha256": "ce4b1e31b9e5e625d6792aeedf45b056dff0eaf5e26f324197943c204e355bc7",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "guion_bluford",
@@ -54,7 +76,18 @@
         "color",
         "studio"
       ],
-      "sha256": "f2b31eda70cb791146c3c27907261d8b3af06486c237bc4b341dbfc871efc18c"
+      "sha256": "f2b31eda70cb791146c3c27907261d8b3af06486c237bc4b341dbfc871efc18c",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "kalpana_chawla",
@@ -72,7 +105,18 @@
         "color",
         "studio"
       ],
-      "sha256": "1b708acc991ccbdd6514a3e453ea3a1ccfdad13ce6cf19e77fecd6af470229f9"
+      "sha256": "1b708acc991ccbdd6514a3e453ea3a1ccfdad13ce6cf19e77fecd6af470229f9",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "barack_obama",
@@ -90,25 +134,18 @@
         "color",
         "busy_background"
       ],
-      "sha256": "2cce3dc79170feed1ee9e324c7dddacd288de9b294b7c3a98a9b12607208291d"
-    },
-    {
-      "id": "michelle_obama",
-      "file": "images/michelle_obama.jpg",
-      "commons_title": "File:Michelle Obama 2013 official portrait.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Michelle_Obama_2013_official_portrait.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Michelle_Obama_2013_official_portrait.jpg/1920px-Michelle_Obama_2013_official_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Official White House Photo by Chuck Kennedy",
-      "original_size": [
-        2722,
-        4096
-      ],
-      "tags": [
-        "color",
-        "busy_background"
-      ],
-      "sha256": "c59ad1e84d6cfebb63abe591dca0e81fd4fe78b266fb03d8024d8167ab218095"
+      "sha256": "2cce3dc79170feed1ee9e324c7dddacd288de9b294b7c3a98a9b12607208291d",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "abraham_lincoln",
@@ -126,7 +163,18 @@
         "bw",
         "historic"
       ],
-      "sha256": "029f98f1c19ebaf3459c556babbf82974bdd4c3f433cc8ea61527116212fa9b3"
+      "sha256": "029f98f1c19ebaf3459c556babbf82974bdd4c3f433cc8ea61527116212fa9b3",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "frederick_douglass",
@@ -144,7 +192,18 @@
         "bw",
         "historic"
       ],
-      "sha256": "ea1d12e2e8b7e1f0cab18bd86201d2c929363206db05ef920bd009c01b71f000"
+      "sha256": "ea1d12e2e8b7e1f0cab18bd86201d2c929363206db05ef920bd009c01b71f000",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "albert_einstein",
@@ -162,7 +221,18 @@
         "bw",
         "historic"
       ],
-      "sha256": "5e536acc1cf1822d8d1a0e1940bf1dd4996ad2ae12cbf612f319ba574cb051ac"
+      "sha256": "5e536acc1cf1822d8d1a0e1940bf1dd4996ad2ae12cbf612f319ba574cb051ac",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "marie_curie",
@@ -180,7 +250,18 @@
         "bw",
         "historic"
       ],
-      "sha256": "e2015444a1565e41499b627e90b140b5c06ef8d1d2d0f8f5563b6e90a02eb38c"
+      "sha256": "e2015444a1565e41499b627e90b140b5c06ef8d1d2d0f8f5563b6e90a02eb38c",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "harriet_tubman",
@@ -198,7 +279,18 @@
         "bw",
         "historic"
       ],
-      "sha256": "fa1fafeb41ea9d479267b2af30f443174e5955edf97dc9cf56db906745ff5b5d"
+      "sha256": "fa1fafeb41ea9d479267b2af30f443174e5955edf97dc9cf56db906745ff5b5d",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "migrant_mother",
@@ -217,7 +309,18 @@
         "occlusion",
         "busy_background"
       ],
-      "sha256": "7559a156819a08eb3960e8f2e083ef7dab2e4e99a5cadc02c089417012f4c0b9"
+      "sha256": "7559a156819a08eb3960e8f2e083ef7dab2e4e99a5cadc02c089417012f4c0b9",
+      "licence_status": "pending_owner_check",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "mona_lisa",
@@ -234,7 +337,18 @@
       "tags": [
         "painting"
       ],
-      "sha256": "c75e6205d727708524f043afc32c83b239e07c3e713e819de1b647a13720c68d"
+      "sha256": "c75e6205d727708524f043afc32c83b239e07c3e713e819de1b647a13720c68d",
+      "licence_status": "pending_owner_check",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "pearl_earring",
@@ -253,7 +367,18 @@
         "dark_background",
         "three_quarter"
       ],
-      "sha256": "d55ca4bfa17c22e47c6dc6ef31e9a0f2b922d3e60336c4a4128e6702f8f5e149"
+      "sha256": "d55ca4bfa17c22e47c6dc6ef31e9a0f2b922d3e60336c4a4128e6702f8f5e149",
+      "licence_status": "pending_owner_check",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "van_gogh",
@@ -271,7 +396,18 @@
         "painting",
         "textured"
       ],
-      "sha256": "08176ba393969dcda091c3058a2a88cea274bf28cdb30f531428740d7035ad97"
+      "sha256": "08176ba393969dcda091c3058a2a88cea274bf28cdb30f531428740d7035ad97",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "vishnu",
@@ -284,7 +420,18 @@
         "plain_background",
         "own"
       ],
-      "sha256": "d1ccdf0bc538f7a73fd6bbf156cf35b5e8046debd37b955976617c4daee99441"
+      "sha256": "d1ccdf0bc538f7a73fd6bbf156cf35b5e8046debd37b955976617c4daee99441",
+      "licence_status": "owner_photo",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     }
   ]
 }

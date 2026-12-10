@@ -42,7 +42,7 @@ PUBLIC_SET: list[tuple[str, str, list[str]]] = [
     ("guion_bluford", "File:Guion Bluford.jpg", ["color", "studio"]),
     ("kalpana_chawla", "File:Kalpana Chawla, NASA photo portrait in orange suit.jpg", ["color", "studio"]),
     ("barack_obama", "File:President Barack Obama.jpg", ["color", "busy_background"]),
-    ("michelle_obama", "File:Michelle Obama 2013 official portrait.jpg", ["color", "busy_background"]),
+    # michelle_obama removed 2026-12-10 (licence not cleared): see data/DECISIONS.md. Do not re-add.
     ("abraham_lincoln", "File:Abraham Lincoln O-77 matte collodion print.jpg", ["bw", "historic"]),
     ("frederick_douglass", "File:Frederick Douglass (circa 1879).jpg", ["bw", "historic"]),
     ("albert_einstein", "File:Einstein 1921 by F Schmutzer - restoration.jpg", ["bw", "historic"]),
@@ -120,8 +120,17 @@ def _store(data: bytes, path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _reviewed_fields(manifest: Path) -> dict[str, dict[str, object]]:
+    """Hand-maintained fields that a refresh must keep: licence review and appearance tags."""
+    if not manifest.exists():
+        return {}
+    images = json.loads(manifest.read_text(encoding="utf-8"))["images"]
+    return {e["id"]: {k: e[k] for k in ("licence_status", "appearance") if k in e} for e in images}
+
+
 def refresh() -> None:
     entries: list[dict[str, object]] = []
+    reviewed = _reviewed_fields(MANIFEST)
     for image_id, title, tags in PUBLIC_SET:
         info = _commons_info(title)
         if "public domain" not in str(info["license"]).lower() and "cc0" not in str(info["license"]).lower():
@@ -136,6 +145,7 @@ def refresh() -> None:
                 **info,
                 "tags": tags,
                 "sha256": sha,
+                **reviewed.get(image_id, {}),
             }
         )
         print(f"{image_id}: {info['license']}")
@@ -143,7 +153,8 @@ def refresh() -> None:
         path = EVAL_DIR / str(own["file"])
         if not path.exists():
             raise SystemExit(f"missing own photo {path}; copy it there first")
-        entries.append({**own, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        entries.append({**own, "sha256": sha, **reviewed.get(str(own["id"]), {})})
     MANIFEST.write_text(json.dumps({"long_edge": LONG_EDGE, "images": entries}, indent=2) + "\n", encoding="utf-8")
 
 

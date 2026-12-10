@@ -17,7 +17,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "1c0d15a8b3fe3e200ebfa9145d947eeb9380380ad9f078672b3798fb3b5e5047"
+      "sha256": "1c0d15a8b3fe3e200ebfa9145d947eeb9380380ad9f078672b3798fb3b5e5047",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "alfons_fink",
@@ -35,7 +46,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "40debb7498bf89ff6bac5a06380f8067c77df32aae71a900dfd3c620322d03d0"
+      "sha256": "40debb7498bf89ff6bac5a06380f8067c77df32aae71a900dfd3c620322d03d0",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "leeuwenburg_hordijk",
@@ -53,7 +75,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "55ea2a7af78c2f3e265681d23be3df1b002514e78eb40c0f3c68b46407907a31"
+      "sha256": "55ea2a7af78c2f3e265681d23be3df1b002514e78eb40c0f3c68b46407907a31",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "clementis",
@@ -71,7 +104,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "6afb9b3d868cf1ec92f680f91ec391a24d97e0636e33da539399aefb7d807edc"
+      "sha256": "6afb9b3d868cf1ec92f680f91ec391a24d97e0636e33da539399aefb7d807edc",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "odette",
@@ -89,7 +133,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "bfb74488abbc57752b92858ee043af8d7d8702f62a6ae2ab8d70b67e2cbb08f8"
+      "sha256": "bfb74488abbc57752b92858ee043af8d7d8702f62a6ae2ab8d70b67e2cbb08f8",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "na_921_7169",
@@ -107,7 +162,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "1578a820379440dfa1c86db97fffc3dae7302d3267166692805082b46d5a1a3f"
+      "sha256": "1578a820379440dfa1c86db97fffc3dae7302d3267166692805082b46d5a1a3f",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "na_932_7106",
@@ -125,7 +191,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "4851326b0ad1883105b88a0cd483278c47d198e0425dcd386c260145732bc704"
+      "sha256": "4851326b0ad1883105b88a0cd483278c47d198e0425dcd386c260145732bc704",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "jerry_linenger",
@@ -143,7 +220,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "18b111ef6409f3aa6fd0d073f4833ff305a0cf9ba292dbfb8d00f54e34f300e9"
+      "sha256": "18b111ef6409f3aa6fd0d073f4833ff305a0cf9ba292dbfb8d00f54e34f300e9",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "samantha_cristoforetti",
@@ -161,7 +249,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "e187c82e96be8e7a2078eeff7ee5bb8b74bbe30422e3dda8664e427ebc6c9c98"
+      "sha256": "e187c82e96be8e7a2078eeff7ee5bb8b74bbe30422e3dda8664e427ebc6c9c98",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "john_young",
@@ -179,7 +278,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "64862fa4f5615023803289dccda800537656aaa9722224f4229af0e40d05df8e"
+      "sha256": "64862fa4f5615023803289dccda800537656aaa9722224f4229af0e40d05df8e",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "roberto_vittori",
@@ -197,7 +307,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "50d3d8b7a40e7a7f1be3df38607143d3b011523e4ffd14cf62ca1c270025d587"
+      "sha256": "50d3d8b7a40e7a7f1be3df38607143d3b011523e4ffd14cf62ca1c270025d587",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "peter_wisoff",
@@ -215,25 +336,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "531441bffc904b942355eb1c882f1d8ef034c818cc958a226f2e6e873ae9313e"
-    },
-    {
-      "id": "franz_lehar",
-      "file": "images/franz_lehar.jpg",
-      "commons_title": "File:Bain News Service - Franz Leh\u00e1r.png",
-      "collection": "Library of Congress (Bain News Service)",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Bain_News_Service_-_Franz_Leh%C3%A1r.png",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Bain_News_Service_-_Franz_Leh%C3%A1r.png/1920px-Bain_News_Service_-_Franz_Leh%C3%A1r.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Unknown (Bain News Service, publisher). Restoration by User:Adam Cuerden",
-      "original_size": [
-        3805,
-        5397
-      ],
-      "tags": [
-        "holdout"
-      ],
-      "sha256": "dab212e5f57a437c1851737ab81851a30f35dff2642ef3ed47fce907f26ed322"
+      "sha256": "531441bffc904b942355eb1c882f1d8ef034c818cc958a226f2e6e873ae9313e",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "woodrow_wilson",
@@ -251,7 +365,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "9898cb7bb73bfa1db75f0651b98b3831a9be4793b828b44917e7a3b102345f42"
+      "sha256": "9898cb7bb73bfa1db75f0651b98b3831a9be4793b828b44917e7a3b102345f42",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     },
     {
       "id": "hattie_caraway",
@@ -269,25 +394,18 @@
       "tags": [
         "holdout"
       ],
-      "sha256": "b6d01ecefa9f4046ca5c6eeb488e2da32899e4543464715d45b0e2f24b46de88"
-    },
-    {
-      "id": "pearl_bailey",
-      "file": "images/pearl_bailey.jpg",
-      "commons_title": "File:Portrait of Pearl Bailey as Butterfly in St. Louis Woman.jpg",
-      "collection": "Library of Congress (Van Vechten collection)",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Pearl_Bailey_as_Butterfly_in_St._Louis_Woman.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Portrait_of_Pearl_Bailey_as_Butterfly_in_St._Louis_Woman.jpg/1920px-Portrait_of_Pearl_Bailey_as_Butterfly_in_St._Louis_Woman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Carl Van Vechten / Adam Cuerden",
-      "original_size": [
-        2564,
-        3776
-      ],
-      "tags": [
-        "holdout"
-      ],
-      "sha256": "578a10d7414fffcafb404b04b35e4bd82c3b5a8d0bb9f22212ced6277e3bd713"
+      "sha256": "b6d01ecefa9f4046ca5c6eeb488e2da32899e4543464715d45b0e2f24b46de88",
+      "licence_status": "cleared",
+      "appearance": {
+        "pose": null,
+        "glasses": null,
+        "dark_skin": null,
+        "hair_heavy": null,
+        "people_count": null,
+        "body_cropped_at_edge": null,
+        "face_visible": null,
+        "subject_small": null
+      }
     }
   ]
 }

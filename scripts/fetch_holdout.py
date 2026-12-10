@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.fetch_eval_set import LONG_EDGE, _commons_info, _download, _store  # noqa: E402
+from scripts.fetch_eval_set import LONG_EDGE, _commons_info, _download, _reviewed_fields, _store  # noqa: E402
 
 OUT = ROOT / "data" / "holdout"
 MANIFEST = OUT / "manifest.json"
@@ -48,23 +48,19 @@ HOLDOUT: list[tuple[str, str, str]] = [
     ("john_young", "File:Astronaut John Young official portrait.jpg", "NASA"),
     ("roberto_vittori", "File:Roberto Vittori NASA portrait.jpg", "NASA"),
     ("peter_wisoff", "File:Peter J. K. Wisoff - Official portrait of astronaut candidate.jpg", "NASA"),
-    ("franz_lehar", "File:Bain News Service - Franz Lehár.png", "Library of Congress (Bain News Service)"),
+    # franz_lehar and pearl_bailey removed 2026-12-10 (licence not cleared): see data/DECISIONS.md. Do not re-add.
     (
         "woodrow_wilson",
         "File:Thomas Woodrow Wilson, Harris & Ewing bw photo portrait, 1919 (cropped 3x4).jpg",
         "Library of Congress (Harris & Ewing)",
     ),
     ("hattie_caraway", "File:Hattie Caraway by Harris & Ewing, 1914.jpg", "Library of Congress (Harris & Ewing)"),
-    (
-        "pearl_bailey",
-        "File:Portrait of Pearl Bailey as Butterfly in St. Louis Woman.jpg",
-        "Library of Congress (Van Vechten collection)",
-    ),
 ]
 
 
 def fetch() -> None:
     entries = []
+    reviewed = _reviewed_fields(MANIFEST)
     for image_id, title, source in HOLDOUT:
         info = _commons_info(title)
         lic = str(info["license"]).lower()
@@ -81,6 +77,7 @@ def fetch() -> None:
                 **info,
                 "tags": ["holdout"],
                 "sha256": sha,
+                **reviewed.get(image_id, {}),
             }
         )
         print(f"{image_id}: {info['license']}")
