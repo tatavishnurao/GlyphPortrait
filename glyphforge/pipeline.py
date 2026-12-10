@@ -48,7 +48,7 @@ class RenderOptions:
     eye_style: str = "arcs"  # "arcs" (open lid arcs) | "rings" (closed ellipses); arcs led on P2.4 and tone r
     gap_fill: bool = True
     face_boost: float = 0.0  # 0 = off; >0 raises tone in the face zone (heavier, larger, brighter text)
-    wash: float = 0.30  # 0 = off; peak brightness (0-1) of a blurred tonal image under the text (kept after the holdout test, docs/evaluation.md)
+    wash: float = 0.0  # 0 = off. >0 draws a blurred image of the source under the text: source-derived, excluded from the gate (data/DECISIONS.md)
 
 
 @dataclass
