@@ -6,6 +6,7 @@ from pathlib import Path
 from glyphforge.baselines.lanes.config import MicrographyStyleConfig
 from glyphforge.baselines.lanes.text_layout import TextLayoutResult
 from glyphforge.baselines.lanes.vectorize import ContourPath
+from glyphforge.svg.fonts import BUNDLED_FAMILY
 
 
 def _path_d(points: list[tuple[float, float]], closed: bool = False) -> str:
@@ -138,9 +139,8 @@ def render_lane_overlay_svg(
         body.append(f'<text x="48" y="{y - 4}" font-size="12" fill="#ededed">{region}: {count}</text>')
         y += 20
     svg = (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n'
-        + "\n".join(body)
-        + "\n</svg>\n"
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+        f'font-family="{BUNDLED_FAMILY}">\n' + "\n".join(body) + "\n</svg>\n"
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(svg, encoding="utf-8")

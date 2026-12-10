@@ -4,6 +4,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
+from glyphforge.svg.fonts import BUNDLED_FAMILY
+
 RGB = tuple[int, int, int]
 BackgroundMode = Literal["black", "original", "transparent"]
 
@@ -20,7 +22,7 @@ class CanvasConfig:
 class MicrographyStyleConfig:
     name: str = "tribute_dark"
     background_color: RGB = (0, 0, 0)
-    font_family: str = "DejaVu Sans, Liberation Sans, Arial, sans-serif"
+    font_family: str = BUNDLED_FAMILY
     default_font_size: int = 15
     hero_font_size: int = 26
     min_font_size: int = 9
