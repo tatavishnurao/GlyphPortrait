@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image
 
 from glyphforge.gate.freeze import DECIDING, DECIDING_SET, LEGIBILITY
-from glyphforge.report.data import Comparison
+from glyphforge.report.data import PLACEHOLDER, Comparison
 
 LABELS = {
     "target_face_mae": ("Face MAE", "lower is better"),
@@ -22,6 +22,9 @@ LABELS = {
 }
 DIGITS = {"target_face_mae": 2}  # every other metric gets 4
 IMAGE_HEIGHT = 800
+# The folders of a full path, Unix, Windows or network. A folder name may hold spaces, but not at its ends.
+_FOLDER = r"[^\\/'\"<>|:*?,;\s](?:[^\\/'\"<>|:*?,;\n]*[^\\/'\"<>|:*?,;\s])?[\\/]+"
+FULL_PATH = re.compile(rf"(?<![\w.~])(?:[A-Za-z]:[\\/]+(?:{_FOLDER})*|~?[\\/]+(?:{_FOLDER})+)")
 
 CSS = """
 :root { color-scheme: light dark; --bg: #fff; --ink: #1b1f24; --muted: #59626d; --line: #d5dae0; --accent: #a13d0b; }
@@ -68,8 +71,8 @@ def _pair(key: str, a: float | None, b: float | None) -> tuple[str, str]:
 
 
 def _clean(message: object) -> str:
-    """Error text without local folder names."""
-    return escape(re.sub(r"(?:/[^/\s'\"]+)+/", "", str(message)))
+    """Text from a file, with every full path cut to its file name."""
+    return escape(FULL_PATH.sub("", str(message)))
 
 
 def _passed(value: bool) -> str:
@@ -168,15 +171,23 @@ def _verdict_section(c: Comparison) -> str:
     lines.append(f'<p class="result">1x readability rule: {result}</p>')
     if c.engine.get("gated") is False:
         lines.append("<p><strong>ungated style</strong>: this result does not count for the gate.</p>")
-    elif "gated" not in c.engine:
+    elif c.engine.get("gated") is not True:
         lines.append("<p>gate status not recorded in the engine file</p>")
     decides = ""
     if image_set != DECIDING_SET:
         decides = f" The win rule is decided on the {DECIDING_SET} set, not on this one."
     lines.append(f"<p>Set: {escape(image_set)}, {len(c.engine_rows)} photos.{decides}</p>")
+    named = ", ".join(f"{arm} {({True: 'yes', False: 'no', None: 'unknown'})[flag]}" for arm, flag in c.named.items())
+    lines.append(f"<p>Names in the words: {named}.</p>")
+    if c.placeholders:
+        count, total = c.placeholders
+        lines.append(
+            f"<p>{count} of {total} names in data/holdout/names.json are the placeholder &quot;{PLACEHOLDER}&quot;: "
+            "the photo's source names nobody.</p>"
+        )
     for arm, summary in (("Engine", c.engine), ("Halftone", c.control)):
         if summary.get("note"):
-            lines.append(f'<p class="note">{arm} note: {escape(str(summary["note"]))}</p>')
+            lines.append(f'<p class="note">{arm} note: {_clean(summary["note"])}</p>')
     return "".join(lines) + _conditions(c)
 
 
@@ -205,7 +216,7 @@ def _comparison(c: Comparison, n: int) -> str:
         f'uncover the source photo.</p><div class="gallery">{figures}</div>',
     }
     sections = "".join(f'<section id="c{n}-{name}">{html}</section>' for name, html in parts.items())
-    return f"<h2>{escape(title)}</h2>{sections}"
+    return f"<h2>{_clean(title)}</h2>{sections}"
 
 
 def build_page(comparisons: list[Comparison]) -> str:

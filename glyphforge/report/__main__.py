@@ -3,7 +3,7 @@
 python -m glyphforge.report --engine ENGINE.json --control CONTROL.json [--readability R.json] [--renders DIR] --out report.html
 
 Give --engine and --control once per comparison. --readability and --renders are optional; when given, there must
-be one per comparison, in the same order. A render is read from DIR/<photo id>/portrait.png.
+be one per comparison, in the same order. A readability file must be for the same engine and tag. A render is read from DIR/<photo id>/portrait.png.
 """
 
 from __future__ import annotations
@@ -35,10 +35,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
         inputs = zip(args.engine, args.control, args.readability or nothing, args.renders or nothing)
         page = build_page([load_comparison(*paths, root=root) for paths in inputs])
         args.out.write_text(page, encoding="utf-8")
-    except KeyError as exc:
-        print(f"error: an input file has no field {exc}", file=sys.stderr)
-        return 2
-    except (OSError, ValueError) as exc:  # bad JSON is a ValueError too
+    except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(f"wrote {args.out}")
