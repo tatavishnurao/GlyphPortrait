@@ -29,13 +29,15 @@ def build_parser() -> argparse.ArgumentParser:
     cmd = commands.add_parser("render", help="photo + text file -> SVG (and PNG)")
     cmd.add_argument("photo", type=Path, help="photo of one person")
     cmd.add_argument("--text", type=Path, required=True, metavar="FILE", help="text file with the words to draw")
-    cmd.add_argument("--canvas", default="4x5", help=f"{', '.join(load_presets())} or WIDTHxHEIGHT (default: 4x5)")
+    cmd.add_argument(
+        "--canvas", default="4x5", help=f"{', '.join(load_presets())} or WIDTHxHEIGHT in pixels (default: 4x5)"
+    )
     cmd.add_argument("--name", default=default.name, help="name drawn once, large, on the body")
     cmd.add_argument("--mode", choices=MODES, default=default.mode, help="part of the person to fill with words")
     cmd.add_argument("--color", choices=COLORS, default=default.color, help="text colour")
     cmd.add_argument("--name-position", choices=NAME_POSITIONS, default=default.name_position)
     cmd.add_argument("--png", action="store_true", help="also write a PNG next to the SVG")
-    cmd.add_argument("-o", "--output", type=Path, help="output .svg file (default: the photo's name, in this folder)")
+    cmd.add_argument("-o", "--output", type=Path, help="output .svg file (default: PHOTO-portrait.svg in this folder)")
     return parser
 
 
@@ -58,7 +60,7 @@ def _setup() -> None:
 
 def _render(args: argparse.Namespace) -> None:
     options = RenderOptions(name=args.name, mode=args.mode, color=args.color, name_position=args.name_position)
-    output = args.output or Path(f"{args.photo.stem}.svg")
+    output = args.output or Path(f"{args.photo.stem}-portrait.svg")  # its PNG can never have the photo's own name
     result = render(args.photo, _read_text(args.text), output, canvas=args.canvas, options=options, png=args.png)
     for note in result.report["notes"]:
         print("note:", note, file=sys.stderr)
