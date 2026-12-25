@@ -142,3 +142,17 @@ names against the masked halftone with the same words, plus the 1x readability r
 - Outline only, body only and photo colour are styles, not gated renders. They must pass the leakage and SVG tests.
   Results from them carry `"gated": false`.
 - Outline lanes have a minimum brightness (tone 0.25), picked by eye, so the silhouette shows on dark clothing.
+
+## 2026-12-25: placeholder for the two unnamed holdout photos
+
+Decided by the owner, before any holdout run with names: `na_921_7169` and `na_932_7106` are both rendered with the
+fixed placeholder "Unknown Sitter". This replaces the null entries described above, with a new hash in
+`names.sha256`. Every report that uses the holdout must say that these two names are placeholders.
+
+## 2026-12-25: the CP1 holdout pass is superseded
+
+The CP1 engine (commit 865c2cd, scored against the control frozen on 2026-12-10) passed the win rule on the holdout, but both arms were drawn with
+the text 0.35 em too high. The halftone lost more from this than the engine did: on the evaluation set its face MAE went
+from 15.042 to 13.422 once the text was centred, against 13.290 to 13.185 for the CP1 engine. The pass is therefore
+**superseded** and must not be quoted as a result. The 2026-12-10 freeze and all result files stay as a record. There is no valid
+holdout result until the run at CP3.

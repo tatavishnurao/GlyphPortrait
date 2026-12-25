@@ -420,6 +420,9 @@ results in the sections above were measured with that defect and do not hold for
 
 Each cell is the engine v the masked halftone with the same words. The readability rule passes on 15 of 15 photos.
 
+The holdout pass of the CP1 engine is **superseded**: it was measured with the same defect. There is no valid holdout
+result until the run at CP3.
+
 OCR 4x is the mean share of words recovered from crops at 4x zoom. With the offset defect the crops cut through the
 letters, so the same metric read 0.88 to 0.92; with centred text it reads about 0.99 in both arms. It hardly separates
 the arms now. The halftone gained more from the fix than the engine: its face MAE went from 15.042 to 13.422, while the
