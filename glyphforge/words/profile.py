@@ -21,7 +21,7 @@ import hashlib
 import re
 import unicodedata
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
 from glyphforge.keywords.parser import parse_words
@@ -153,6 +153,11 @@ def top_keywords(profile: WordProfile, count: int) -> list[str]:
 
     name = {word for unit in profile.name for word in plain(unit)}
     return [unit for unit in profile.keywords if not plain(unit) <= name][:count]
+
+
+def main_words(profile: WordProfile, count: int) -> list[str]:
+    """What is drawn large: the first keywords or, when only a story was given, its highest ranked words."""
+    return top_keywords(profile if profile.keywords else replace(profile, keywords=profile.story), count)
 
 
 def build_profile(
