@@ -21,6 +21,7 @@ ENGINE_PREFIXES = (
     "glyphforge.svg",
     "glyphforge.models",
     "glyphforge.keywords",
+    "glyphforge.words",
 )
 FORBIDDEN_FROM_ENGINE = (
     "glyphforge.gate",

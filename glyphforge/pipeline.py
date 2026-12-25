@@ -1,7 +1,8 @@
 """Photo -> readable-text portrait (SVG master + PNG preview).
 
 Stages: load -> face landmarks -> subject mask (gated) -> tone map ->
-orientation field -> evenly spaced streamlines -> glyph layout -> SVG -> PNG.
+orientation field -> places for the name and top keywords -> evenly spaced
+streamlines around them -> glyph layout -> SVG -> PNG.
 """
 
 from __future__ import annotations
@@ -24,19 +25,33 @@ from glyphforge.svg.raster import rasterize_svg, save_png
 from glyphforge.prep.quality import evaluate_portrait_mask
 from glyphforge.field.field import build_field
 from glyphforge.field.landmarks import FaceGuides, detail_map, face_guides
+from glyphforge.textfit.hero import (
+    KEYWORD_WEIGHT,
+    NAME_WEIGHT,
+    TOP_KEYWORDS,
+    Band,
+    band_layout,
+    close_band,
+    place_keywords,
+    place_name,
+)
 from glyphforge.textfit.layout import LineLayout, layout_text
 from glyphforge.prep.segment import segment_portrait
 from glyphforge.svg.write import write_svg
 from glyphforge.tone.budget import LINES_ON_LONG_EDGE, LOOPS, fit_tone, linear_target, separation_map
 from glyphforge.tone.tone import engine_levels, tone_map
 from glyphforge.lanes.trace import Streamline, TraceParams, trace_streamlines
+from glyphforge.words.profile import build_profile, top_keywords
 
 ANALYSIS_LONG_EDGE = 700
 MONO_FILL = (246, 240, 228)
+# The name and keywords follow the photo's tone, but never go darker than this.
+TIER_FILL_MIN = {"name": 0.55, "keyword": 0.45}
 
 
 @dataclass(frozen=True)
 class RenderOptions:
+    name: str = ""  # drawn once, large, across the body; empty = no name lane
     long_edge: int = 1400
     seed: int = 7
     style: str = "mono"  # "mono" (warm white) or "color" (source hue)
@@ -170,7 +185,8 @@ def render_portrait(
 
     rgb = load_canvas(Path(image_path), opts.long_edge)
     h, w = rgb.shape[:2]
-    words = word_stream(words_text, opts.uppercase)
+    profile = build_profile(name=opts.name, keywords=words_text, uppercase=opts.uppercase)
+    words = [word for unit in profile.stream for word in unit.split()]
     faces = detect_faces(rgb)
     check_photo(rgb, faces)
     lap("load_and_faces")
@@ -224,8 +240,36 @@ def render_portrait(
     orient = build_field(luma_a, mask_a, scale, detail_px=float(np.median(base)) * scale, guides=field_guides)
     lap("field")
 
+    # Large text first: body lanes are then traced around it.
+    free = mask_a.copy()
+    face_box = face.box if face else None
+    name_words = profile.name[0].split() if profile.name else []
+    name_band = place_name(name_words, mask_a, scale, face_box, max(h, w))
+    if name_band is not None:
+        close_band(free, scale, name_band)
+    name_tier: dict[str, Any] = {"placed": name_band is not None, "font_px": name_band.size if name_band else None}
+    if opts.name.strip() and name_band is None:
+        name_tier["reason"] = (
+            "no room on the body for the name at a readable size"
+            if name_words
+            else "the font has no letters for this name"
+        )
+    keyword_bands = place_keywords(
+        top_keywords(profile, TOP_KEYWORDS),
+        free,
+        tone_smooth,
+        scale,
+        face_box,
+        max(h, w),
+        name_size=name_band.size if name_band else None,
+    )
+    barrier = mask_a & ~free
+    lap("large_text")
+
     seeds = _seeds(mask_a, scale, faces, spacing_px=d_body * 2.5)
-    lines: list[Streamline] = trace_streamlines(orient, mask_a, separation.astype(np.float32), seeds, TraceParams())
+    lines: list[Streamline] = trace_streamlines(
+        orient, mask_a, separation.astype(np.float32), seeds, TraceParams(), barrier
+    )
     # Fill pass: holes left at field singularities (eye corners, nose tip,
     # ends of lines) read as dark patches. Short lines that hold one short
     # word are allowed here, seeded on a fine grid.
@@ -237,6 +281,7 @@ def render_portrait(
             separation.astype(np.float32),
             fill_seeds,
             TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5),
+            barrier,
             existing=lines,
         )
     lines = [Streamline(_smooth_line(s.points, step=max(2.0, s.separation * 0.4)), s.separation) for s in lines]
@@ -264,10 +309,21 @@ def render_portrait(
         def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
             return tuple(int(round(c * fill)) for c in MONO_FILL)
 
+    def large(band: Band, text: list[str], weight: int, tier: str, line_id: int) -> LineLayout:
+        i = slice(max(0, int((band.cy - band.size / 2) * scale)), int((band.cy + band.size / 2) * scale) + 1)
+        j = slice(max(0, int((band.cx - band.width / 2) * scale)), int((band.cx + band.width / 2) * scale) + 1)
+        fill = TIER_FILL_MIN[tier] + (1 - TIER_FILL_MIN[tier]) * float(tone_smooth[i, j].mean())
+        return band_layout(line_id, band, text, weight, color_at(band.cx, band.cy, fill), levels, tier)
+
+    large_text = [(name_band, name_words, NAME_WEIGHT, "name")] if name_band is not None else []
+    large_text += [(b, k.split(), KEYWORD_WEIGHT, "keyword") for k, bands in keyword_bands.items() for b in bands]
+    tier_layouts = [large(*item, line_id=len(lines) + n) for n, item in enumerate(large_text)]
+
     def layout(tone_used: np.ndarray) -> list[LineLayout]:
-        return layout_text(
+        body = layout_text(
             lines, words, lambda x, y: sample(tone_used, x, y), lambda x, y: sample(base, x, y), color_at, levels
         )
+        return body + tier_layouts
 
     def render_small(candidate: list[LineLayout]) -> np.ndarray:
         with tempfile.TemporaryDirectory() as tmp:
@@ -275,10 +331,19 @@ def render_portrait(
                 candidate, levels, (w, h), Path(tmp) / "fit.svg", background=opts.background, embed_fonts=False
             )
             small = cv2.cvtColor(rasterize_svg(svg, zoom=scale), cv2.COLOR_RGB2GRAY).astype(np.float32)
-        return cv2.resize(small, (aw, ah), interpolation=cv2.INTER_AREA)
+        small = cv2.resize(small, (aw, ah), interpolation=cv2.INTER_AREA)
+        if body_only.any() and barrier.any():
+            # No body lane can change the light inside a closed band. Left in, the bright name would dominate the
+            # gain fit and the loop would darken the whole portrait, so the bands count as already on target.
+            gain, offset = np.polyfit(target_soft[body_only], cv2.GaussianBlur(small, (0, 0), sigma)[body_only], 1)
+            small[barrier] = np.maximum(gain * target[barrier] + offset, 0)
+        return small
 
     target = linear_target(luma_a, mask_a)
     sigma = max(1.0, spacing * scale)
+    target_soft = cv2.GaussianBlur(target.astype(np.float32), (0, 0), sigma)
+    near_bands = cv2.dilate(barrier.astype(np.uint8), np.ones((2 * int(2 * sigma) + 1,) * 2, np.uint8)) > 0
+    body_only = mask_a & ~near_bands
     layouts, tone_fit = fit_tone(layout, render_small, target, tone, mask_a, sigma, loops=opts.tone_loops)
     lap("layout")
 
@@ -309,6 +374,10 @@ def render_portrait(
         "mask_quality": quality,
         "line_spacing_px": round(spacing, 2),
         "tone_error_rms": [round(e, 4) for e in tone_fit.errors],
+        "tiers": {
+            "name": name_tier,
+            "keywords": {k: (max(b.size for b in bands) if bands else None) for k, bands in keyword_bands.items()},
+        },
         "streamlines": len(lines),
         "text_lines": len(layouts),
         "words": word_count,
