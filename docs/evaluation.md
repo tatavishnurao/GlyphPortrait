@@ -343,3 +343,20 @@ The last row is scored in the band within three line spacings of the disk edge, 
 Before T8 the same cases read: flat disk 2.5 / 9.6 / 21.6 degrees and stripes in a disk 30.5 / 74.2 / 89.9
 (median / p90 / max); the other rows were unchanged. The image won over the silhouette just inside the outline. T8 adds a boundary term (structure tensor of the mask
 blurred by 2.5 line spacings), chosen on these synthetic images only.
+
+## T9 lanes clipped to the full-size mask: tried, not kept (2026-12-25)
+
+The traced lanes are smoothed before they are drawn. In the T7 evaluation renders 323 of 391,932 lane points (0.08%)
+land outside the subject mask, none by more than 2 px. T9 tried cutting lanes at those points. Same photos, words,
+canvas and seed, evaluation set, means over 15 photos (`data/eval/results/streamlines_t9.json`):
+
+| Metric | T7 lanes | T9 lanes | Masked halftone |
+|---|---|---|---|
+| Face MAE (lower is better) | 13.290 | 13.468 | 15.042 |
+| Edge overlap | 0.833 | 0.832 | 0.778 |
+| Blur-compare | 0.971 | 0.970 | 0.954 |
+| OCR word recovery, 4x | 0.919 | 0.916 | 0.891 |
+
+T9 lanes put no points outside the mask but improve no gate metric, so the engine keeps the T7 lanes. The known
+limitation is lane points up to 2 px outside the mask. The tracer's own guarantees (inside its mask, minimum
+spacing, minimum length) are tested on synthetic masks in `tests/t09_streamlines/`.
