@@ -161,32 +161,38 @@ def test_semantic_baseline_matches_golden(golden, sid, tmp_path):
     assert _sha(tmp_path / "current_best.svg") == want["svg_sha256"], "baseline SVG bytes changed"
 
 
-def test_metric_replay_matches_committed_results(tmp_path):
-    """Recompute the committed metrics for every public image and compare them with the stored record."""
+def test_metric_replay_record_covers_every_public_image():
+    committed = json.loads(REPLAY_PATH.read_text(encoding="utf-8"))
+    assert sorted(r["id"] for r in committed["per_image"]) == sorted(STREAM_IDS)
+
+
+@pytest.mark.parametrize("image_id", STREAM_IDS)
+def test_metric_replay_matches_committed_results(image_id, tmp_path):
+    """Recompute the committed metrics for a public image and compare them with the stored record."""
     from glyphforge.gate.metrics import evaluate_svg
 
     committed = json.loads(REPLAY_PATH.read_text(encoding="utf-8"))
     rows = {r["id"]: r for r in committed["per_image"]}
     mismatches: list[str] = []
-    for entry in _manifest():
-        out = tmp_path / entry["id"]
-        result = render_streamline(entry, out)
-        metrics = evaluate_svg(EVAL / entry["file"], result.svg_path, subject_mask=out / "mask.png")
-        row = rows[entry["id"]]
-        for key, stored in row.items():
-            if key in REPLAY_SKIP_KEYS:
-                continue
-            if key not in metrics:
-                mismatches.append(f"{entry['id']}.{key}: missing from replay")
-                continue
-            got = metrics[key]
-            if isinstance(stored, float) or isinstance(got, float):
-                # face-recognition scores drift by ~2e-4 between runs of the same code; allow 1e-3 there only
-                tol = 1e-3 if key.startswith("sface") else 1e-9
-                if stored is None or got is None or abs(float(got) - float(stored)) > tol:
-                    mismatches.append(f"{entry['id']}.{key}: stored {stored!r} != replay {got!r}")
-            elif got != stored:
+    entry = next(e for e in _manifest() if e["id"] == image_id)
+    out = tmp_path / entry["id"]
+    result = render_streamline(entry, out)
+    metrics = evaluate_svg(EVAL / entry["file"], result.svg_path, subject_mask=out / "mask.png")
+    row = rows[entry["id"]]
+    for key, stored in row.items():
+        if key in REPLAY_SKIP_KEYS:
+            continue
+        if key not in metrics:
+            mismatches.append(f"{entry['id']}.{key}: missing from replay")
+            continue
+        got = metrics[key]
+        if isinstance(stored, float) or isinstance(got, float):
+            # face-recognition scores drift by ~2e-4 between runs of the same code; allow 1e-3 there only
+            tol = 1e-3 if key.startswith("sface") else 1e-9
+            if stored is None or got is None or abs(float(got) - float(stored)) > tol:
                 mismatches.append(f"{entry['id']}.{key}: stored {stored!r} != replay {got!r}")
+        elif got != stored:
+            mismatches.append(f"{entry['id']}.{key}: stored {stored!r} != replay {got!r}")
     assert not mismatches, "\n".join(mismatches[:40])
 
 
