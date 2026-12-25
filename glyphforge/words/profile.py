@@ -144,6 +144,17 @@ def _stream(tiers: list[list[str]], name: list[str], length: int, spacing: int) 
     return stream
 
 
+def top_keywords(profile: WordProfile, count: int) -> list[str]:
+    """The first ``count`` keywords that are not made only of words of the name (which is drawn on its own)."""
+
+    def plain(unit: str) -> set[str]:
+        words = ("".join(ch for ch in word.casefold() if ch.isalnum()) for word in unit.split())
+        return {word for word in words if word}
+
+    name = {word for unit in profile.name for word in plain(unit)}
+    return [unit for unit in profile.keywords if not plain(unit) <= name][:count]
+
+
 def build_profile(
     name: str = "",
     keywords: str = "",

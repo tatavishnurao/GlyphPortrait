@@ -5,6 +5,7 @@
     python scripts/evaluate.py --engine streamlines --set holdout --tag base  # fresh holdout, no report rewrite
     python scripts/evaluate.py --engine streamlines --set local # local-only set, results stay in local/
     python scripts/evaluate.py --engine streamlines --wash      # source-derived render, reported apart from the gate
+    python scripts/evaluate.py --engine streamlines --names     # every arm also gets the photo's name (names.json)
     python scripts/evaluate.py --engine masked-halftone         # controls: halftone, masked-halftone
     python scripts/evaluate.py --engine halftone --set sealed   # sealed set: baselines only until T13
 
@@ -61,31 +62,37 @@ def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.baselines.lanes.profiles import profile_from_prompt
 
     config = PipelineConfig(canvas=CanvasConfig(long_edge=1400), output_dir=out_dir, seed=seed)
-    run_pipeline(image, profile_from_prompt(WORDS), out_dir, config=config)
+    run_pipeline(image, profile_from_prompt(words_text()), out_dir, config=config)
     return out_dir / "current_best.svg"
 
 
 DEFAULT_WASH = 0.30  # strength used by a bare --wash
 WASH = 0.0  # set by --wash; the gate scores the engine without it
+NAME = ""  # set per photo by --names; empty leaves every arm as it was
+
+
+def words_text() -> str:
+    """The words text of the arms that have no name option: the name, when one is set, comes first."""
+    return f"{NAME}, {WORDS}" if NAME else WORDS
 
 
 def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.pipeline import RenderOptions, render_portrait
 
-    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH))
+    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH, name=NAME))
     return result.svg_path
 
 
 def render_plain_halftone(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.baselines.halftone import render_halftone
 
-    return render_halftone(image, WORDS, out_dir).svg_path
+    return render_halftone(image, words_text(), out_dir).svg_path
 
 
 def render_masked(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.baselines.halftone import render_masked_halftone
 
-    return render_masked_halftone(image, WORDS, out_dir).svg_path
+    return render_masked_halftone(image, words_text(), out_dir).svg_path
 
 
 ENGINES = {
@@ -219,6 +226,7 @@ def main() -> None:
         default=0.0,
         help="Streamline engine: draw the source-derived tonal wash under the text. Off by default; excluded from the gate.",
     )
+    parser.add_argument("--names", action="store_true", help="Give every arm the photo's name (names.json of the set).")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument(
         "--rescore",
@@ -231,10 +239,11 @@ def main() -> None:
     check_wash(args.engine, args.wash)
     log_holdout_run(args.image_set, sys.argv[1:])
 
-    global WASH
+    global WASH, NAME
     WASH = args.wash
     set_dir = SETS[args.image_set]
     manifest = json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))
+    names = json.loads((set_dir / "names.json").read_text(encoding="utf-8")) if args.names else {}
     out_base = {
         "public": ROOT / "outputs" / "eval",
         "holdout": ROOT / "outputs" / "eval-holdout",
@@ -252,6 +261,7 @@ def main() -> None:
         if args.only and entry["id"] not in args.only:
             continue
         image = set_dir / entry["file"]
+        NAME = names[entry["id"]] if args.names else ""
         out_dir = out_root / entry["id"]
         row: dict[str, object] = {"id": entry["id"], "tags": entry.get("tags", [])}
         start = time.perf_counter()
@@ -263,8 +273,8 @@ def main() -> None:
                     row["error"] = prev["error"]
                     rows.append(row)
                     continue
-                names = ("portrait.svg", "current_best.svg", "halftone.svg", "masked_halftone.svg")
-                svg = next(out_dir / n for n in names if (out_dir / n).exists())
+                files = ("portrait.svg", "current_best.svg", "halftone.svg", "masked_halftone.svg")
+                svg = next(out_dir / n for n in files if (out_dir / n).exists())
             else:
                 svg = ENGINES[args.engine](image, out_dir, args.seed)
                 row["render_seconds"] = round(time.perf_counter() - start, 3)
@@ -290,6 +300,7 @@ def main() -> None:
         "image_set": args.image_set,
         "seed": args.seed,
         "wash": args.wash,
+        "names": args.names,
         "source_derived": bool(args.wash),
         "command": "python scripts/evaluate.py " + " ".join(a for a in sys.argv[1:] if a != "--rescore"),
         "rescored": bool(args.rescore),

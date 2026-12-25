@@ -41,6 +41,7 @@ class LineLayout:
     line_id: int
     points: np.ndarray
     words: list[PlacedWord] = field(default_factory=list)
+    tier: str = "body"  # "name", "keyword" or "body"
 
 
 class _Advance:
@@ -67,11 +68,14 @@ def layout_text(
 ) -> list[LineLayout]:
     advance = _Advance()
     out: list[LineLayout] = []
-    shortest = sorted(range(len(words)), key=lambda i: len(words[i]))[:4]
+    first_use = {word: i for i, word in reversed(list(enumerate(words)))}  # a stream may repeat its words
+    shortest = sorted(sorted(first_use.values()), key=lambda i: len(words[i]))[:4]
     k = 0  # position in the word stream, continuous across lines
     for line_id, line in enumerate(lines):
         pts = line.points
         arc = line.arc
+        if pts[-1][0] < pts[0][0]:  # runs right to left: read it from the other end, so text is upright
+            pts, arc = pts[::-1], arc[-1] - arc[::-1]
         total = float(arc[-1])
 
         def point(s: float) -> tuple[float, float]:
