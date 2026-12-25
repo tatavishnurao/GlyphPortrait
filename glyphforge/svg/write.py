@@ -1,9 +1,9 @@
 """Write the master SVG: real text on <textPath>, fonts optionally embedded.
 
-One <text> per streamline. Name and keyword lanes repeat ``dominant-baseline`` on their <tspan>: resvg ignores the
-inherited value and would draw the letters 0.35 em above the lane, off the band kept free for them. Words follow each other with a single space glyph,
-and the bundled font has no kerning, so the renderer's sequential layout puts
-every glyph exactly where layout.py measured it.
+One <text> per streamline. ``dominant-baseline`` is set on every <tspan>, because resvg ignores the value inherited
+from a group and would draw the letters 0.35 em above the lane. Words follow each other with a single space glyph,
+and the bundled font has no kerning, so the renderer's sequential layout puts every glyph exactly where layout.py
+measured it.
 """
 
 from __future__ import annotations
@@ -90,9 +90,8 @@ def write_svg(
     body = []
     for line in layouts:
         defs.append(f'<path id="l{line.line_id}" d="{_path_d(line.points)}"/>')
-        centred = "" if line.tier == "body" else ' dominant-baseline="central"'
         spans = "".join(
-            f'<tspan{centred} font-size="{size_px:g}" font-weight="{levels[level].weight}" fill="{_hex(fill)}">{html.escape(text)}</tspan>'
+            f'<tspan dominant-baseline="central" font-size="{size_px:g}" font-weight="{levels[level].weight}" fill="{_hex(fill)}">{html.escape(text)}</tspan>'
             for text, level, size_px, fill in line_runs(line)
         )
         body.append(
