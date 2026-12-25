@@ -180,6 +180,7 @@ def band_layout(
     fill: tuple[int, int, int],
     levels: list[ToneLevel],
     tier: str,
+    region: str = "body",
 ) -> LineLayout:
     """One lane holding exactly ``words``, single-spaced, in one size, weight and fill."""
     level = next(i for i, lv in enumerate(levels) if lv.weight >= weight)
@@ -189,7 +190,7 @@ def band_layout(
     total = sum(lengths) + space * (len(words) - 1)
     lead = 0.25 * band.size  # path left over at both ends, so rounding never drops the last glyph
     x0, x1 = band.cx - total / 2 - lead, band.cx + total / 2 + lead
-    layout = LineLayout(line_id, np.array([[x0, band.cy], [band.cx, band.cy], [x1, band.cy]]), tier=tier)
+    layout = LineLayout(line_id, np.array([[x0, band.cy], [band.cx, band.cy], [x1, band.cy]]), tier=tier, region=region)
     cursor = lead
     for word, length in zip(words, lengths):
         layout.words.append(PlacedWord(word, cursor, length, [Glyph(ch, level, band.size, fill) for ch in word]))

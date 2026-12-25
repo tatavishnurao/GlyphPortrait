@@ -6,6 +6,7 @@
     python scripts/evaluate.py --engine streamlines --set local # local-only set, results stay in local/
     python scripts/evaluate.py --engine streamlines --wash      # source-derived render, reported apart from the gate
     python scripts/evaluate.py --engine streamlines --names     # every arm also gets the photo's name (names.json)
+    python scripts/evaluate.py --engine streamlines --mode outline  # fill mode; --color photo for the photo's hues
     python scripts/evaluate.py --engine masked-halftone         # controls: halftone, masked-halftone
     python scripts/evaluate.py --engine halftone --set sealed   # sealed set: baselines only until T13
 
@@ -68,6 +69,7 @@ def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
 
 DEFAULT_WASH = 0.30  # strength used by a bare --wash
 WASH = 0.0  # set by --wash; the gate scores the engine without it
+MODE, COLOR = "both", "mono"  # set by --mode and --color; engine only, the gate scores the defaults
 NAME = ""  # set per photo by --names; empty leaves every arm as it was
 
 
@@ -79,7 +81,9 @@ def words_text() -> str:
 def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.pipeline import RenderOptions, render_portrait
 
-    result = render_portrait(image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH, name=NAME))
+    result = render_portrait(
+        image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH, name=NAME, mode=MODE, color=COLOR)
+    )
     return result.svg_path
 
 
@@ -144,6 +148,12 @@ def check_wash(engine: str, wash: float) -> None:
     """Only the engine can be washed; the controls never are."""
     if wash and engine != "streamlines":
         raise SystemExit("--wash applies to --engine streamlines only (data/DECISIONS.md)")
+
+
+def check_fill(engine: str, mode: str, color: str) -> None:
+    """The controls have no fill or color modes."""
+    if (mode, color) != ("both", "mono") and engine != "streamlines":
+        raise SystemExit("--mode and --color apply to --engine streamlines only")
 
 
 def results_name(engine: str, tag: str, wash: float) -> str:
@@ -226,6 +236,8 @@ def main() -> None:
         default=0.0,
         help="Streamline engine: draw the source-derived tonal wash under the text. Off by default; excluded from the gate.",
     )
+    parser.add_argument("--mode", choices=["outline", "body", "both"], default="both", help="Lanes the engine draws.")
+    parser.add_argument("--color", choices=["mono", "photo"], default="mono", help="Text color of the engine.")
     parser.add_argument("--names", action="store_true", help="Give every arm the photo's name (names.json of the set).")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument(
@@ -237,10 +249,11 @@ def main() -> None:
     args = parser.parse_args()
     check_sealed(args.image_set, args.engine, args.final_report)
     check_wash(args.engine, args.wash)
+    check_fill(args.engine, args.mode, args.color)
     log_holdout_run(args.image_set, sys.argv[1:])
 
-    global WASH, NAME
-    WASH = args.wash
+    global WASH, NAME, MODE, COLOR
+    WASH, MODE, COLOR = args.wash, args.mode, args.color
     set_dir = SETS[args.image_set]
     manifest = json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))
     names = json.loads((set_dir / "names.json").read_text(encoding="utf-8")) if args.names else {}
@@ -301,6 +314,8 @@ def main() -> None:
         "seed": args.seed,
         "wash": args.wash,
         "names": args.names,
+        "mode": args.mode,
+        "color": args.color,
         "source_derived": bool(args.wash),
         "command": "python scripts/evaluate.py " + " ".join(a for a in sys.argv[1:] if a != "--rescore"),
         "rescored": bool(args.rescore),

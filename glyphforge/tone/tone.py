@@ -78,3 +78,53 @@ def tone_map(
     local = clahe.apply((stretched * 255).astype(np.uint8)).astype(np.float32) / 255.0
     tone = 0.5 * stretched + 0.5 * local
     return np.clip(tone, 0, 1) ** gamma
+
+
+MAX_HUES = 12  # base hues of a photo-coloured render
+HUE_MERGE = 0.05  # colours closer than this (in 0..1 RGB) share a base hue
+
+
+def blurred_hue(rgb: np.ndarray, mask: np.ndarray, sigma: float, shape: tuple[int, int]) -> np.ndarray:
+    """The subject's colour on a grid of ``shape``, blurred over ``sigma`` grid cells, largest channel scaled to 1.
+
+    ``rgb`` and ``mask`` are full size. The mask is applied before the photo is shrunk, and both the shrinking and
+    the blur are normalised by it, so a pixel outside the subject has no weight at all. Zero where no subject is near.
+    """
+    size = shape[1], shape[0]
+    inside = (mask > 0).astype(np.float32)
+    total = cv2.resize(rgb.astype(np.float32) * inside[..., None], size, interpolation=cv2.INTER_AREA)
+    share = cv2.resize(inside, size, interpolation=cv2.INTER_AREA)
+    total, share = (cv2.GaussianBlur(v, (0, 0), sigma) for v in (total, share))
+    colour = total / np.maximum(share, 1e-6)[..., None] + 1.0  # + 1: pure black becomes neutral, not an arbitrary hue
+    return colour / colour.max(axis=2, keepdims=True) * (share > 1e-6)[..., None]
+
+
+def base_hues(hue: np.ndarray, mask: np.ndarray, count: int = MAX_HUES) -> tuple[np.ndarray, np.ndarray]:
+    """At most ``count`` colours that stand for ``hue`` inside the mask, and each pixel's index into them.
+
+    Deterministic k-means: the start is the most common colour, then whichever colour is furthest from those taken.
+    """
+    index = np.zeros(hue.shape[:2], np.int32)
+    inside = mask > 0
+    if not inside.any():
+        return np.ones((1, 3), np.float32), index
+    steps = np.round(hue[inside] * 63).astype(np.int64)
+    codes, member, weight = np.unique(steps @ (4096, 64, 1), return_inverse=True, return_counts=True)
+    colours = np.column_stack([codes // 4096, codes // 64 % 64, codes % 64]) / 63.0
+    centres = colours[[int(weight.argmax())]]
+
+    def distances() -> np.ndarray:
+        return np.linalg.norm(colours[:, None] - centres[None], axis=2)
+
+    while len(centres) < count:
+        nearest = distances().min(axis=1)
+        if nearest.max() < HUE_MERGE:
+            break
+        centres = np.vstack([centres, colours[int(nearest.argmax())]])
+    for _ in range(12):
+        label = distances().argmin(axis=1)
+        for k in range(len(centres)):
+            if (label == k).any():
+                centres[k] = np.average(colours[label == k], axis=0, weights=weight[label == k])
+    index[inside] = distances().argmin(axis=1)[member.ravel()]
+    return (centres / centres.max(axis=1, keepdims=True)).astype(np.float32), index

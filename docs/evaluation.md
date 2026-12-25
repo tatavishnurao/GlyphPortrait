@@ -387,3 +387,19 @@ Two caveats:
   sits about 0.35 em above the lane while the OCR crop is centred on it. With that corrected in both arms (measured on
   the first T10 version), OCR at 4x reads 0.985 for the engine and 0.987 for the halftone: the floor is missed, and the
   three picture metrics still pass, with a much smaller lead on face MAE (13.03 against 13.38, 9 of 15 photos). Not changed here, because it would alter the frozen control.
+
+## T11 fill modes and colour (2026-12-25)
+
+Evaluation set (15), with names, against the masked halftone with the same words (15.038 / 0.777 / 0.954 / 0.882).
+Photos won in brackets. Tuned on this set, so not a clean test. Results: `streamlines_t11-*.json`.
+
+| Mode | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Frozen rule |
+|---|---|---|---|---|---|
+| both, mono (default) | 13.492 (10) | 0.803 (11) | 0.965 (12) | 0.918 | pass |
+| both, photo colour | 14.098 (11) | 0.802 (10) | 0.962 (10) | 0.919 | pass |
+| body only | 16.537 (8) | 0.591 (0) | 0.929 (2) | 0.920 | fail |
+| outline only | 40.720 (0) | 0.387 (1) | 0.165 (0) | 0.948 | fail |
+
+"Outline" is a band three lane spacings wide along the subject's edge, holes included, and not where the photo cuts the
+body off. Outline only draws no face interior and body only has no silhouette edge, so neither meets the plan's
+"all modes pass on 3 or more photos". They are style options, not gated renders. The T10 caveats apply to every row.
