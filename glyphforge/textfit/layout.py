@@ -42,6 +42,7 @@ class LineLayout:
     points: np.ndarray
     words: list[PlacedWord] = field(default_factory=list)
     tier: str = "body"  # "name", "keyword" or "body"
+    region: str = "body"  # "outline" or "body"; name and keyword lanes may cross, theirs is that of their centre
 
 
 class _Advance:
@@ -81,7 +82,7 @@ def layout_text(
         def point(s: float) -> tuple[float, float]:
             return float(np.interp(s, arc, pts[:, 0])), float(np.interp(s, arc, pts[:, 1]))
 
-        layout = LineLayout(line_id=line_id, points=pts)
+        layout = LineLayout(line_id=line_id, points=pts, region=line.region)
         cursor = 0.15 * line.separation
         while cursor < total:
             placed = None

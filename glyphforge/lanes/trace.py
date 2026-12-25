@@ -33,6 +33,7 @@ class TraceParams:
 class Streamline:
     points: np.ndarray  # (N, 2) canvas px, reading direction (left-to-right-ish)
     separation: float  # median local separation along the line
+    region: str = "body"  # "outline" or "body": the part of the subject the line was traced in
 
     @property
     def arc(self) -> np.ndarray:

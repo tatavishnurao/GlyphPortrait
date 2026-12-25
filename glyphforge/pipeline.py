@@ -2,7 +2,8 @@
 
 Stages: load -> face landmarks -> subject mask (gated) -> tone map ->
 orientation field -> places for the name and top keywords -> evenly spaced
-streamlines around them -> glyph layout -> SVG -> PNG.
+streamlines around them, in the outline band and then in the body -> glyph
+layout -> SVG -> PNG. ``mode`` picks which of the two regions is drawn.
 """
 
 from __future__ import annotations
@@ -10,7 +11,7 @@ from __future__ import annotations
 import json
 import tempfile
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -39,7 +40,8 @@ from glyphforge.textfit.layout import LineLayout, layout_text
 from glyphforge.prep.segment import segment_portrait
 from glyphforge.svg.write import write_svg
 from glyphforge.tone.budget import LINES_ON_LONG_EDGE, LOOPS, fit_tone, linear_target, separation_map
-from glyphforge.tone.tone import engine_levels, tone_map
+from glyphforge.tone.tone import base_hues, blurred_hue, engine_levels, tone_map
+from glyphforge.lanes.regions import MODES, OUTLINE_SPACINGS, split_mask
 from glyphforge.lanes.trace import Streamline, TraceParams, trace_streamlines
 from glyphforge.words.profile import build_profile, top_keywords
 
@@ -47,6 +49,8 @@ ANALYSIS_LONG_EDGE = 700
 MONO_FILL = (246, 240, 228)
 # The name and keywords follow the photo's tone, but never go darker than this.
 TIER_FILL_MIN = {"name": 0.55, "keyword": 0.45}
+COLORS = ("mono", "photo")
+HUE_BLUR_SPACINGS = 3.0  # sigma of the hue blur for photo color, in lane spacings
 
 
 @dataclass(frozen=True)
@@ -54,7 +58,8 @@ class RenderOptions:
     name: str = ""  # drawn once, large, across the body; empty = no name lane
     long_edge: int = 1400
     seed: int = 7
-    style: str = "mono"  # "mono" (warm white) or "color" (source hue)
+    mode: str = "both"  # lanes drawn: "outline" (band along the boundary), "body" (the rest) or "both"
+    color: str = "mono"  # "mono" (warm white) or "photo" (blurred hue of the subject, a few base hues)
     line_scale: float = 1.0  # >1 = coarser lines, bigger text
     tone_loops: int = LOOPS  # tone-error correction passes (T7); 0 = lay out once
     mask_path: Path | None = None
@@ -68,6 +73,11 @@ class RenderOptions:
     gap_fill: bool = True
     face_boost: float = 0.0  # 0 = off; >0 raises tone in the face zone (heavier, larger, brighter text)
     wash: float = 0.0  # 0 = off. >0 draws a blurred image of the source under the text: source-derived, excluded from the gate (data/DECISIONS.md)
+
+    def __post_init__(self) -> None:
+        for option, allowed in (("mode", MODES), ("color", COLORS)):
+            if getattr(self, option) not in allowed:
+                raise ValueError(f"{option} must be one of {', '.join(allowed)}; got {getattr(self, option)!r}")
 
 
 @dataclass
@@ -139,7 +149,7 @@ def _wash_png(tone_smooth: np.ndarray, mask_a: np.ndarray, opts: RenderOptions, 
     """Faint blurred tone image drawn under the text (analysis resolution, scaled up by the SVG)."""
     soft = cv2.GaussianBlur(mask_a.astype(np.float32), (0, 0), 3.0)
     level = np.clip(tone_smooth, 0, 1) * soft * opts.wash
-    if opts.style == "color":
+    if opts.color == "photo":
         hue = cv2.GaussianBlur(rgb_a, (0, 0), 6.0).astype(np.float32)
         hue = hue / np.maximum(hue.max(axis=2, keepdims=True), 1.0)
     else:
@@ -266,25 +276,27 @@ def render_portrait(
     barrier = mask_a & ~free
     lap("large_text")
 
-    seeds = _seeds(mask_a, scale, faces, spacing_px=d_body * 2.5)
-    lines: list[Streamline] = trace_streamlines(
-        orient, mask_a, separation.astype(np.float32), seeds, TraceParams(), barrier
-    )
-    # Fill pass: holes left at field singularities (eye corners, nose tip,
-    # ends of lines) read as dark patches. Short lines that hold one short
-    # word are allowed here, seeded on a fine grid.
-    if opts.gap_fill:
-        fill_seeds = _seeds(mask_a, scale, [], spacing_px=d_face)
-        lines += trace_streamlines(
-            orient,
-            mask_a,
-            separation.astype(np.float32),
-            fill_seeds,
-            TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5),
-            barrier,
-            existing=lines,
-        )
-    lines = [Streamline(_smooth_line(s.points, step=max(2.0, s.separation * 0.4)), s.separation) for s in lines]
+    outline_a, body_a = split_mask(mask_a, OUTLINE_SPACINGS * spacing * scale)
+    drawn = {"outline": outline_a, "body": body_a, "both": mask_a}[opts.mode]
+    lines: list[Streamline] = []
+    # The outline comes first and does not depend on the mode; body lanes keep their distance from it.
+    for region, region_mask in (("outline", outline_a), ("body", body_a)):
+        passes = [(_seeds(region_mask, scale, faces, spacing_px=d_body * 2.5), TraceParams())]
+        # Fill pass: holes left at field singularities (eye corners, nose tip,
+        # ends of lines) read as dark patches. Short lines that hold one short
+        # word are allowed here, seeded on a fine grid.
+        if opts.gap_fill:
+            fill = TraceParams(min_length_ratio=1.4, max_curvature_x_size=0.5)
+            passes.append((_seeds(region_mask, scale, [], spacing_px=d_face), fill))
+        for seeds, params in passes:
+            traced = trace_streamlines(
+                orient, region_mask, separation.astype(np.float32), seeds, params, barrier, existing=lines
+            )
+            lines += [replace(s, region=region) for s in traced]
+        if opts.mode == region:
+            break
+    lines = [s for s in lines if opts.mode in ("both", s.region)]
+    lines = [replace(s, points=_smooth_line(s.points, step=max(2.0, s.separation * 0.4))) for s in lines]
     lines.sort(key=lambda s: (round(float(s.points[:, 1].mean()) / max(d_body, 1)), float(s.points[:, 0].mean())))
     lap("trace")
 
@@ -295,15 +307,12 @@ def render_portrait(
         j = min(aw - 1, max(0, int(x * scale)))
         return float(arr[i, j])
 
-    if opts.style == "color":
-        hsv = cv2.cvtColor(rgb_a, cv2.COLOR_RGB2HSV)
+    if opts.color == "photo":
+        hues, hue_index = base_hues(blurred_hue(rgb_a, mask_a, HUE_BLUR_SPACINGS * spacing * scale), mask_a)
+        hues = hues * 255.0
 
         def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
-            i = min(ah - 1, max(0, int(y * scale)))
-            j = min(aw - 1, max(0, int(x * scale)))
-            hh, ss, _ = hsv[i, j]
-            px = cv2.cvtColor(np.uint8([[[hh, min(255, int(ss * 1.15)), 255]]]), cv2.COLOR_HSV2RGB)[0, 0]
-            return tuple(int(round(c * fill)) for c in px)
+            return tuple(int(round(float(c) * fill)) for c in hues[int(sample(hue_index, x, y))])
     else:
 
         def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
@@ -312,8 +321,10 @@ def render_portrait(
     def large(band: Band, text: list[str], weight: int, tier: str, line_id: int) -> LineLayout:
         i = slice(max(0, int((band.cy - band.size / 2) * scale)), int((band.cy + band.size / 2) * scale) + 1)
         j = slice(max(0, int((band.cx - band.width / 2) * scale)), int((band.cx + band.width / 2) * scale) + 1)
-        fill = TIER_FILL_MIN[tier] + (1 - TIER_FILL_MIN[tier]) * float(tone_smooth[i, j].mean())
-        return band_layout(line_id, band, text, weight, color_at(band.cx, band.cy, fill), levels, tier)
+        wanted = TIER_FILL_MIN[tier] + (1 - TIER_FILL_MIN[tier]) * float(tone_smooth[i, j].mean())
+        fill = min((lv.fill for lv in levels if lv.fill >= TIER_FILL_MIN[tier]), key=lambda f: abs(f - wanted))
+        region = "outline" if sample(outline_a, band.cx, band.cy) else "body"
+        return band_layout(line_id, band, text, weight, color_at(band.cx, band.cy, fill), levels, tier, region)
 
     large_text = [(name_band, name_words, NAME_WEIGHT, "name")] if name_band is not None else []
     large_text += [(b, k.split(), KEYWORD_WEIGHT, "keyword") for k, bands in keyword_bands.items() for b in bands]
@@ -337,14 +348,15 @@ def render_portrait(
             # gain fit and the loop would darken the whole portrait, so the bands count as already on target.
             gain, offset = np.polyfit(target_soft[body_only], cv2.GaussianBlur(small, (0, 0), sigma)[body_only], 1)
             small[barrier] = np.maximum(gain * target[barrier] + offset, 0)
-        return small
+        return small * drawn
 
-    target = linear_target(luma_a, mask_a)
+    # A region that is not drawn is dark in the target too, like the background, so it cannot pull the fit.
+    target = linear_target(luma_a, mask_a) * drawn
     sigma = max(1.0, spacing * scale)
     target_soft = cv2.GaussianBlur(target.astype(np.float32), (0, 0), sigma)
     near_bands = cv2.dilate(barrier.astype(np.uint8), np.ones((2 * int(2 * sigma) + 1,) * 2, np.uint8)) > 0
-    body_only = mask_a & ~near_bands
-    layouts, tone_fit = fit_tone(layout, render_small, target, tone, mask_a, sigma, loops=opts.tone_loops)
+    body_only = drawn & ~near_bands
+    layouts, tone_fit = fit_tone(layout, render_small, target, tone, drawn, sigma, loops=opts.tone_loops)
     lap("layout")
 
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -369,6 +381,11 @@ def render_portrait(
     report: dict[str, Any] = {
         "input": str(image_path),
         "canvas": [w, h],
+        "mode": opts.mode,
+        "color": opts.color,
+        "lanes": {  # without the name and keyword lanes, which are drawn in every mode
+            region: sum(q.region == region and q.tier == "body" for q in layouts) for region in ("outline", "body")
+        },
         "faces_detected": len(faces),
         "mask_source": mask_source,
         "mask_quality": quality,
