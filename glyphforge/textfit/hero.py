@@ -35,6 +35,7 @@ NAME_WEIGHT = 700
 KEYWORD_WEIGHT = 700
 CLEAR_PX = 1.5  # body lanes stop this far outside half the font size; capitals reach 0.35-0.4 em from the centre line
 # This zone ends at the lower limit of the gate's head box; it was chosen after seeing evaluation scores.
+NAME_POSITIONS = ("lower", "chest")
 PORTRAIT_FACES = 1.3  # the head-and-shoulders zone reaches this many face heights below the face
 PORTRAIT_COST = 2.5  # cost of a full-size name inside that zone, falling with its size
 
@@ -75,10 +76,19 @@ def close_band(free: np.ndarray, scale: float, band: Band) -> None:
     free[np.hypot(beyond, (rows + 0.5) / scale - band.cy) < band.size / 2 + CLEAR_PX] = False
 
 
-def place_name(words: list[str], mask: np.ndarray, scale: float, face: Box | None, long_edge: float) -> Band | None:
+def place_name(
+    words: list[str],
+    mask: np.ndarray,
+    scale: float,
+    face: Box | None,
+    long_edge: float,
+    position: str = "lower",
+) -> Band | None:
     """The best level lane for the name on the body, or None when no readable size fits.
 
     ``mask`` is on the analysis grid (``scale`` = grid / canvas); ``face`` is in canvas pixels.
+    ``position`` "chest" drops the head-and-shoulders zone, so the name goes as close under the face as it fits.
+    It is not gated: an early upper-chest version won 0 of 15 evaluation photos on edge overlap (docs/evaluation.md).
     """
     if not words or not mask.any():
         return None
@@ -87,7 +97,7 @@ def place_name(words: list[str], mask: np.ndarray, scale: float, face: Box | Non
     if face is not None:
         fx, fy, fw, fh = face
         top, centre, unit = fy + 1.05 * fh, fx + fw / 2, fw
-        portrait_end = fy + (1 + PORTRAIT_FACES) * fh
+        portrait_end = top if position == "chest" else fy + (1 + PORTRAIT_FACES) * fh
     else:  # no face to sit under: the lower half of the subject
         ys, xs = np.nonzero(mask)
         top = float((ys.min() + ys.max()) / 2 / scale)

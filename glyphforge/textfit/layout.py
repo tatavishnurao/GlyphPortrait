@@ -66,6 +66,7 @@ def layout_text(
     color_at: Callable[[float, float, float], tuple[int, int, int]],
     levels: list[ToneLevel],
     min_font_px: float = 3.0,
+    min_tone: Callable[[Streamline], float] = lambda line: 0.0,
 ) -> list[LineLayout]:
     advance = _Advance()
     out: list[LineLayout] = []
@@ -78,6 +79,7 @@ def layout_text(
         if pts[-1][0] < pts[0][0]:  # runs right to left: read it from the other end, so text is upright
             pts, arc = pts[::-1], arc[-1] - arc[::-1]
         total = float(arc[-1])
+        floor = min_tone(line)
 
         def point(s: float) -> tuple[float, float]:
             return float(np.interp(s, arc, pts[:, 0])), float(np.interp(s, arc, pts[:, 1]))
@@ -97,7 +99,7 @@ def layout_text(
                 current = -1
                 for ch in word:
                     x, y = point(min(s, total))
-                    level = level_for(tone_at(x, y))
+                    level = level_for(max(tone_at(x, y), floor))
                     # Within a word, ignore one-step flicker so runs (tspans) stay long.
                     if current >= 0 and abs(level - current) < 2:
                         level = current

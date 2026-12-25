@@ -69,7 +69,7 @@ def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
 
 DEFAULT_WASH = 0.30  # strength used by a bare --wash
 WASH = 0.0  # set by --wash; the gate scores the engine without it
-MODE, COLOR = "both", "mono"  # set by --mode and --color; engine only, the gate scores the defaults
+MODE, COLOR, NAME_POSITION = "both", "mono", "lower"  # engine only, set by the options; the gate scores the defaults
 NAME = ""  # set per photo by --names; empty leaves every arm as it was
 
 
@@ -82,7 +82,10 @@ def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
     from glyphforge.pipeline import RenderOptions, render_portrait
 
     result = render_portrait(
-        image, WORDS, out_dir, RenderOptions(seed=seed, wash=WASH, name=NAME, mode=MODE, color=COLOR)
+        image,
+        WORDS,
+        out_dir,
+        RenderOptions(seed=seed, wash=WASH, name=NAME, mode=MODE, color=COLOR, name_position=NAME_POSITION),
     )
     return result.svg_path
 
@@ -132,6 +135,11 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
+def is_gated(mode: str, color: str, name_position: str, wash: float) -> bool:
+    """Only the default render is gated; every other style is an option, and its results are labelled so."""
+    return (mode, color, name_position, wash) == ("both", "mono", "lower", 0.0)
+
+
 HOLDOUT_LOG = ROOT / "data" / "holdout" / "RUNLOG.txt"
 
 
@@ -150,10 +158,10 @@ def check_wash(engine: str, wash: float) -> None:
         raise SystemExit("--wash applies to --engine streamlines only (data/DECISIONS.md)")
 
 
-def check_fill(engine: str, mode: str, color: str) -> None:
-    """The controls have no fill or color modes."""
-    if (mode, color) != ("both", "mono") and engine != "streamlines":
-        raise SystemExit("--mode and --color apply to --engine streamlines only")
+def check_fill(engine: str, mode: str, color: str, name_position: str = "lower") -> None:
+    """The controls have no fill or color modes and no large name."""
+    if (mode, color, name_position) != ("both", "mono", "lower") and engine != "streamlines":
+        raise SystemExit("--mode, --color and --name-position apply to --engine streamlines only")
 
 
 def results_name(engine: str, tag: str, wash: float) -> str:
@@ -238,6 +246,12 @@ def main() -> None:
     )
     parser.add_argument("--mode", choices=["outline", "body", "both"], default="both", help="Lanes the engine draws.")
     parser.add_argument("--color", choices=["mono", "photo"], default="mono", help="Text color of the engine.")
+    parser.add_argument(
+        "--name-position",
+        choices=["lower", "chest"],
+        default="lower",
+        help="chest puts the name right under the face; such a render is not gated.",
+    )
     parser.add_argument("--names", action="store_true", help="Give every arm the photo's name (names.json of the set).")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument(
@@ -249,11 +263,11 @@ def main() -> None:
     args = parser.parse_args()
     check_sealed(args.image_set, args.engine, args.final_report)
     check_wash(args.engine, args.wash)
-    check_fill(args.engine, args.mode, args.color)
+    check_fill(args.engine, args.mode, args.color, args.name_position)
     log_holdout_run(args.image_set, sys.argv[1:])
 
-    global WASH, NAME, MODE, COLOR
-    WASH, MODE, COLOR = args.wash, args.mode, args.color
+    global WASH, NAME, MODE, COLOR, NAME_POSITION
+    WASH, MODE, COLOR, NAME_POSITION = args.wash, args.mode, args.color, args.name_position
     set_dir = SETS[args.image_set]
     manifest = json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))
     names = json.loads((set_dir / "names.json").read_text(encoding="utf-8")) if args.names else {}
@@ -274,7 +288,7 @@ def main() -> None:
         if args.only and entry["id"] not in args.only:
             continue
         image = set_dir / entry["file"]
-        NAME = names[entry["id"]] if args.names else ""
+        NAME = (names[entry["id"]] or "") if args.names else ""  # null: the source names nobody
         out_dir = out_root / entry["id"]
         row: dict[str, object] = {"id": entry["id"], "tags": entry.get("tags", [])}
         start = time.perf_counter()
@@ -315,6 +329,8 @@ def main() -> None:
         "wash": args.wash,
         "names": args.names,
         "mode": args.mode,
+        "name_position": args.name_position,
+        "gated": is_gated(args.mode, args.color, args.name_position, args.wash),
         "color": args.color,
         "source_derived": bool(args.wash),
         "command": "python scripts/evaluate.py " + " ".join(a for a in sys.argv[1:] if a != "--rescore"),

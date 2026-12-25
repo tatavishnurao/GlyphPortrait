@@ -27,6 +27,7 @@ from glyphforge.prep.quality import evaluate_portrait_mask
 from glyphforge.field.field import build_field
 from glyphforge.field.landmarks import FaceGuides, detail_map, face_guides
 from glyphforge.textfit.hero import (
+    NAME_POSITIONS,
     KEYWORD_WEIGHT,
     NAME_WEIGHT,
     TOP_KEYWORDS,
@@ -50,6 +51,7 @@ MONO_FILL = (246, 240, 228)
 # The name and keywords follow the photo's tone, but never go darker than this.
 TIER_FILL_MIN = {"name": 0.55, "keyword": 0.45}
 COLORS = ("mono", "photo")
+OUTLINE_MIN_TONE = 0.25  # the outline is drawn at least this bright, so it shows on dark clothing; picked by eye
 HUE_BLUR_SPACINGS = 3.0  # sigma of the hue blur for photo color, in lane spacings
 
 
@@ -60,6 +62,7 @@ class RenderOptions:
     seed: int = 7
     mode: str = "both"  # lanes drawn: "outline" (band along the boundary), "body" (the rest) or "both"
     color: str = "mono"  # "mono" (warm white) or "photo" (blurred hue of the subject, a few base hues)
+    name_position: str = "lower"  # "lower" (under the head and shoulders) or "chest" (right under the face; ungated)
     line_scale: float = 1.0  # >1 = coarser lines, bigger text
     tone_loops: int = LOOPS  # tone-error correction passes (T7); 0 = lay out once
     mask_path: Path | None = None
@@ -75,7 +78,7 @@ class RenderOptions:
     wash: float = 0.0  # 0 = off. >0 draws a blurred image of the source under the text: source-derived, excluded from the gate (data/DECISIONS.md)
 
     def __post_init__(self) -> None:
-        for option, allowed in (("mode", MODES), ("color", COLORS)):
+        for option, allowed in (("mode", MODES), ("color", COLORS), ("name_position", NAME_POSITIONS)):
             if getattr(self, option) not in allowed:
                 raise ValueError(f"{option} must be one of {', '.join(allowed)}; got {getattr(self, option)!r}")
 
@@ -254,7 +257,7 @@ def render_portrait(
     free = mask_a.copy()
     face_box = face.box if face else None
     name_words = profile.name[0].split() if profile.name else []
-    name_band = place_name(name_words, mask_a, scale, face_box, max(h, w))
+    name_band = place_name(name_words, mask_a, scale, face_box, max(h, w), opts.name_position)
     if name_band is not None:
         close_band(free, scale, name_band)
     name_tier: dict[str, Any] = {"placed": name_band is not None, "font_px": name_band.size if name_band else None}
@@ -332,7 +335,13 @@ def render_portrait(
 
     def layout(tone_used: np.ndarray) -> list[LineLayout]:
         body = layout_text(
-            lines, words, lambda x, y: sample(tone_used, x, y), lambda x, y: sample(base, x, y), color_at, levels
+            lines,
+            words,
+            lambda x, y: sample(tone_used, x, y),
+            lambda x, y: sample(base, x, y),
+            color_at,
+            levels,
+            min_tone=lambda line: OUTLINE_MIN_TONE if line.region == "outline" else 0.0,
         )
         return body + tier_layouts
 
@@ -385,6 +394,7 @@ def render_portrait(
         "canvas": [w, h],
         "mode": opts.mode,
         "color": opts.color,
+        "name_position": opts.name_position,
         "lanes": {  # without the name and keyword lanes, which are drawn in every mode
             region: sum(q.region == region and q.tier == "body" for q in layouts) for region in ("outline", "body")
         },
