@@ -187,3 +187,11 @@ change: when no further word fits, the letters of that lane are enlarged, by at 
 of the lane. 25% is set by geometry, not by scores: capitals are 0.7 em high and text is at most 1.10 lane spacings,
 so they stay under one spacing (0.96). It applies to every body lane on every photo. Expected: a lower face MAE on most
 photos, not only on the 7.
+
+Result of attempt 3: **FAIL**, face MAE 12.162 v 13.380 (9 of 15), edge 0.836 v 0.790 (11), blur 0.971 v 0.959 (13),
+readable 15 of 15, but OCR 4x **0.4018** v 0.9869. Cause, found afterwards without scoring: letters were sized in 1/8 px
+steps while the layout and the OCR crop measure widths in 1/4 px steps, so words are not drawn where the layout puts
+them. The picture scores stand for the picture that was drawn; the lanes also end up to 2% past or before their end.
+
+All three attempts failed, so tuning stopped. The code of attempts 2 and 3 is on branch `exec/tuning-attempt-3` and is
+not merged; the default render is the one scored in the 2026-12-25 freeze, and it fails the gate.

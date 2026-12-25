@@ -461,5 +461,20 @@ has the same words as the column beside it (without the name for A and B, with i
 - **The tone fit is not tied to the old offset.** It measures its own render on every pass. The best vertical match
   between render and photo is about 0 px before and after the fix, and shifting would gain 0.05. Its fixed numbers
   (230 lanes, the level sizes) were chosen while the offset was there; they were not searched again.
-- **Already in CP1:** on most of the 7 the darkest fifth of the face is drawn too bright and the brightest fifth too
-  dark, on astronaut_collins, albert_einstein and vishnu more than in the halftone.
+- **Holes in the text.** 9 to 18% of the face has no text near it, against 0 to 3% in the halftone, and on all 15 photos
+  the render is too dark there. About 5% of the face is the empty end of a lane, about 8% has no lane.
+
+### Tuning round (evaluation set, three attempts allowed, none passed)
+
+With names, against the masked halftone. Hypotheses, written before the runs of attempts 2 and 3: data/DECISIONS.md.
+
+| Attempt | Face MAE | Edge overlap | Blur-compare | OCR 4x | 1x rule | Result |
+|---|---|---|---|---|---|---|
+| Default before tuning | 14.050 v 13.380 (8) | 0.810 v 0.790 (9) | 0.965 v 0.959 (12) | 0.9867 v 0.9869 | 15 of 15 | **FAIL** |
+| 1: no outline minimum | 13.716 v 13.380 (8) | 0.810 v 0.790 (9) | 0.966 v 0.959 (13) | 0.9869 v 0.9869 | not scored | **FAIL** |
+| 2: no outline band in the face | 13.741 v 13.380 (8) | 0.812 v 0.790 (9) | 0.965 v 0.959 (12) | 0.9876 v 0.9869 | 15 of 15 | **FAIL** |
+| 3: 2 + text reaches the lane end | 12.162 v 13.380 (9) | 0.836 v 0.790 (11) | 0.971 v 0.959 (13) | **0.4018** v 0.9869 | 15 of 15 | **FAIL** |
+
+Attempt 3 has a defect: letters were sized in steps of 1/8 px, while the layout and the OCR crop measure letter widths
+in steps of 1/4 px. Words were therefore drawn up to 2% away from where the layout puts them, and the crops cut into
+the next word. It was not repaired and scored again, because that would be a fourth run.
