@@ -175,3 +175,15 @@ the face box, and its lanes follow the silhouette instead of the shading there. 
 part of the band inside the detected face box belongs to the body region, so lanes there are traced as in the CP1
 engine, and the outline minimum does not apply there. Outline-only mode keeps its full outline. Expected: face MAE falls
 by about 0.5 on the mean, mostly on the 7 losing photos.
+
+Result of attempt 2: **FAIL**, face MAE 13.741 v 13.380 (8 of 15), edge 0.812 v 0.790 (9), blur 0.965 v 0.959 (12),
+OCR 4x 0.9876 v 0.9869, readable 15 of 15. Better than the default before it (14.050), and on 6 of the 7 losing photos.
+
+**Attempt 3: text reaches the end of its lane.** Based on attempt 2. Measured on its renders: 9 to 18% of the face has no
+text near it, against 0 to 3% in the halftone, and on all 15 photos the render is too dark there. About 5% of the face
+is lane without a word: after the last word that fits, a lane ends with one lane spacing of black on average, and where
+lanes meet head-on these ends join into dark strips. Hypothesis: these gaps cause a part of the face error. Single
+change: when no further word fits, the letters of that lane are enlarged, by at most 25%, so the text ends at the end
+of the lane. 25% is set by geometry, not by scores: capitals are 0.7 em high and text is at most 1.10 lane spacings,
+so they stay under one spacing (0.96). It applies to every body lane on every photo. Expected: a lower face MAE on most
+photos, not only on the 7.
