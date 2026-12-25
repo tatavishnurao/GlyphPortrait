@@ -29,11 +29,14 @@ demo = ["gradio>=4.44.0"]
 legacy = ["scipy>=1.10"]
 dev = ["pytest>=8.2.0", "ruff>=0.6", "hypothesis>=6.100"]
 
+[project.scripts]
+glyph = "glyphforge.cli:main"
+
 [tool.setuptools.packages.find]
 include = ["glyphforge*"]
 
 [tool.setuptools.package-data]
-glyphforge = ["assets/fonts/*", "assets/models/*", "gate/thresholds.*"]
+glyphforge = ["assets/fonts/*", "assets/models/*", "gate/thresholds.*", "canvas/*.yaml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
