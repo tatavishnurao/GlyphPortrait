@@ -1,0 +1,23 @@
+"""The holdout names are fixed by hash before any holdout run that uses them."""
+
+import hashlib
+import json
+from pathlib import Path
+
+HOLDOUT = Path(__file__).resolve().parents[2] / "data" / "holdout"
+
+
+def test_names_match_their_hash_and_cover_the_holdout():
+    raw = (HOLDOUT / "names.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == (HOLDOUT / "names.sha256").read_text(encoding="utf-8").split()[0]
+    names = json.loads(raw)
+    images = json.loads((HOLDOUT / "manifest.json").read_text(encoding="utf-8"))["images"]
+    assert list(names) == [e["id"] for e in images]
+
+
+def test_every_name_word_comes_from_the_photo_title():
+    names = json.loads((HOLDOUT / "names.json").read_text(encoding="utf-8"))
+    for entry in json.loads((HOLDOUT / "manifest.json").read_text(encoding="utf-8"))["images"]:
+        for word in (names[entry["id"]] or "").split():
+            assert word in entry["commons_title"]
+    assert [i for i, name in names.items() if name is None] == ["na_921_7169", "na_932_7106"]
