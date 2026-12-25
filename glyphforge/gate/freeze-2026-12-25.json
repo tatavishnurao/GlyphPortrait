@@ -1,0 +1,122 @@
+{
+  "date": "2026-12-25",
+  "replaces_control_of": "2026-12-10",
+  "reason": "text centred on its lane in every arm",
+  "rule": "data/DECISIONS.md: win rule, written before the T3 run; unchanged",
+  "deciding_metrics": [
+    "target_face_mae",
+    "target_edge",
+    "target_blur_r"
+  ],
+  "legibility_floor": "ocr_word_recovery_z4",
+  "photos_sha256": "3343116dddea2e558eb26d65ccfbab1da58757247ea7ab93472a5355fc1bf7d0",
+  "words_sha256": "b02233d208a93a30a0da9e27673a37a4e5cf9f82684b65c89457d27a0432919a",
+  "names_sha256": "193bacd33acb069a7c72b0970413f64b190b57e27d5938917c17dda43158938b",
+  "engine_wash": 0.0,
+  "holdout": "not run; once at CP3",
+  "comparisons": {
+    "with_names": {
+      "results_sha256": {
+        "streamlines_freeze-2026-12-25-names": "e4fb75e5c64cc9d841496cdc877666a4fb186c7194f49af216d2bf48daca7454",
+        "masked-halftone_freeze-2026-12-25-names": "c928a4764e98af6d68da3e153610239d7189c2a03eb6b3b12fc99c83c1a649c3"
+      },
+      "verdict": {
+        "metrics": {
+          "target_face_mae": {
+            "engine_mean": 14.050374409148914,
+            "baseline_mean": 13.379788974124102,
+            "wins": 8,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": false
+          },
+          "target_edge": {
+            "engine_mean": 0.8095889664752736,
+            "baseline_mean": 0.7904663578311171,
+            "wins": 9,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": true
+          },
+          "target_blur_r": {
+            "engine_mean": 0.9651352382508276,
+            "baseline_mean": 0.9591840035292595,
+            "wins": 12,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": true
+          },
+          "target_ssim": {
+            "engine_mean": 0.7057227330502198,
+            "baseline_mean": 0.515171372736807,
+            "wins": 14,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": true
+          }
+        },
+        "legibility": {
+          "engine_mean": 0.9866666666666667,
+          "baseline_mean": 0.9868888888888889,
+          "passed": false
+        },
+        "passed": false
+      }
+    },
+    "without_names": {
+      "results_sha256": {
+        "streamlines_freeze-2026-12-25": "9493f504c641f3630c952eb707bbbc77e14f56247a275b72215e2eeabf6faa0e",
+        "masked-halftone_freeze-2026-12-25": "2119b63b44513e56d719d2f68ca1eaf4795ad8d33a6978e9617c4ac72f12b14f"
+      },
+      "verdict": {
+        "metrics": {
+          "target_face_mae": {
+            "engine_mean": 13.934750973819037,
+            "baseline_mean": 13.42176955736803,
+            "wins": 8,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": false
+          },
+          "target_edge": {
+            "engine_mean": 0.830514432401809,
+            "baseline_mean": 0.7923778802471628,
+            "wins": 12,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": true
+          },
+          "target_blur_r": {
+            "engine_mean": 0.9670923716289684,
+            "baseline_mean": 0.9595597038818043,
+            "wins": 11,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": true
+          },
+          "target_ssim": {
+            "engine_mean": 0.7005564944027112,
+            "baseline_mean": 0.5160840010312374,
+            "wins": 15,
+            "photos": 15,
+            "engine_unscored": [],
+            "passed": true
+          }
+        },
+        "legibility": {
+          "engine_mean": 0.99,
+          "baseline_mean": 0.9868888888888889,
+          "passed": true
+        },
+        "passed": false
+      }
+    }
+  },
+  "readability": {
+    "readable": 15,
+    "photos": 15,
+    "passed": true,
+    "results_sha256": "df57fac00bf62033ae924fc90c58c7e4ac112c8db0750cbbd3bbce6d8661ece2"
+  },
+  "passed_on_eval": false
+}

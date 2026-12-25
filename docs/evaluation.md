@@ -405,3 +405,22 @@ Photos won in brackets. Tuned on this set, so not a clean test. Results: `stream
 "Outline" is a band three lane spacings wide along the subject's edge, holes included, and not where the photo cuts the
 body off. Outline only draws no face interior and body only has no silhouette edge, so neither meets the plan's
 "all modes pass on 3 or more photos". They are style options, not gated renders. The T10 caveats apply to every row.
+
+## New freeze, 2026-12-25: the default render fails on the evaluation set
+
+Text is now centred on its lane in every arm. Before, both arms sat 0.35 em too high (data/DECISIONS.md). The pass
+results in the sections above were measured with that defect and do not hold for the current default.
+
+| Evaluation set, 15 photos | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Frozen rule |
+|---|---|---|---|---|---|
+| Default, with names | 14.050 v 13.380 (8 won) | 0.810 v 0.790 (9) | 0.965 v 0.959 (12) | 0.9867 v 0.9869 | **FAIL** |
+| Default, no names | 13.935 v 13.422 (8) | 0.831 v 0.792 (12) | 0.967 v 0.960 (11) | 0.9900 v 0.9869 | **FAIL** |
+| CP2 code + offset fix, with names | 13.716 v 13.380 (8) | 0.810 v 0.790 (9) | 0.966 v 0.959 (13) | 0.9869 v 0.9869 | **FAIL** |
+| CP1 code (T7) + offset fix, no names | 13.185 v 13.422 (9) | 0.840 v 0.792 (13) | 0.970 v 0.960 (12) | 0.9900 v 0.9869 | PASS |
+
+Each cell is the engine v the masked halftone with the same words. The readability rule passes on 15 of 15 photos.
+
+OCR 4x is the mean share of words recovered from crops at 4x zoom. With the offset defect the crops cut through the
+letters, so the same metric read 0.88 to 0.92; with centred text it reads about 0.99 in both arms. It hardly separates
+the arms now. The halftone gained more from the fix than the engine: its face MAE went from 15.042 to 13.422, while the
+CP1 engine went from 13.290 to 13.185.

@@ -1,0 +1,142 @@
+{
+  "readable": 15,
+  "photos": 15,
+  "passed": true,
+  "per_image": {
+    "astronaut_collins": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "mae_jemison": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "guion_bluford": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "kalpana_chawla": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "barack_obama": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "abraham_lincoln": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "frederick_douglass": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "albert_einstein": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "marie_curie": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "harriet_tubman": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "migrant_mother": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "mona_lisa": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "pearl_earring": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "van_gogh": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    },
+    "vishnu": {
+      "name": true,
+      "keywords": {
+        "portrait": true,
+        "light": true,
+        "shadow": true
+      },
+      "readable": true
+    }
+  }
+}

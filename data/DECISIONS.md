@@ -123,3 +123,22 @@ Code: `glyphforge/gate/amendment.py`; per-photo table: `python scripts/readabili
 was identified from a face. `na_921_7169` and `na_932_7106` have archive numbers and no named person, so their entry
 is null: they are rendered without a name and cannot count as readable under the second amendment. Photos, manifest
 and metrics are unchanged.
+
+## 2026-12-25: new freeze with text centred on its lane
+
+resvg ignored the baseline attribute on the text group, so the engine's body text and both halftone controls were
+drawn 0.35 em above their lanes, while the OCR crop and the subject mask assume centred text. The owner approved
+changing the frozen control for this fix only. The win rule, thresholds, metrics and photos are unchanged. The
+2026-12-10 freeze stays on record; its OCR floor was measured with the defect in both arms.
+
+`glyphforge/gate/freeze-2026-12-25.json` covers the evaluation set. The gated comparison is the default render with
+names against the masked halftone with the same words, plus the 1x readability rule. The holdout is not run here.
+
+## 2026-12-25: name position and ungated styles
+
+- The default keeps the name under the head and shoulders, just outside the area the gate scores. It was placed there
+  because an upper-chest version won 0 of 15 evaluation photos on edge overlap. `--name-position chest` draws the
+  name right under the face; it is not gated.
+- Outline only, body only and photo colour are styles, not gated renders. They must pass the leakage and SVG tests.
+  Results from them carry `"gated": false`.
+- Outline lanes have a minimum brightness (tone 0.25), picked by eye, so the silhouette shows on dark clothing.
