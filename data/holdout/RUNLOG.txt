@@ -1,0 +1,9 @@
+# Holdout runs. Lines marked "reconstructed" were rebuilt on 2026-12-25 from the committed result files;
+# the date is the commit that last wrote each file, and runs that left no file are not listed.
+2026-10-19 reconstructed streamlines_base.json: python scripts/evaluate.py --engine streamlines --set holdout --tag base --no-report
+2026-10-19 reconstructed streamlines_wash30.json: python scripts/evaluate.py --engine streamlines --set holdout --tag wash30 --wash 0.30 --no-report
+2026-12-10 reconstructed halftone_freeze-2026-12-10.json: python scripts/evaluate.py --engine halftone --set holdout --tag freeze-2026-12-10 --no-report
+2026-12-10 reconstructed masked-halftone_freeze-2026-12-10.json: python scripts/evaluate.py --engine masked-halftone --set holdout --tag freeze-2026-12-10 --no-report
+2026-12-10 reconstructed streamlines_cp1-t7.json: python scripts/evaluate.py --engine streamlines --set holdout --tag cp1-t7 --no-report
+2026-12-10 reconstructed streamlines_freeze-2026-12-10.json: python scripts/evaluate.py --engine streamlines --set holdout --tag freeze-2026-12-10 --no-report
+2026-12-10 reconstructed streamlines_freeze-2026-12-10.source-derived.json: python scripts/evaluate.py --engine streamlines --set holdout --tag freeze-2026-12-10 --no-report --wash

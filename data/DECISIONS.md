@@ -73,3 +73,27 @@ Details:
 - SSIM (`target_ssim`) is reported. It cannot pass or fail the engine.
 - The evaluation set is the tuning set. It is reported in the same form and does not decide the gate.
 - The plain halftone, OCR at 1x and OCR inside the face are reported only.
+
+## Amendment (2026-12-25): name and top keywords readable at 1x
+
+Added **after** the CP1 holdout result was seen (commit 865c2cd: OCR word recovery at 1x was 0.000).
+The win rule above is unchanged. This is an extra condition on later engine work, not a re-reading of CP1.
+
+The engine must, on a majority of the evaluation photos (more than half; 8 of 15):
+
+- have every word of the photo's name, and each of the top 3 keywords, read exactly, at least once, by
+  the gate's recognizer at 1x on the 1400 px scoring canvas.
+
+Details:
+
+- Names are listed in `data/eval/names.json`. The top 3 keywords are the first three in
+  `data/eval/words.txt` that are not words of the name.
+- A photo that is not rendered or cannot be scored does not count as readable.
+- Body text may stay zoom-only.
+- The frozen rule still applies on the evaluation set, including "same photo, words, canvas and mask":
+  when the engine's words include the name, the masked halftone is run again with the same words. The
+  frozen result files are not changed.
+- Code: `glyphforge/gate/amendment.py`.
+
+Also from this date: every holdout run is logged in `data/holdout/RUNLOG.txt`, and there are no more
+holdout runs until CP3.
