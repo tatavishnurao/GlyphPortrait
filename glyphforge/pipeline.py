@@ -360,7 +360,9 @@ def render_portrait(
         return small * drawn
 
     # A region that is not drawn is dark in the target too, like the background, so it cannot pull the fit.
-    target = linear_target(luma_a, mask_a) * drawn
+    # The outline's minimum brightness is part of the target, or the loop would keep correcting for it.
+    target = linear_target(luma_a, mask_a)
+    target = np.where(outline_a, np.maximum(target, OUTLINE_MIN_TONE), target).astype(np.float32) * drawn
     sigma = max(1.0, spacing * scale)
     target_soft = cv2.GaussianBlur(target.astype(np.float32), (0, 0), sigma)
     near_bands = cv2.dilate(barrier.astype(np.uint8), np.ones((2 * int(2 * sigma) + 1,) * 2, np.uint8)) > 0
