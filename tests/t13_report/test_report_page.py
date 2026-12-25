@@ -499,7 +499,6 @@ def test_readability_script_records_engine_and_tag(tmp_path, monkeypatch):
     (data / "names.json").write_text('{"a": "Ada Example"}')
     (data / "manifest.json").write_text('{"images": [{"id": "a", "file": "a.jpg"}]}')
     monkeypatch.setattr(readability, "ROOT", tmp_path)
-    monkeypatch.setattr(readability, "EVAL", data)
     monkeypatch.setattr("sys.argv", ["readability.py", "--tag", "x1"])
     readability.main()
     saved = json.loads((data / "results" / "readability_streamlines_x1.json").read_text())
