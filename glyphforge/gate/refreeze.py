@@ -1,6 +1,6 @@
 """The 2026-12-25 freeze: same win rule, both arms drawn with text centred on its lane (data/DECISIONS.md).
 
-It covers the evaluation set only; the holdout is run once, at CP3. The rule, thresholds and metrics come from
+It covers the evaluation set only. The next holdout run is at CP3; earlier ones are in data/holdout/RUNLOG.txt. The rule, thresholds and metrics come from
 freeze.py unchanged, and the 2026-12-10 freeze stays on record.
 
     python -m glyphforge.gate.refreeze --freeze   # once
@@ -24,6 +24,11 @@ COMPARISONS = {
 }
 READABILITY = "readability_streamlines_freeze-2026-12-25-names"
 GATED = "with_names"  # the default render has the name; this comparison decides
+
+
+def passes(comparisons: dict[str, Any], readable: dict[str, Any]) -> bool:
+    """The default render, with names, must meet the win rule and the readability rule."""
+    return bool(comparisons[GATED]["verdict"]["passed"] and readable["passed"])
 
 
 def build(root: Path = ROOT) -> dict[str, Any]:
@@ -55,7 +60,7 @@ def build(root: Path = ROOT) -> dict[str, Any]:
         "holdout": "not run; once at CP3",
         "comparisons": comparisons,
         "readability": {**readable, "results_sha256": _sha(results / f"{READABILITY}.json")},
-        "passed_on_eval": comparisons[GATED]["verdict"]["passed"] and readable["passed"],
+        "passed_on_eval": passes(comparisons, readable),
     }
 
 

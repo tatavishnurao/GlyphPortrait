@@ -34,8 +34,8 @@ TOP_KEYWORDS = 3
 NAME_WEIGHT = 700
 KEYWORD_WEIGHT = 700
 CLEAR_PX = 1.5  # body lanes stop this far outside half the font size; capitals reach 0.35-0.4 em from the centre line
-# This zone ends at the lower limit of the gate's head box; it was chosen after seeing evaluation scores.
 NAME_POSITIONS = ("lower", "chest")
+# This zone ends at the lower limit of the gate's head box; it was chosen after seeing evaluation scores.
 PORTRAIT_FACES = 1.3  # the head-and-shoulders zone reaches this many face heights below the face
 PORTRAIT_COST = 2.5  # cost of a full-size name inside that zone, falling with its size
 

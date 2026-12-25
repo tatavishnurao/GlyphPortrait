@@ -135,9 +135,15 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
-def is_gated(mode: str, color: str, name_position: str, wash: float) -> bool:
-    """Only the default render is gated; every other style is an option, and its results are labelled so."""
-    return (mode, color, name_position, wash) == ("both", "mono", "lower", 0.0)
+def is_gated(engine: str, names: bool, mode: str, color: str, name_position: str, wash: float) -> bool:
+    """Only the engine's default render with names is gated; other styles and arms are labelled as not gated."""
+    default = ("streamlines", True, "both", "mono", "lower", 0.0)
+    return (engine, names, mode, color, name_position, wash) == default
+
+
+def photo_name(names: dict[str, str | None], photo_id: str) -> str:
+    """The name to draw, or nothing where the set gives none."""
+    return names.get(photo_id) or ""
 
 
 HOLDOUT_LOG = ROOT / "data" / "holdout" / "RUNLOG.txt"
@@ -288,7 +294,7 @@ def main() -> None:
         if args.only and entry["id"] not in args.only:
             continue
         image = set_dir / entry["file"]
-        NAME = (names[entry["id"]] or "") if args.names else ""  # null: the source names nobody
+        NAME = photo_name(names, entry["id"])
         out_dir = out_root / entry["id"]
         row: dict[str, object] = {"id": entry["id"], "tags": entry.get("tags", [])}
         start = time.perf_counter()
@@ -330,7 +336,7 @@ def main() -> None:
         "names": args.names,
         "mode": args.mode,
         "name_position": args.name_position,
-        "gated": is_gated(args.mode, args.color, args.name_position, args.wash),
+        "gated": is_gated(args.engine, args.names, args.mode, args.color, args.name_position, args.wash),
         "color": args.color,
         "source_derived": bool(args.wash),
         "command": "python scripts/evaluate.py " + " ".join(a for a in sys.argv[1:] if a != "--rescore"),

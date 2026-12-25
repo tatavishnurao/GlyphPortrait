@@ -5,7 +5,7 @@
   "seed": 7,
   "wash": 0.0,
   "source_derived": false,
-  "gated": true,
+  "gated": false,
   "note": "Text centred on its lane in every arm. One process per photo in parallel; render_seconds are not comparable with single-process runs.",
   "options": "commit 865c2cd plus the offset fix",
   "per_image": [

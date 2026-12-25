@@ -408,7 +408,8 @@ body off. Outline only draws no face interior and body only has no silhouette ed
 
 ## New freeze, 2026-12-25: the default render fails on the evaluation set
 
-Text is now centred on its lane in every arm. Before, both arms sat 0.35 em too high (data/DECISIONS.md). The pass
+Text is now centred on its lane in every arm (the capitals sit 0.05 em low, the same in both arms). Before, body text
+and halftone text sat 0.35 em too high; the large name and keywords were already centred (data/DECISIONS.md). The pass
 results in the sections above were measured with that defect and do not hold for the current default.
 
 | Evaluation set, 15 photos | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Frozen rule |
@@ -418,7 +419,12 @@ results in the sections above were measured with that defect and do not hold for
 | CP2 code + offset fix, with names | 13.716 v 13.380 (8) | 0.810 v 0.790 (9) | 0.966 v 0.959 (13) | 0.9869 v 0.9869 | **FAIL** |
 | CP1 code (T7) + offset fix, no names | 13.185 v 13.422 (9) | 0.840 v 0.792 (13) | 0.970 v 0.960 (12) | 0.9900 v 0.9869 | PASS |
 
-Each cell is the engine v the masked halftone with the same words. The readability rule passes on 15 of 15 photos.
+Each cell is the engine v the masked halftone with the same words. The default with names passes the readability rule
+on 15 of 15 photos; the other rows were not scored for it. Only the first row is the gated comparison.
+
+The result files were joined from one run per photo, so they carry no command line. They were made with
+`python scripts/evaluate.py --engine ENGINE --set public --only PHOTO --no-report [--names]` at commit b9dc45c, the CP2
+and CP1 rows at d603fbc and 865c2cd with the text offset fix applied.
 
 The holdout pass of the CP1 engine is **superseded**: it was measured with the same defect. There is no valid holdout
 result until the run at CP3.
@@ -427,3 +433,33 @@ OCR 4x is the mean share of words recovered from crops at 4x zoom. With the offs
 letters, so the same metric read 0.88 to 0.92; with centred text it reads about 0.99 in both arms. It hardly separates
 the arms now. The halftone gained more from the fix than the engine: its face MAE went from 15.042 to 13.422, while the
 CP1 engine went from 13.290 to 13.185.
+
+### Why the default loses on faces (diagnosis on the evaluation set, before any tuning)
+
+One change at a time, starting from the CP1 engine with the text offset fixed. Face MAE, lower is better. The halftone
+has the same words as the column beside it (without the name for A and B, with it for C to E).
+
+| Photo | A: CP1 engine | B: + keywords | C: + name | D: + outline band | E: + outline minimum (default) | Halftone, no name | Halftone, name |
+|---|---|---|---|---|---|---|---|
+| astronaut_collins | 20.28 | 20.18 | 20.95 | 21.93 | 22.40 | 17.46 | 17.03 |
+| barack_obama | 15.53 | 16.03 | 15.96 | 17.45 | 16.44 | 13.86 | 13.04 |
+| albert_einstein | 20.30 | 19.42 | 17.23 | 21.92 | 21.52 | 15.30 | 15.67 |
+| harriet_tubman | 20.23 | 20.05 | 19.89 | 20.51 | 21.29 | 18.85 | 18.19 |
+| mona_lisa | 11.98 | 13.30 | 10.91 | 13.04 | 12.90 | 12.88 | 12.70 |
+| pearl_earring | 11.35 | 11.23 | 11.57 | 11.79 | 12.21 | 10.63 | 10.62 |
+| vishnu | 14.69 | 14.98 | 13.58 | 15.38 | 15.61 | 9.88 | 9.94 |
+| Mean of these 7 | 16.34 | 16.46 | 15.73 | 17.43 | 17.48 | 14.12 | 13.88 |
+| **Mean of all 15** | **13.22** | **13.59** | **13.18** | **13.72** | **14.05** | 13.42 | 13.38 |
+
+- **Layout noise.** The same words started at another point move the mean of 15 by 0.12 (A) and 0.21 (D), with a
+  standard deviation of 0.65 to 0.76 per photo. Steps B and C are not clearly larger than that. CP1's lead over the
+  halftone (13.22 or 13.34 against 13.42) is not either.
+- **The outline band is the largest cost:** +0.54 on 15 photos and +1.70 on the 7. The band covers 7 to 15% of the face
+  box on six of the 7 (1% on mona_lisa) and 1 to 7% on the others. Tone error rises inside the band and next to it,
+  because those lanes follow the silhouette and not the shading of the face.
+- **The outline minimum** adds 0.33 on 15 photos but 0.05 on the 7. Removing it (column D) still fails the rule.
+- **The tone fit is not tied to the old offset.** It measures its own render on every pass. The best vertical match
+  between render and photo is about 0 px before and after the fix, and shifting would gain 0.05. Its fixed numbers
+  (230 lanes, the level sizes) were chosen while the offset was there; they were not searched again.
+- **Already in CP1:** on most of the 7 the darkest fifth of the face is drawn too bright and the brightest fifth too
+  dark, on astronaut_collins, albert_einstein and vishnu more than in the halftone.

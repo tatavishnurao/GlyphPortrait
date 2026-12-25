@@ -129,7 +129,7 @@ and metrics are unchanged.
 resvg ignored the baseline attribute on the text group, so the engine's body text and both halftone controls were
 drawn 0.35 em above their lanes, while the OCR crop and the subject mask assume centred text. The owner approved
 changing the frozen control for this fix only. The win rule, thresholds, metrics and photos are unchanged. The
-2026-12-10 freeze stays on record; its OCR floor was measured with the defect in both arms.
+2026-12-10 freeze stays on record; all its scores were measured with the defect in both arms.
 
 `glyphforge/gate/freeze-2026-12-25.json` covers the evaluation set. The gated comparison is the default render with
 names against the masked halftone with the same words, plus the 1x readability rule. The holdout is not run here.

@@ -5,7 +5,7 @@
   "seed": 7,
   "wash": 0.0,
   "source_derived": false,
-  "gated": true,
+  "gated": false,
   "note": "Diagnostic: commit d603fbc (CP2) plus the offset fix only, with names.",
   "options": "--names",
   "per_image": [
