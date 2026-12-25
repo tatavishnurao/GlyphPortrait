@@ -97,3 +97,21 @@ Details:
 
 Also from this date: every holdout run is logged in `data/holdout/RUNLOG.txt`, and there are no more
 holdout runs until CP3.
+
+## Second amendment (2026-12-25): the name in one piece, on the body
+
+Both this amendment and the one before it were written **after** the CP1 holdout result was seen. The win rule
+is unchanged. This entry replaces the name condition of the first amendment, which one stray copy of each word
+could meet. It was written before any T10 code or result.
+
+A photo is readable only if both hold, at 1x on the 1400 px scoring canvas:
+
+1. **Name.** At least one placement has all the words of the name, in order, next to each other on one lane, and
+   the gate's recognizer reads every one of them exactly. That placement is on the subject (its centre line is
+   inside the scoring mask along its whole length), below the face (its top is under the bottom of the detected
+   face box) and fully on screen. Its height is taken as one em, centred on the lane. If too little body is
+   visible for this, or no face is found, the photo is not readable.
+2. **Top 3 keywords.** Each is read exactly at least once, anywhere.
+
+Pass: more than half of the evaluation photos (8 of 15). A photo without a result is not readable.
+Code: `glyphforge/gate/amendment.py`; per-photo table: `python scripts/readability.py --tag <tag>`.
