@@ -386,4 +386,4 @@ Two caveats:
 - **Text is drawn above its lane.** resvg ignores `dominant-baseline="central"` on the group, so body and halftone text
   sits about 0.35 em above the lane while the OCR crop is centred on it. With that corrected in both arms (measured on
   the first T10 version), OCR at 4x reads 0.985 for the engine and 0.987 for the halftone: the floor is missed, and the
-  three picture metrics still pass. Not changed here, because it would alter the frozen control.
+  three picture metrics still pass, with a much smaller lead on face MAE (13.03 against 13.38, 9 of 15 photos). Not changed here, because it would alter the frozen control.
