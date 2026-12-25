@@ -63,6 +63,8 @@ def fit_tone(
 ) -> tuple[object, ToneFit]:
     """Run ``loops`` correction passes. ``render`` returns luminance on the same grid as ``target``."""
     inside = mask > 0
+    if not inside.any():  # nothing to fit, e.g. a subject too thin to have a body region
+        return layout(start), ToneFit(tone=start, errors=[])
     target_blur = cv2.GaussianBlur(target.astype(np.float32) * inside, (0, 0), sigma)
     tone = start.astype(np.float32)
     result = layout(tone)

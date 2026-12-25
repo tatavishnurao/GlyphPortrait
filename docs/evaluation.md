@@ -396,7 +396,7 @@ Photos won in brackets. Tuned on this set, so not a clean test. Results: `stream
 | Mode | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Frozen rule |
 |---|---|---|---|---|---|
 | both, mono (default) | 13.492 (10) | 0.803 (11) | 0.965 (12) | 0.918 | pass |
-| both, photo colour | 14.143 (9) | 0.801 (10) | 0.962 (10) | 0.921 | pass |
+| both, photo colour | 14.098 (11) | 0.802 (10) | 0.962 (10) | 0.919 | pass |
 | body only | 16.537 (8) | 0.591 (0) | 0.929 (2) | 0.920 | fail |
 | outline only | 40.720 (0) | 0.387 (1) | 0.165 (0) | 0.948 | fail |
 

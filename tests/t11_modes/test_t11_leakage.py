@@ -79,7 +79,7 @@ def test_the_photo_outside_the_mask_does_not_move_the_text(render, inputs):
         assert ink[~near_mask].sum() == 0
         cells = ink[: ink.shape[0] // 16 * 16, : ink.shape[1] // 16 * 16]
         inked.append(cells.reshape(cells.shape[0] // 16, 16, -1, 16).any(axis=(1, 3)))
-    assert (inked[0] & inked[1]).sum() / (inked[0] | inked[1]).sum() >= 0.9
+    assert (inked[0] & inked[1]).sum() / (inked[0] | inked[1]).sum() >= 0.95
 
 
 # --- planted leaks: the detectors can fail --------------------------------------------------------------------

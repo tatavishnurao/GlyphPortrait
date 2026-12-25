@@ -47,6 +47,7 @@ def inputs(tmp_path_factory):
         "noise": h.pixel_noise(rgb, seed=1),
         "stripes": h.equal_luma_chroma(rgb, sign, -sign),
         "black_outside": rgb * (mask[..., None] > 0),
+        "red_outside": np.where(mask[..., None] > 0, rgb, np.uint8([255, 0, 0])),
     }
     paths = {name: folder / f"{name}.png" for name in arrays}
     for name, array in arrays.items():
@@ -58,16 +59,16 @@ def inputs(tmp_path_factory):
 
 @pytest.fixture(scope="session")
 def fresh_render(inputs, tmp_path_factory):
-    def render(photo, mode, color, own_mask=False, **extra):
+    def render(photo, mode, color, own_mask=False, mask_path=None, tone_loops=0, **extra):
         options = RenderOptions(
             mode=mode,
             color=color,
             long_edge=h.LONG_EDGE,
             line_scale=h.LINE_SCALE,
-            tone_loops=0,
+            tone_loops=tone_loops,
             write_png=False,
             allow_download=False,
-            mask_path=None if own_mask else inputs.mask_path,
+            mask_path=None if own_mask else mask_path or inputs.mask_path,
             allow_mask_warnings=True,
             **extra,
         )

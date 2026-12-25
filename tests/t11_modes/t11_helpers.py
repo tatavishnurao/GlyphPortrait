@@ -88,6 +88,29 @@ def region_lines(result, region=None):
     return [q for q in result.layouts if tier(q) == "body" and region in (None, q.region)]
 
 
+def glyph_marks(lines):
+    """(centres, fills): where each glyph sits on the canvas, and its (r, g, b) fill."""
+    centres, fills = [], []
+    for q in lines:
+        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(q.points, axis=0).T))])
+        for w in q.words:
+            s = w.offset + w.length * (np.arange(len(w.glyphs)) + 0.5) / len(w.glyphs)
+            centres.append(np.column_stack([np.interp(s, arc, q.points[:, 0]), np.interp(s, arc, q.points[:, 1])]))
+            fills += [g.fill for g in w.glyphs]
+    return np.concatenate(centres), np.array(fills, float)
+
+
+def cell_hues(lines, cell=16):
+    """Mean fill, scaled to a largest channel of 1, in each ``cell`` px square that holds text."""
+    centres, fills = glyph_marks(lines)
+    hue = fills / fills.max(axis=1, keepdims=True)
+    keys = [tuple(k) for k in (centres // cell).astype(int)]
+    grouped = {}
+    for key, value in zip(keys, hue):
+        grouped.setdefault(key, []).append(value)
+    return {key: np.mean(values, axis=0) for key, values in grouped.items()}
+
+
 def boundary_distance(mask):
     """Distance of each mask pixel to the nearest pixel outside the subject. The canvas edge does not count."""
     padded = np.pad((mask > 0).astype(np.uint8), 400, mode="edge")

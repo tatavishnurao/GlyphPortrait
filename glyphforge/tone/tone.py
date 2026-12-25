@@ -84,16 +84,19 @@ MAX_HUES = 12  # base hues of a photo-coloured render
 HUE_MERGE = 0.05  # colours closer than this (in 0..1 RGB) share a base hue
 
 
-def blurred_hue(rgb: np.ndarray, mask: np.ndarray, sigma: float) -> np.ndarray:
-    """The photo's colour blurred over ``sigma``, scaled so its largest channel is 1. Zero outside the mask.
+def blurred_hue(rgb: np.ndarray, mask: np.ndarray, sigma: float, shape: tuple[int, int]) -> np.ndarray:
+    """The subject's colour on a grid of ``shape``, blurred over ``sigma`` grid cells, largest channel scaled to 1.
 
-    The blur is normalised by the mask, so only colours of the subject are mixed.
+    ``rgb`` and ``mask`` are full size. The mask is applied before the photo is shrunk, and both the shrinking and
+    the blur are normalised by it, so a pixel outside the subject has no weight at all. Zero where no subject is near.
     """
-    inside = (mask > 0).astype(np.float32)[..., None]
-    total = cv2.GaussianBlur(rgb.astype(np.float32) * inside, (0, 0), sigma)
-    share = cv2.GaussianBlur(inside, (0, 0), sigma)[..., None]
-    colour = total / np.maximum(share, 1e-6) + 1.0  # + 1: pure black becomes neutral, not an arbitrary hue
-    return colour / colour.max(axis=2, keepdims=True) * inside
+    size = shape[1], shape[0]
+    inside = (mask > 0).astype(np.float32)
+    total = cv2.resize(rgb.astype(np.float32) * inside[..., None], size, interpolation=cv2.INTER_AREA)
+    share = cv2.resize(inside, size, interpolation=cv2.INTER_AREA)
+    total, share = (cv2.GaussianBlur(v, (0, 0), sigma) for v in (total, share))
+    colour = total / np.maximum(share, 1e-6)[..., None] + 1.0  # + 1: pure black becomes neutral, not an arbitrary hue
+    return colour / colour.max(axis=2, keepdims=True) * (share > 1e-6)[..., None]
 
 
 def base_hues(hue: np.ndarray, mask: np.ndarray, count: int = MAX_HUES) -> tuple[np.ndarray, np.ndarray]:

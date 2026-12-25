@@ -32,6 +32,20 @@ def test_colour_from_outside_the_mask_does_not_bleed_in(render):
     assert (fills[:, 1] > 0.6 * fills[:, 0]).mean() <= 0.01
 
 
+@pytest.mark.parametrize("region", ["outline", "body"])
+def test_the_background_colour_does_not_change_the_text_colour(render, region):
+    """Same subject, background as photographed or pure red: the text in each place keeps its hue."""
+    before, after = (
+        h.cell_hues(h.region_lines(render(photo, "both", "photo"), region)) for photo in ("plain", "red_outside")
+    )
+    shared = sorted(before.keys() & after.keys())
+    assert len(shared) >= 150
+    change = np.array([after[k] - before[k] for k in shared])
+    # The lanes move a little with the background's edges, so single cells differ; the colour as a whole does not.
+    assert np.abs(change.mean(axis=0)).max() <= 0.01
+    assert np.percentile(np.abs(change).max(axis=1), 95) <= 0.12
+
+
 def test_a_red_photo_in_mono_is_warm_white(render):
     fills = h.svg_fills(render("red", "both", "mono").svg)
     assert fills <= h.mono_fills()
@@ -69,20 +83,12 @@ def test_hue_is_blurred_over_stripes_narrower_than_the_blur(render, inputs):
 
     r = render("stripes", "both", "photo")
     source, sign = inputs.arrays["stripes"], h.stripe_sign(inputs.mask.shape)
-    points, fills = [], []
-    for q in h.region_lines(r):
-        arc = np.concatenate([[0.0], np.cumsum(np.hypot(*np.diff(q.points, axis=0).T))])
-        for w in q.words:
-            for i, g in enumerate(w.glyphs):
-                s = w.offset + w.length * (i + 0.5) / len(w.glyphs)
-                points.append([np.interp(s, arc, q.points[:, 0]), np.interp(s, arc, q.points[:, 1])])
-                fills.append(g.fill)
-    points = np.array(points)
+    points, fills = h.glyph_marks(h.region_lines(r))
     below_head = h.at(inputs.recoloured, points) > 0
-    points, fills = points[below_head], np.array(fills)[below_head]
+    points, fills = points[below_head], fills[below_head]
     unblurred = contrast(h.at(source, points), h.at(sign, points))
     assert unblurred > 1.0  # the measure sees the stripes when the hue is not blurred
-    assert abs(contrast(fills, h.at(sign, points))) <= 0.35 * unblurred
+    assert abs(contrast(fills, h.at(sign, points))) <= 0.1 * unblurred  # 0.65 with a blur of one spacing
 
 
 def test_the_background_stays_black_in_photo_color(render):

@@ -308,7 +308,7 @@ def render_portrait(
         return float(arr[i, j])
 
     if opts.color == "photo":
-        hues, hue_index = base_hues(blurred_hue(rgb_a, mask_a, HUE_BLUR_SPACINGS * spacing * scale), mask_a)
+        hues, hue_index = base_hues(blurred_hue(rgb, mask, HUE_BLUR_SPACINGS * spacing * scale, (ah, aw)), mask_a)
         hues = hues * 255.0
 
         def color_at(x: float, y: float, fill: float) -> tuple[int, int, int]:
@@ -357,6 +357,8 @@ def render_portrait(
     near_bands = cv2.dilate(barrier.astype(np.uint8), np.ones((2 * int(2 * sigma) + 1,) * 2, np.uint8)) > 0
     body_only = drawn & ~near_bands
     layouts, tone_fit = fit_tone(layout, render_small, target, tone, drawn, sigma, loops=opts.tone_loops)
+    if not layouts:
+        raise ValueError(f"nothing to draw: mode {opts.mode!r} has no room for text on this subject")
     lap("layout")
 
     out_dir.mkdir(parents=True, exist_ok=True)

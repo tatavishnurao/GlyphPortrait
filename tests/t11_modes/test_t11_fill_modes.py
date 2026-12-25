@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 import pytest
 import t11_helpers as h
+from PIL import Image
 
 from glyphforge.pipeline import RenderOptions, render_portrait
 from glyphforge.svg.parse import parse_svg_text
@@ -90,8 +91,31 @@ def test_outline_and_body_lanes_do_not_overlap(render, cases):
     body = np.concatenate([h.at(dist, q.points) for q in h.region_lines(r, "body")])
     # Whatever the band's width: 2 px of tolerance on each side of the border, 1 px for pixel rounding.
     assert outline.max() - body.min() <= 5.0
-    assert outline.max() >= 0.5 * h.SPACING  # the band holds at least a lane
-    assert outline.max() <= 0.1 * h.LONG_EDGE  # and it is a band, not the figure
+    # The band is three lane spacings wide and the lanes fill it.
+    assert 2.5 <= outline.max() / h.SPACING <= 3.5
+    assert 2.5 <= body.min() / h.SPACING <= 3.5
+
+
+@both_masks
+def test_body_lanes_keep_their_distance_from_outline_lanes(render, cases):
+    """Both regions share one spacing rule, so the border between them is no more crowded than the rest."""
+    r = get(render, cases, "both")
+    outline = np.concatenate([q.points for q in h.region_lines(r, "outline")])
+    body = np.concatenate([q.points for q in h.region_lines(r, "body")])
+    gap = np.array([np.hypot(*(outline - p).T).min() for p in body]) / h.SPACING
+    assert gap.min() >= 0.6  # the tracer's own limit between two lanes
+    assert np.percentile(gap, 1) >= 1.0
+
+
+@pytest.mark.parametrize("mode", ["outline", "body"])
+def test_a_region_drawn_alone_is_as_bright_as_in_the_full_portrait(render, mode):
+    """The tone correction must ignore the region that is not drawn, or it darkens the one that is."""
+    alone, full = (render("plain", m, "mono", tone_loops=2) for m in (mode, "both"))
+    dist = h.boundary_distance(alone.mask)
+    zone = (dist > 0) & (dist <= 3 * h.SPACING) if mode == "outline" else dist > 3 * h.SPACING
+    assert alone.raster[zone].mean() == pytest.approx(full.raster[zone].mean(), rel=0.12)
+    errors = alone.report["tone_error_rms"]
+    assert errors[-1] <= errors[0] and errors[-1] <= 0.15, errors
 
 
 @both_masks
@@ -117,13 +141,13 @@ def test_outline_lanes_follow_the_boundary(render):
     lines = h.region_lines(render(*SYNTHETIC["outline"][:3]), "outline")
     mask = render(*SYNTHETIC["outline"][:3]).mask
     share = h.tangent_agreement(lines, mask)
-    assert share >= 0.6, share  # directions unrelated to the boundary would give 20 / 90 = 0.22
+    assert share >= 0.9, share  # directions unrelated to the boundary would give 20 / 90 = 0.22
 
 
 def test_outline_lanes_follow_the_boundary_of_an_eval_photo(render):
     r = get(render, OWN, "outline")
     share = h.tangent_agreement(h.region_lines(r, "outline"), r.mask)
-    assert share >= 0.5, share
+    assert share >= 0.85, share
 
 
 def test_the_tangent_measure_tells_along_from_across():
@@ -167,6 +191,38 @@ def test_no_outline_along_the_bottom_crop(render):
 
     assert bottom_middle(outline) == 0
     assert bottom_middle(body) >= 20
+
+
+@pytest.fixture(scope="module")
+def odd_masks(inputs, tmp_path_factory):
+    """Masks that leave one region empty: a strip narrower than two bands, and the whole canvas."""
+    folder = tmp_path_factory.mktemp("t11_odd_masks")
+    strip = np.zeros_like(inputs.mask)
+    strip[60:, 300 : 300 + int(4 * h.SPACING)] = 255
+    paths = {"strip": folder / "strip.png", "canvas": folder / "canvas.png"}
+    Image.fromarray(strip).save(paths["strip"])
+    Image.fromarray(np.full_like(strip, 255)).save(paths["canvas"])
+    return paths
+
+
+@pytest.mark.parametrize("tone_loops", [0, 1])
+@pytest.mark.parametrize("shape, empty", [("strip", "body"), ("canvas", "outline")])
+def test_a_mode_whose_region_is_empty(fresh_render, odd_masks, shape, empty, tone_loops):
+    """Either a render without lanes in that region or a ValueError that names it; no other error."""
+    try:
+        r = fresh_render("plain", empty, "mono", mask_path=odd_masks[shape], tone_loops=tone_loops)
+    except ValueError as error:
+        assert re.search(rf"\b{empty}\b", str(error)), error
+    else:
+        assert r.report["lanes"] == {"outline": 0, "body": 0}
+        assert h.region_lines(r) == []
+
+
+@pytest.mark.parametrize("shape, empty, drawn", [("strip", "body", "outline"), ("canvas", "outline", "body")])
+def test_mode_both_draws_the_region_that_is_there(render, odd_masks, shape, empty, drawn):
+    lanes = render("plain", "both", "mono", mask_path=odd_masks[shape]).report["lanes"]
+    assert lanes[empty] == 0
+    assert lanes[drawn] >= 4
 
 
 def test_same_input_gives_the_same_svg(render, fresh_render):
