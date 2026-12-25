@@ -360,3 +360,30 @@ canvas and seed, evaluation set, means over 15 photos (`data/eval/results/stream
 T9 lanes put no points outside the mask but improve no gate metric, so the engine keeps the T7 lanes. The known
 limitation is lane points up to 2 px outside the mask. The tracer's own guarantees (inside its mask, minimum
 spacing, minimum length) are tested on synthetic masks in `tests/t09_streamlines/`.
+
+## T10 name, keywords and body text (2026-12-25)
+
+Evaluation set (15), tuned on it over several rounds, so this is not a clean test. "With names" adds the name from
+`data/eval/names.json` to the words of both arms. Result files: `streamlines_t10-names`, `masked-halftone_names`,
+`streamlines_t10` in `data/eval/results/`.
+
+| Metric | With names | Masked halftone, same words | Photos won | Without names | T7, same words |
+|---|---|---|---|---|---|
+| Face MAE (lower is better) | 13.554 | 15.038 | 11/15 | 13.389 | 13.290 |
+| Edge overlap | 0.808 | 0.777 | 11/15 | 0.825 | 0.833 |
+| Blur-compare | 0.967 | 0.954 | 13/15 | 0.970 | 0.971 |
+| OCR word recovery, 4x (floor) | 0.916 | 0.882 | | 0.917 | 0.919 |
+
+The frozen rule passes with and without names, and the name and top 3 keywords are read at 1x on 15 of 15 photos.
+On identical words T10 is slightly worse than T7 on every metric: that is the price of the readable keywords.
+
+Two caveats:
+
+- **The name avoids the scored area.** The name is kept out of a zone that ends 1.3 face heights below the face, which
+  is also the lower limit of the gate's head box. The zone was chosen after an upper-chest version failed the rule on
+  edge overlap (0.493, 0 of 15). Without the zone the first T10 version read 0.745 against 0.777. The gate therefore
+  says little about what the name does to the picture.
+- **Text is drawn above its lane.** resvg ignores `dominant-baseline="central"` on the group, so body and halftone text
+  sits about 0.35 em above the lane while the OCR crop is centred on it. With that corrected in both arms (measured on
+  the first T10 version), OCR at 4x reads 0.985 for the engine and 0.987 for the halftone: the floor is missed, and the
+  three picture metrics still pass, with a much smaller lead on face MAE (13.03 against 13.38, 9 of 15 photos). Not changed here, because it would alter the frozen control.
