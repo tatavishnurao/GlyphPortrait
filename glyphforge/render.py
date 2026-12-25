@@ -9,8 +9,11 @@ from __future__ import annotations
 import importlib.util
 import math
 import os
+import re
 import shutil
+import stat
 import tempfile
+import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
@@ -18,16 +21,18 @@ import cv2
 import numpy as np
 from PIL import Image, ImageOps
 
-from glyphforge.canvas.fit import CanvasError, CanvasFit, fit_canvas, output_size
+from glyphforge.canvas.fit import CanvasError, CanvasFit, fit_canvas, load_presets, output_size
 from glyphforge.models import ModelUnavailable, model_path
 from glyphforge.pipeline import RenderOptions, RenderResult, render_portrait, subject_mask
 from glyphforge.prep.checks import PrepError, check_photo
 from glyphforge.prep.faces import Face, detect_faces
 from glyphforge.prep.quality import MaskQualityError
 from glyphforge.svg.raster import rasterize_svg, save_png
-from glyphforge.words.profile import build_profile
+from glyphforge.words.profile import build_profile, drawable
 
-MAX_ASPECT = 10  # a narrower canvas leaves no room to draw a face
+MAX_ASPECT = 10  # a narrower canvas or photo leaves no room for a face
+MIN_SIDE = 400  # output pixels; a custom canvas smaller than this is nearly always a mistyped preset such as 8x10
+FACE_MARGIN = 0.02  # share of the long edge around the person that _hide_false_faces leaves alone
 
 
 class InputError(ValueError):
@@ -38,14 +43,35 @@ class InputError(ValueError):
 USER_ERRORS = (InputError, PrepError, CanvasError, MaskQualityError, ModelUnavailable)
 
 
+def _canvas_size(canvas: str) -> tuple[int, int]:
+    canvas, presets = canvas.strip(), load_presets()
+    size = output_size(canvas)
+    if canvas not in presets and min(size) < MIN_SIDE:
+        raise CanvasError(
+            f"canvas {canvas} is too small: WIDTHxHEIGHT is in pixels and each side needs at least {MIN_SIDE}. "
+            f"Presets: {', '.join(presets)}"
+        )
+    if max(size) > MAX_ASPECT * min(size):
+        raise CanvasError(f"canvas {canvas} is too narrow: one side may be at most {MAX_ASPECT} times the other")
+    return size
+
+
 def _open_photo(path: Path) -> Image.Image:
-    if not path.is_file():
-        raise InputError(f"photo not found: {path}")
     try:
-        with Image.open(path) as image:
-            return ImageOps.exif_transpose(image).convert("RGB")  # phone photos are often stored sideways
+        with Image.open(path) as opened:
+            image = ImageOps.exif_transpose(opened)  # phone photos are often stored sideways
+            if image.mode.startswith("I"):  # 16-bit grey: convert() would cut every value above 255 to white
+                image = Image.fromarray((np.asarray(image).clip(0, 65535) / 257).round().astype(np.uint8))
+            image = image.convert("RGB")
+    except (FileNotFoundError, IsADirectoryError) as exc:
+        raise InputError(f"photo not found: {path}") from exc
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
+        if isinstance(exc, OSError) and exc.strerror:  # the file system refused, so the file type is not the problem
+            raise InputError(f"cannot open the photo {path}: {exc.strerror}") from exc
         raise InputError(f"cannot read the photo {path}: use a JPEG or PNG file ({exc})") from exc
+    if max(image.size) > MAX_ASPECT * min(image.size):
+        raise InputError(f"the photo is {image.width}x{image.height} pixels: too narrow for a portrait")
+    return image
 
 
 def _check_text(text: str, name: str) -> None:
@@ -57,13 +83,33 @@ def _check_text(text: str, name: str) -> None:
         raise InputError(str(exc)) from exc
 
 
-def _png_path(photo: Path, out_svg: Path) -> Path:
+def _undrawable_words(text: str, uppercase: bool) -> list[str]:
+    """Different words with a letter, digit or symbol that the font lacks. The engine leaves such characters out."""
+
+    def lacks(word: str) -> bool:
+        shown = unicodedata.normalize("NFKC", word.upper() if uppercase else word)
+        return any(ch not in drawable() and unicodedata.category(ch)[0] in "LMNS" for ch in shown)
+
+    return [word for word in dict.fromkeys(re.split(r"[\s,;]+", text)) if lacks(word)]
+
+
+def _output_paths(photo: Path, out_svg: Path, png: bool) -> list[Path]:
+    """The files to write: the SVG and, with ``png``, the PNG. Checked before the slow part."""
     if out_svg.suffix.lower() != ".svg":
         raise InputError(f"the output file must end in .svg: {out_svg}")
-    png = out_svg.with_suffix(".png")
-    if png.exists() and png.samefile(photo):
-        raise InputError(f"the PNG would replace your photo {photo}: choose another output name")
-    return png
+    targets = [out_svg, out_svg.with_suffix(".png")] if png else [out_svg]
+    for target in targets:
+        try:
+            found = target.stat()
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+        except OSError as exc:
+            raise InputError(f"cannot write the output {target}: {exc.strerror}") from exc
+        if stat.S_ISDIR(found.st_mode):
+            raise InputError(f"cannot write the output {target}: it is a folder")
+        if os.path.samestat(found, photo.stat()):
+            raise InputError(f"the output would replace your photo {photo}: choose another output name")
+    return targets
 
 
 def _check_models(options: RenderOptions) -> None:
@@ -117,9 +163,13 @@ def _hide_false_faces(photo: Image.Image, mask: Image.Image, face: tuple[float, 
     """Black out the background under any "face" that is not the person's; ``face`` is the centre of the real one.
 
     The engine looks for faces again in the cropped photo, and at the new scale an object can pass for one: the
-    helmet in data/eval/images/mae_jemison.jpg does at 4x5. The person's own pixels are never changed.
+    helmet in data/eval/images/mae_jemison.jpg does at 4x5. The person and a margin around them are never changed, so
+    the brightness that the engine measures up to the person's edge stays the same.
     """
-    rgb, background = np.array(photo), np.array(mask) <= 127
+    rgb = np.array(photo)
+    reach = 2 * round(FACE_MARGIN * max(photo.size)) + 1
+    person = cv2.dilate(np.array(mask), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (reach, reach)))
+    background = person == 0
     for x, y, w, h in (found.box for found in detect_faces(rgb)):
         if not (x <= face[0] <= x + w and y <= face[1] <= y + h):
             box = np.s_[max(0, int(y)) : math.ceil(y + h), max(0, int(x)) : math.ceil(x + w)]
@@ -136,24 +186,22 @@ def _set_output_size(svg: str, engine: tuple[int, int], view: tuple[float, float
 
 
 def _write_all(files: list[tuple[Path, Path]]) -> None:
-    """Copy each (source, target). Both are copied next to their targets first, so a failure replaces neither."""
-    parts = [target.with_name(target.name + ".part") for _, target in files]
+    """Copy each (source, target). All are copied next to their targets first, so a full disk replaces nothing."""
+    parts = [target.with_name(f".glyph-{os.getpid()}-{n}.part") for n, (_, target) in enumerate(files)]
     try:
         for (source, target), part in zip(files, parts):
-            if target.is_dir():
-                raise IsADirectoryError(f"{target} is a folder")
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, part)
         for (_, target), part in zip(files, parts):
             part.replace(target)
     except OSError as exc:
         for part in parts:
-            if part.is_file():
+            if os.path.isfile(part):
                 part.unlink()
         raise InputError(f"cannot write the output: {exc}") from exc
 
 
-def _notes(report: dict) -> list[str]:
+def _notes(report: dict, undrawable: list[str]) -> list[str]:
     """What the user should know about a finished render."""
     notes = []
     if report["mask_source"] == "face_grabcut":
@@ -162,6 +210,10 @@ def _notes(report: dict) -> list[str]:
         notes.append(f"the person model {why}; a simpler outline of the person was used")
     if "reason" in report["tiers"]["name"]:
         notes.append(f"the name was not drawn: {report['tiers']['name']['reason']}")
+    if undrawable:
+        more = f" and {len(undrawable) - 3} more" if len(undrawable) > 3 else ""
+        shown = ", ".join(undrawable[:3]) + more
+        notes.append(f"words left out or cut because the font lacks their characters: {len(undrawable)} ({shown})")
     return notes
 
 
@@ -177,12 +229,10 @@ def render(
     """Write the portrait to ``out_svg`` and, with ``png``, next to it as a PNG. Nothing is written on an error."""
     photo, out_svg = Path(photo), Path(out_svg)
     options = replace(options or RenderOptions(), allow_download=False, write_png=False)
-    out = output_size(canvas)
-    if max(out) > MAX_ASPECT * min(out):
-        raise CanvasError(f"canvas {canvas} is too narrow: one side may be at most {MAX_ASPECT} times the other")
+    out = _canvas_size(canvas)
     _check_text(text, options.name)
     image = _open_photo(photo)
-    out_png = _png_path(photo, out_svg)
+    targets = _output_paths(photo, out_svg, png)
     _check_models(options)
 
     # Find the person in the whole photo, at the engine's working size.
@@ -212,8 +262,8 @@ def render(
         engine_options = replace(options, mask_path=cropped_mask, allow_mask_warnings=True)
         try:
             result = render_portrait(cropped, text, Path(tmp) / "out", engine_options)
-        except PrepError as exc:  # the whole photo passed the same checks, so the canvas is the cause
-            raise CanvasError(f"the person is too small on canvas {canvas}; use a less extreme shape ({exc})") from exc
+        except PrepError as exc:  # the whole photo passed the same checks: say that the crop made the difference
+            raise PrepError(f"after cropping to canvas {canvas.strip()}: {exc}") from exc
         except ValueError as exc:
             if str(exc).startswith("nothing to draw"):
                 raise InputError(str(exc)) from exc
@@ -221,11 +271,11 @@ def render(
         svg = _set_output_size(result.svg_path.read_text(encoding="utf-8"), engine, view, out)
         done = Path(tmp) / "done.svg"
         done.write_text(svg, encoding="utf-8")
-        files = [(done, out_svg)]
+        sources = [done]
         if png:
-            files.append((save_png(rasterize_svg(done), Path(tmp) / "done.png"), out_png))
-        _write_all(files)
+            sources.append(save_png(rasterize_svg(done), Path(tmp) / "done.png"))
+        _write_all(list(zip(sources, targets)))
 
     result.report.update(input=str(photo), output_size=list(out), mask_source=mask_source, mask_quality=quality)
-    result.report["notes"] = _notes(result.report)
-    return RenderResult(out_svg, out_png if png else None, result.layouts, result.report)
+    result.report["notes"] = _notes(result.report, _undrawable_words(f"{options.name} {text}", options.uppercase))
+    return RenderResult(out_svg, targets[1] if png else None, result.layouts, result.report)

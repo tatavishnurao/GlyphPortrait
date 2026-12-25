@@ -104,7 +104,19 @@ def test_a_cut_subject_runs_off_the_bottom(canvas):
 @pytest.mark.parametrize("canvas", sorted(load_presets()))
 def test_the_anchor_changes_nothing_else(canvas):
     assert fit_canvas(IMAGE, WHOLE, canvas, anchor_bottom=True) == fit_canvas(IMAGE, WHOLE, canvas)
-    assert fit_canvas(IMAGE, CUT, canvas) == fit_canvas(IMAGE, CUT, canvas, anchor_bottom=False)
+    # Without the anchor a cut subject keeps the T5 result, worked out here by hand: 8% of 1200 = 96 px on all sides.
+    out_w, out_h = load_presets()[canvas]
+    height = max(1200 + 2 * 96, (800 + 2 * 96) * out_h / out_w)
+    top = 1600 - height if height <= 1600 else (1600 - height) / 2
+    x, y, width, tall = fit_canvas(IMAGE, CUT, canvas).view_box
+    assert (y, tall) == pytest.approx((top, height)) and width == pytest.approx(height * out_w / out_h)
+
+
+@pytest.mark.parametrize("anchor", [False, True])
+def test_a_subject_with_room_around_it_is_centred(anchor):
+    # By hand: 8% of 1900 = 152 px of margin, so 1804 px wide, and 1804 * 5 / 4 = 2255 px high, around (1450, 1450).
+    fit = fit_canvas((3000, 3000), (700.0, 500.0, 1500.0, 1900.0), "4x5", anchor_bottom=anchor)
+    assert fit.view_box == pytest.approx((548.0, 322.5, 1804.0, 2255.0))
 
 
 def test_the_default_still_pads_below():

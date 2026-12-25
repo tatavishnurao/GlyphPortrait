@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -27,8 +28,12 @@ def generate(
     if not photo_path:
         raise InputError("no photo given")
     options = RenderOptions(name=name or "", mode=mode, color=color, name_position=name_position)
-    out_svg = Path(tempfile.mkdtemp(prefix="glyphportrait-")) / "portrait.svg"
-    result = render(Path(photo_path), text or "", out_svg, canvas=canvas, options=options, png=True)
+    folder = Path(tempfile.mkdtemp(prefix="glyphportrait-"))
+    try:
+        result = render(Path(photo_path), text or "", folder / "portrait.svg", canvas=canvas, options=options, png=True)
+    except BaseException:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
     return str(result.svg_path), str(result.png_path), "\n".join(result.report["notes"])
 
 
@@ -53,7 +58,12 @@ def build_app() -> Any:
                 photo = gr.Image(label="Photo", type="filepath", image_mode=None, sources=["upload"])
                 text = gr.Textbox(label="Words or story", lines=6)
                 name = gr.Textbox(label="Name (optional)")
-                canvas = gr.Dropdown(list(load_presets()), value="4x5", label="Canvas", allow_custom_value=True)
+                canvas = gr.Dropdown(
+                    list(load_presets()),
+                    value="4x5",
+                    label="Canvas, or WIDTHxHEIGHT in pixels",
+                    allow_custom_value=True,
+                )
                 mode = gr.Radio(list(MODES), value=default.mode, label="Fill")
                 color = gr.Radio(list(COLORS), value=default.color, label="Color")
                 name_position = gr.Radio(list(NAME_POSITIONS), value=default.name_position, label="Name position")
