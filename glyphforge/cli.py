@@ -28,7 +28,9 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser("setup", help="download the models that render needs (once)")
     cmd = commands.add_parser("render", help="photo + text file -> SVG (and PNG)")
     cmd.add_argument("photo", type=Path, help="photo of one person")
-    cmd.add_argument("--text", type=Path, required=True, metavar="FILE", help="words (comma or line separated), a story, or both")
+    cmd.add_argument(
+        "--text", type=Path, required=True, metavar="FILE", help="words (comma or line separated), a story, or both"
+    )
     cmd.add_argument(
         "--canvas", default="4x5", help=f"{', '.join(load_presets())} or WIDTHxHEIGHT in pixels (default: 4x5)"
     )
