@@ -21,6 +21,7 @@ import platform
 import sys
 import time
 import traceback
+from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean, median
 
@@ -120,6 +121,18 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
+HOLDOUT_LOG = ROOT / "data" / "holdout" / "RUNLOG.txt"
+
+
+def log_holdout_run(image_set: str, argv: list[str], path: Path = HOLDOUT_LOG) -> None:
+    """One line per holdout run, written before anything is rendered so that failed runs count too."""
+    if image_set != "holdout":
+        return
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    with path.open("a", encoding="utf-8") as log:
+        log.write(f"{stamp} python scripts/evaluate.py {' '.join(argv)}\n")
+
+
 def check_wash(engine: str, wash: float) -> None:
     """Only the engine can be washed; the controls never are."""
     if wash and engine != "streamlines":
@@ -216,6 +229,7 @@ def main() -> None:
     args = parser.parse_args()
     check_sealed(args.image_set, args.engine, args.final_report)
     check_wash(args.engine, args.wash)
+    log_holdout_run(args.image_set, sys.argv[1:])
 
     global WASH
     WASH = args.wash
