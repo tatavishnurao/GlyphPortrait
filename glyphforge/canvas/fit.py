@@ -68,9 +68,16 @@ def _place(start: float, length: float, limit: float) -> float:
 
 
 def fit_canvas(
-    image_size: tuple[int, int], subject_box: tuple[float, float, float, float], canvas: str | tuple[int, int]
+    image_size: tuple[int, int],
+    subject_box: tuple[float, float, float, float],
+    canvas: str | tuple[int, int],
+    anchor_bottom: bool = False,
 ) -> CanvasFit:
-    """``subject_box`` is (x, y, w, h) in source pixels."""
+    """``subject_box`` is (x, y, w, h) in source pixels.
+
+    With ``anchor_bottom``, a subject cut off by the photo's bottom edge also runs off the bottom of the canvas:
+    the view box ends where the photo ends, and all vertical padding is above the subject.
+    """
     out_w, out_h = output_size(canvas) if isinstance(canvas, str) else output_size(f"{canvas[0]}x{canvas[1]}")
     img_w, img_h = image_size
     x, y, w, h = subject_box
@@ -82,11 +89,12 @@ def fit_canvas(
             f"at least {MIN_SUBJECT_SHARE:.0%} is needed. Crop the photo closer to the person."
         )
     pad = MARGIN * max(w, h)
-    need_w, need_h = w + 2 * pad, h + 2 * pad
+    anchored = anchor_bottom and y + h >= img_h - 1
+    need_w, need_h = w + 2 * pad, h + (pad if anchored else 2 * pad)
     aspect = out_w / out_h
     box_w, box_h = (need_w, need_w / aspect) if need_w / need_h >= aspect else (need_h * aspect, need_h)
     cx, cy = x + w / 2, y + h / 2
     bx = _place(cx - box_w / 2, box_w, img_w)
-    by = _place(cy - box_h / 2, box_h, img_h)
+    by = img_h - box_h if anchored else _place(cy - box_h / 2, box_h, img_h)
     padding = (max(0.0, -bx), max(0.0, -by), max(0.0, bx + box_w - img_w), max(0.0, by + box_h - img_h))
     return CanvasFit(view_box=(bx, by, box_w, box_h), padding=padding, size=(out_w, out_h), scale=out_w / box_w)
