@@ -374,7 +374,9 @@ Evaluation set (15), tuned on it over several rounds, so this is not a clean tes
 | Blur-compare | 0.967 | 0.954 | 13/15 | 0.970 | 0.971 |
 | OCR word recovery, 4x (floor) | 0.916 | 0.882 | | 0.917 | 0.919 |
 
-The frozen rule passes with and without names, and the name and top 3 keywords are read at 1x on 15 of 15 photos.
+The frozen rule passes with and without names, and the name and top 3 keywords are machine-readable at 1x on 15 of 15
+photos once located: the check looks up each word's position in the SVG, crops and straightens it, and stretches its
+contrast before OCR. It does not measure what a person sees, and it cannot detect a word that is too dim.
 On identical words T10 is slightly worse than T7 on every metric: that is the price of the readable keywords.
 
 Two caveats:
