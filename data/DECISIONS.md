@@ -156,3 +156,22 @@ the text 0.35 em too high. The halftone lost more from this than the engine did:
 from 15.042 to 13.422 once the text was centred, against 13.290 to 13.185 for the CP1 engine. The pass is therefore
 **superseded** and must not be quoted as a result. The 2026-12-10 freeze and all result files stay as a record. There is no valid
 holdout result until the run at CP3.
+
+## 2026-12-25: tuning round, at most three attempts
+
+Allowed by the owner. Evaluation set only; win rule, metrics and halftone control frozen; no per-photo settings. An
+attempt passes only if the default render, with names, meets the win rule and the readability rule. Every attempt is
+listed, passed or not. Face MAE moves by about 0.1 to 0.2 on the mean when only the starting word changes, so a pass
+by less than that is not evidence of a better engine.
+
+**Attempt 1: no outline minimum in the default.** Hypothesis: the brighter outline flattens the face. This is the
+owner's first candidate. It was already run as step D of the diagnosis, before this hypothesis was written; it is
+counted as an attempt all the same. Result: **FAIL**, face MAE 13.716 v 13.380 (8 of 15), edge 0.810 v 0.790 (9),
+blur 0.966 v 0.959 (13), OCR 4x 0.9869 v 0.9869. Without any minimum the face cannot be brightened by it, so keeping
+it off the face only would not do better on the face. The minimum stays.
+
+**Attempt 2: no outline band inside the face box.** Hypothesis: on the photos that lose, the band covers 7 to 15% of
+the face box, and its lanes follow the silhouette instead of the shading there. Single change: in the default mode the
+part of the band inside the detected face box belongs to the body region, so lanes there are traced as in the CP1
+engine, and the outline minimum does not apply there. Outline-only mode keeps its full outline. Expected: face MAE falls
+by about 0.5 on the mean, mostly on the 7 losing photos.
