@@ -30,6 +30,7 @@ from glyphforge.prep.quality import MaskQualityError
 from glyphforge.svg.raster import rasterize_svg, save_png
 from glyphforge.words.profile import build_profile, drawable
 
+MAX_PHRASE = 5  # words in a keyword phrase; longer ones are sentences
 MAX_ASPECT = 10  # a narrower canvas or photo leaves no room for a face
 MIN_SIDE = 400  # output pixels; a custom canvas smaller than this is nearly always a mistyped preset such as 8x10
 FACE_MARGIN = 0.02  # share of the long edge around the person that _hide_false_faces leaves alone
@@ -74,11 +75,22 @@ def _open_photo(path: Path) -> Image.Image:
     return image
 
 
+def split_text(text: str) -> tuple[str, str]:
+    """(keywords, story). A line with a phrase of more than five words is prose; other lines are keywords."""
+
+    def prose(line: str) -> bool:
+        return any(len(phrase.split()) > MAX_PHRASE for phrase in re.split(r"[,;]", line))
+
+    lines = text.splitlines()
+    return tuple("\n".join(line for line in lines if line.strip() and prose(line) is kind) for kind in (False, True))
+
+
 def _check_text(text: str, name: str) -> None:
     if not text.strip():
         raise InputError("the text is empty: give some words to draw")
     try:
-        build_profile(name=name, keywords=text)
+        keywords, story = split_text(text)
+        build_profile(name=name, keywords=keywords, story=story)
     except ValueError as exc:
         raise InputError(str(exc)) from exc
 
@@ -259,9 +271,10 @@ def render(
         part = _to_canvas(image, image.size, fit, scale, engine, Image.Resampling.LANCZOS)
         _hide_false_faces(part, person, face).save(cropped)
         # The mask already passed its checks on the whole photo. Using it again keeps text out of the padding.
-        engine_options = replace(options, mask_path=cropped_mask, allow_mask_warnings=True)
+        keywords, story = split_text(text)
+        engine_options = replace(options, story=story, mask_path=cropped_mask, allow_mask_warnings=True)
         try:
-            result = render_portrait(cropped, text, Path(tmp) / "out", engine_options)
+            result = render_portrait(cropped, keywords, Path(tmp) / "out", engine_options)
         except PrepError as exc:  # the whole photo passed the same checks: say that the crop made the difference
             raise PrepError(f"after cropping to canvas {canvas.strip()}: {exc}") from exc
         except ValueError as exc:

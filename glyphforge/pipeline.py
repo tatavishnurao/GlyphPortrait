@@ -44,7 +44,7 @@ from glyphforge.tone.budget import LINES_ON_LONG_EDGE, LOOPS, fit_tone, linear_t
 from glyphforge.tone.tone import base_hues, blurred_hue, engine_levels, tone_map
 from glyphforge.lanes.regions import MODES, OUTLINE_SPACINGS, split_mask
 from glyphforge.lanes.trace import Streamline, TraceParams, trace_streamlines
-from glyphforge.words.profile import build_profile, top_keywords
+from glyphforge.words.profile import build_profile, main_words
 
 ANALYSIS_LONG_EDGE = 700
 MONO_FILL = (246, 240, 228)
@@ -58,6 +58,7 @@ HUE_BLUR_SPACINGS = 3.0  # sigma of the hue blur for photo color, in lane spacin
 @dataclass(frozen=True)
 class RenderOptions:
     name: str = ""  # drawn once, large, across the body; empty = no name lane
+    story: str = ""  # prose; its content words are ranked and drawn after the keywords
     long_edge: int = 1400
     seed: int = 7
     mode: str = "both"  # lanes drawn: "outline" (band along the boundary), "body" (the rest) or "both"
@@ -198,7 +199,7 @@ def render_portrait(
 
     rgb = load_canvas(Path(image_path), opts.long_edge)
     h, w = rgb.shape[:2]
-    profile = build_profile(name=opts.name, keywords=words_text, uppercase=opts.uppercase)
+    profile = build_profile(name=opts.name, keywords=words_text, story=opts.story, uppercase=opts.uppercase)
     words = [word for unit in profile.stream for word in unit.split()]
     faces = detect_faces(rgb)
     check_photo(rgb, faces)
@@ -268,7 +269,7 @@ def render_portrait(
             else "the font has no letters for this name"
         )
     keyword_bands = place_keywords(
-        top_keywords(profile, TOP_KEYWORDS),
+        main_words(profile, TOP_KEYWORDS),
         free,
         tone_smooth,
         scale,

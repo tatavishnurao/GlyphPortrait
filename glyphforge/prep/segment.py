@@ -100,6 +100,11 @@ def _grabcut(rgb: np.ndarray, init: np.ndarray, iterations: int = 4) -> np.ndarr
     scale = min(1.0, 640 / max(h, w))
     small = cv2.resize(rgb, (round(w * scale), round(h * scale)), interpolation=cv2.INTER_AREA) if scale < 1 else rgb
     small_init = cv2.resize(init, (small.shape[1], small.shape[0]), interpolation=cv2.INTER_NEAREST)
+    if (
+        not np.isin(small_init, (cv2.GC_BGD, cv2.GC_PR_BGD)).any()
+        or not np.isin(small_init, (cv2.GC_FGD, cv2.GC_PR_FGD)).any()
+    ):
+        return np.isin(init, (cv2.GC_FGD, cv2.GC_PR_FGD)).astype(np.uint8) * 255  # GrabCut needs both labels
     bgd = np.zeros((1, 65), np.float64)
     fgd = np.zeros((1, 65), np.float64)
     # GrabCut's k-means initialisation draws from OpenCV's global RNG; without a
