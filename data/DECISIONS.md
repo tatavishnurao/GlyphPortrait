@@ -115,3 +115,11 @@ A photo is readable only if both hold, at 1x on the 1400 px scoring canvas:
 
 Pass: more than half of the evaluation photos (8 of 15). A photo without a result is not readable.
 Code: `glyphforge/gate/amendment.py`; per-photo table: `python scripts/readability.py --tag <tag>`.
+
+## 2026-12-25: names for the holdout photos
+
+`data/holdout/names.json` holds the name each holdout photo is rendered with, committed with its hash
+(`names.sha256`) before any holdout run that uses names. Names come from the manifest's Commons titles only; nobody
+was identified from a face. `na_921_7169` and `na_932_7106` have archive numbers and no named person, so their entry
+is null: they are rendered without a name and cannot count as readable under the second amendment. Photos, manifest
+and metrics are unchanged.
