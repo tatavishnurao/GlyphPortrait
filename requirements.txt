@@ -2,7 +2,7 @@
 numpy>=1.26.0
 opencv-python>=4.10.0.84
 Pillow>=10.4.0
-resvg-py>=0.5.0
+resvg-py==0.5.0
 fonttools>=4.50
 # Optional extras (see pyproject.toml):
 #   segmentation: rembg[cpu]   gpu: torch   demo: gradio   dev: pytest ruff

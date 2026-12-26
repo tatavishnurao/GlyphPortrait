@@ -32,6 +32,10 @@
 - Text is drawn in capitals.
 - A line with a phrase of more than five words is read as a story: short words such as "the" are not drawn.
 
+## Web page
+
+- Each portrait leaves about 4 MB in the system's temporary folder (`glyphportrait-*` and `gradio`).
+
 ## Measurement
 
 - The evaluation photos were used for tuning. Only the holdout photos can decide, and they have been used before.

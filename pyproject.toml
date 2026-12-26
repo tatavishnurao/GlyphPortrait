@@ -27,7 +27,7 @@ gpu = ["torch>=2.3.0"]
 demo = ["gradio>=6.34.0"]
 # Quarantined code still importable under legacy/ (flow_layout, word_tribute) needs scipy.
 legacy = ["scipy>=1.10"]
-dev = ["pytest>=8.2.0", "ruff>=0.6", "hypothesis>=6.100"]
+dev = ["pytest>=8.2.0", "ruff>=0.6", "pytest-xdist>=3.6"]
 
 [project.scripts]
 glyph = "glyphforge.cli:main"
@@ -36,7 +36,7 @@ glyph = "glyphforge.cli:main"
 include = ["glyphforge*"]
 
 [tool.setuptools.package-data]
-glyphforge = ["assets/fonts/*", "assets/models/*", "gate/thresholds.*", "canvas/*.yaml"]
+glyphforge = ["assets/fonts/*", "assets/models/*", "gate/thresholds.*", "gate/freeze-*", "canvas/*.yaml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

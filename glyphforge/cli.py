@@ -1,6 +1,6 @@
 """Command line: ``glyph render photo.jpg --text story.txt --canvas 4x5 --mode both -o out.svg``.
 
-``glyph setup`` downloads the models that ``render`` needs. It is the only command that uses the network.
+``glyph setup`` downloads the models that ``render`` needs. ``glyph render`` never uses the network.
 """
 
 from __future__ import annotations
@@ -25,7 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
         prog="glyph", description="Turn a photo of a person into a portrait made of words."
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("setup", help="download the models that render needs (once)")
+    setup = commands.add_parser("setup", help="download the models that render needs (once)")
+    setup.add_argument("--all", action="store_true", help="also the models of the evaluation and the tests (70 MB)")
     cmd = commands.add_parser("render", help="photo + text file -> SVG (and PNG)")
     cmd.add_argument("photo", type=Path, help="photo of one person")
     cmd.add_argument(
@@ -56,9 +57,9 @@ def _read_text(path: Path) -> str:
         raise InputError(f"cannot read the text file {path}: {exc}") from exc
 
 
-def _setup() -> None:
+def _setup(everything: bool) -> None:
     """Fetch each model unless a verified copy is already there."""
-    for name in RENDER_MODELS:
+    for name in MODELS if everything else RENDER_MODELS:
         try:
             path = model_path(name)
         except OSError as exc:
@@ -83,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "setup":
-            _setup()
+            _setup(args.all)
         else:
             _render(args)
     except USER_ERRORS as exc:

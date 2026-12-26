@@ -8,7 +8,7 @@ text on curved paths, and a PNG made from it. It runs on a CPU, and rendering ne
 
 ## Install
 
-Python 3.10 or newer.
+Python 3.10 or newer, in a virtual environment of your choice.
 
 ```bash
 pip install -e .
@@ -37,7 +37,8 @@ glyph render data/eval/images/marie_curie.jpg --text data/eval/words.txt --name 
 | `--name-position` | `lower` (default) or `chest` |
 | `--png` | also writes a PNG |
 
-The photo is cropped or padded to the canvas, never stretched. Bad input gives a one-line error and exit code 2.
+The photo is cropped or padded to the canvas, never stretched. A photo or text that cannot be used gives a one-line error
+and exit code 2.
 
 ### Web page
 
@@ -102,7 +103,8 @@ More about the test result:
 - The evaluation photos were also used for tuning. There is no valid holdout result for this version yet:
   an earlier pass was measured with a text offset bug and does not count.
 
-All results, failures included: [docs/evaluation.md](docs/evaluation.md). A report page can be made from the result files:
+All results, failures included: [docs/evaluation.md](docs/evaluation.md). A report page can be made from the result files
+(in a clone of this repository):
 
 ```bash
 python -m glyphforge.report \
@@ -115,7 +117,8 @@ python -m glyphforge.report \
 
 ```bash
 pip install -e ".[dev]"
-pytest
+glyph setup --all                # also the models of the evaluation and the tests, 70 MB
+pytest -n auto                   # the golden files need the versions in requirements.lock
 ruff check .
 python scripts/verify_data.py    # tracked photos against their manifests, no network
 ```
