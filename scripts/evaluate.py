@@ -135,10 +135,18 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
-def is_gated(engine: str, names: bool, mode: str, color: str, name_position: str, wash: float) -> bool:
-    """Only the engine's default render with names is gated; other styles and arms are labelled as not gated."""
+def is_gated(
+    engine: str, names: bool, mode: str, color: str, name_position: str, wash: float, start_word: int = 0
+) -> bool:
+    """Only the engine's default render with names, words in file order, is gated; other styles and arms are labelled as not gated."""
     default = ("streamlines", True, "both", "mono", "lower", 0.0)
-    return (engine, names, mode, color, name_position, wash) == default
+    return (engine, names, mode, color, name_position, wash) == default and start_word == 0
+
+
+def start_at(words: str, start: int) -> str:
+    """The comma separated words, starting at word ``start``; the words before it move to the end."""
+    units = [word.strip() for word in words.split(",")]
+    return ", ".join(units[start:] + units[:start]) if start else words
 
 
 def photo_name(names: dict[str, str | None], photo_id: str) -> str:
@@ -259,6 +267,7 @@ def main() -> None:
         help="chest puts the name right under the face; such a render is not gated.",
     )
     parser.add_argument("--names", action="store_true", help="Give every arm the photo's name (names.json of the set).")
+    parser.add_argument("--start-word", type=int, default=0, help="Begin the word list here, in every arm.")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument(
         "--rescore",
@@ -272,7 +281,8 @@ def main() -> None:
     check_fill(args.engine, args.mode, args.color, args.name_position)
     log_holdout_run(args.image_set, sys.argv[1:])
 
-    global WASH, NAME, MODE, COLOR, NAME_POSITION
+    global WASH, NAME, MODE, COLOR, NAME_POSITION, WORDS
+    WORDS = start_at(WORDS, args.start_word)
     WASH, MODE, COLOR, NAME_POSITION = args.wash, args.mode, args.color, args.name_position
     set_dir = SETS[args.image_set]
     manifest = json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -336,7 +346,10 @@ def main() -> None:
         "names": args.names,
         "mode": args.mode,
         "name_position": args.name_position,
-        "gated": is_gated(args.engine, args.names, args.mode, args.color, args.name_position, args.wash),
+        "gated": is_gated(
+            args.engine, args.names, args.mode, args.color, args.name_position, args.wash, args.start_word
+        ),
+        "start_word": args.start_word,
         "color": args.color,
         "source_derived": bool(args.wash),
         "command": "python scripts/evaluate.py " + " ".join(a for a in sys.argv[1:] if a != "--rescore"),
