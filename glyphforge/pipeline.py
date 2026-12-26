@@ -51,6 +51,7 @@ MONO_FILL = (246, 240, 228)
 # The name and keywords follow the photo's tone, but never go darker than this.
 TIER_FILL_MIN = {"name": 0.55, "keyword": 0.45}
 COLORS = ("mono", "photo")
+DESIGNS = ("named", "plain")
 OUTLINE_MIN_TONE = 0.25  # the outline is drawn at least this bright, so it shows on dark clothing; picked by eye
 HUE_BLUR_SPACINGS = 3.0  # sigma of the hue blur for photo color, in lane spacings
 
@@ -61,6 +62,7 @@ class RenderOptions:
     story: str = ""  # prose; its content words are ranked and drawn after the keywords
     long_edge: int = 1400
     seed: int = 7
+    design: str = "named"  # "named" (large name and keywords, outline band) or "plain" (small words only; ungated)
     mode: str = "both"  # lanes drawn: "outline" (band along the boundary), "body" (the rest) or "both"
     color: str = "mono"  # "mono" (warm white) or "photo" (blurred hue of the subject, a few base hues)
     name_position: str = "lower"  # "lower" (under the head and shoulders) or "chest" (right under the face; ungated)
@@ -79,9 +81,16 @@ class RenderOptions:
     wash: float = 0.0  # 0 = off. >0 draws a blurred image of the source under the text: source-derived, excluded from the gate (data/DECISIONS.md)
 
     def __post_init__(self) -> None:
-        for option, allowed in (("mode", MODES), ("color", COLORS), ("name_position", NAME_POSITIONS)):
+        for option, allowed in (
+            ("design", DESIGNS),
+            ("mode", MODES),
+            ("color", COLORS),
+            ("name_position", NAME_POSITIONS),
+        ):
             if getattr(self, option) not in allowed:
                 raise ValueError(f"{option} must be one of {', '.join(allowed)}; got {getattr(self, option)!r}")
+        if self.design == "plain" and self.mode != "both":
+            raise ValueError(f"mode {self.mode!r} needs the named design: the plain design has no outline band")
 
 
 @dataclass
@@ -258,18 +267,21 @@ def render_portrait(
     free = mask_a.copy()
     face_box = face.box if face else None
     name_words = profile.name[0].split() if profile.name else []
-    name_band = place_name(name_words, mask_a, scale, face_box, max(h, w), opts.name_position)
+    plain = opts.design == "plain"
+    name_band = None if plain else place_name(name_words, mask_a, scale, face_box, max(h, w), opts.name_position)
     if name_band is not None:
         close_band(free, scale, name_band)
     name_tier: dict[str, Any] = {"placed": name_band is not None, "font_px": name_band.size if name_band else None}
     if opts.name.strip() and name_band is None:
         name_tier["reason"] = (
-            "no room on the body for the name at a readable size"
+            "the plain design has no large name"
+            if plain
+            else "no room on the body for the name at a readable size"
             if name_words
             else "the font has no letters for this name"
         )
     keyword_bands = place_keywords(
-        main_words(profile, TOP_KEYWORDS),
+        [] if plain else main_words(profile, TOP_KEYWORDS),
         free,
         tone_smooth,
         scale,
@@ -281,6 +293,8 @@ def render_portrait(
     lap("large_text")
 
     outline_a, body_a = split_mask(mask_a, OUTLINE_SPACINGS * spacing * scale)
+    if plain:
+        outline_a, body_a = np.zeros_like(mask_a), mask_a
     drawn = {"outline": outline_a, "body": body_a, "both": mask_a}[opts.mode]
     lines: list[Streamline] = []
     # The outline comes first and does not depend on the mode; body lanes keep their distance from it.
@@ -395,6 +409,7 @@ def render_portrait(
     report: dict[str, Any] = {
         "input": str(image_path),
         "canvas": [w, h],
+        "design": opts.design,
         "mode": opts.mode,
         "color": opts.color,
         "name_position": opts.name_position,

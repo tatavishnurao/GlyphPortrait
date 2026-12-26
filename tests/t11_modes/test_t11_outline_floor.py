@@ -9,7 +9,7 @@ from glyphforge.pipeline import OUTLINE_MIN_TONE, RenderOptions
 from glyphforge.textfit.hero import place_name
 from glyphforge.tone.budget import fit_tone
 from glyphforge.tone.tone import engine_levels, level_for
-from scripts.evaluate import is_gated, photo_name
+from scripts.evaluate import is_gated, photo_name, start_at
 
 PHOTO = "plain"
 FACE = (400.0, 200.0, 200.0, 240.0)
@@ -88,3 +88,9 @@ def test_the_tone_target_is_raised_in_the_outline_only(fresh_render, monkeypatch
     distance = cv2.distanceTransform(inside.astype(np.uint8), cv2.DIST_L2, 5)
     assert raised[inside & (distance <= 2)].mean() > 0.9  # not 1: no outline runs along the photo's edge
     assert target[inside & (distance > 40)].min() < 0.05
+
+
+def test_the_word_list_can_start_elsewhere():
+    assert start_at("a, b, c, d", 0) == "a, b, c, d"
+    assert start_at("a, b, c, d", 3) == "d, a, b, c"
+    assert not is_gated("streamlines", True, "both", "mono", "lower", 0.0, start_word=5)

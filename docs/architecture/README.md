@@ -1,20 +1,48 @@
-# Architecture diagrams
+# How it works
 
-## What the system does
-GlyphPortrait is a semantic digital micrography engine that reconstructs a person portrait using readable user-provided words. It supports a Gradio app, a CLI, and SVG/PNG output paths.
+One function, `glyphforge.render.render`, stands behind the command line and the web page.
 
-## Problem addressed
-The system preserves portrait structure while distributing meaningful text along coherent visual geometry rather than treating the task as generic image generation.
+```mermaid
+flowchart TD
+    CLI["glyph render<br/>glyphforge/cli.py"] --> R
+    WEB["web page<br/>glyphforge/app.py"] --> R
+    R["render()<br/>open photo, check text, crop or pad to the canvas<br/>glyphforge/render.py"] --> P
 
-## Overview
-[System overview](system-overview.svg) shows portrait and word inputs flowing through preprocessing/masks, region and contour geometry, streamline generation, text placement, and raster/SVG composition.
+    subgraph P["render_portrait() - glyphforge/pipeline.py"]
+        A["1. face landmarks and person mask, with quality checks<br/>prep/"] --> B["2. tone map: how bright each place must be<br/>tone/"]
+        A --> C["3. direction field: which way lines run<br/>field/"]
+        W["words: keywords, story, name<br/>words/"] --> D["4. places for the large name and keywords<br/>textfit/hero.py"]
+        A --> D
+        C --> E["5. evenly spaced lines around the large text<br/>outline band first, then the body - lanes/"]
+        D --> E
+        E --> F["6. words on lines: size, weight, brightness<br/>textfit/layout.py"]
+        B --> F
+        F --> G["7. draw it, compare with the tone map, correct<br/>tone/budget.py"]
+        G -->|"a few passes"| F
+    end
 
-## Critical path
-[Critical path](critical-path.svg) shows the three-way constraint and the implementation bridge: image-derived masks/regions guide vectorized lanes, then words are placed on text paths before rendering.
+    P --> S["SVG with text on paths, exact output size<br/>svg/write.py"]
+    S --> N["PNG, drawn from the SVG with resvg<br/>svg/raster.py"]
+```
 
-## Evidence used
-README.md; docs/architecture.md, algorithm.md, semantic_micrography.md, limitations.md; app.py and cli.py; glyphforge/baselines/lanes/pipeline.py, preprocess.py, regions.py, vectorize.py, lanes.py, text_layout.py, render_svg.py; glyphforge/prep/masks.py; glyphforge/image/segment.py, export.py; tests/baselines/, tests/t04_prep/test_masks.py, tests/legacy/test_typography_layout.py, tests/io/test_export.py; scripts/render_semantic_micrography.py; outputs/vishnu_demo/lane_overlay.svg.
+- **The photo never reaches the output.** It is only measured. The SVG holds text, paths and fonts. The one exception is
+  the `wash` option of the Python function: it puts a blurred copy of the photo under the text, is off by default, and
+  is labelled as derived from the source.
+- `--design plain` skips step 4 and the outline band.
+- Models (`glyphforge/models.py`) are downloaded by `glyph setup` only, and checked against a fixed hash.
 
-## Limitations and uncertainty
-The diagrams describe the implemented semantic micrography path only. They do not assert a learned segmentation model, diffusion model, or other unverified model integration. Region names and exact placement behavior are implementation-dependent.
+## Evaluation
 
+```mermaid
+flowchart LR
+    E["engine"] --> V["scripts/evaluate.py<br/>same photo, words, canvas, mask"]
+    H["masked halftone: the same words in straight rows<br/>glyphforge/baselines/halftone.py"] --> V
+    V --> J["result files<br/>data/*/results/*.json"]
+    J --> K["win rule, frozen before tuning<br/>glyphforge/gate/"]
+    J --> Q["report page, from result files only<br/>glyphforge/report/"]
+```
+
+The metrics read the finished SVG and the source photo. Nothing in `glyphforge/gate` is imported by the engine.
+Results and rules: [../evaluation.md](../evaluation.md).
+
+The drawings `system-overview.svg` and `critical-path.svg` show the earlier lane engine in `glyphforge/baselines/lanes`.

@@ -195,3 +195,29 @@ them. The picture scores stand for the picture that was drawn; the lanes also en
 
 All three attempts failed, so tuning stopped. The code of attempts 2 and 3 is on branch `exec/tuning-attempt-3` and is
 not merged; the default render is the one scored in the 2026-12-25 freeze, and it fails the gate.
+
+## 2026-12-26: attempt 3 repaired and scored once more, in five word orders
+
+Approved by the owner after the three attempts had failed. This is a **fourth scored run** and is reported as one.
+Written before the run.
+
+- **Repair:** letters stretched to reach the lane end are sized in steps of 1/4 px, the step in which the layout and
+  the OCR crop measure letter widths. It was 1/8 px. Nothing else in attempt 3 changes (attempt 2 is part of it).
+- **Orders:** the 30 words of `data/eval/words.txt`, starting at word 0, 5, 10, 15 and 20 (the words before the start
+  move to the end). Engine and halftone get the same text in each order, with the photo's name, on the 15 evaluation
+  photos. The engine draws the first three words large, so those differ between orders as well.
+- **It becomes the default only if** the normal order (0) passes both the win rule and the readability rule, **and** at
+  least 4 of the 5 orders pass the win rule. Missing only the OCR 4x floor is a fail. This is stricter than the frozen
+  rule, which does not change.
+- **Reporting only:** the CP1 engine without names, against the halftone without names, in the same five orders.
+- All results are published. Tuning ends here whatever the result: on a pass a new dated freeze is made; on a fail the
+  default before tuning ships, reported as failing the gate, with the CP1 no-name version as an option.
+
+**Result: FAIL.** The normal order misses the OCR floor (0.9862 v 0.9869) and 2 of 5 orders pass the win rule (10 and
+15). The picture metrics win in all five orders; readable 15 of 15. The default does not change. Attempt 3 stays on
+branch `exec/tuning-attempt-3-repaired`. Reported only: the CP1 engine passes in 3 of 5 orders (0, 5, 10).
+
+**The plain option.** The CP1 design without large words is offered as `--design plain`. It is not gated. It is not
+byte-identical to CP1: the current code also turns lines that run from right to left, so no text is upside down. Its own
+result, without names: face MAE 13.220 v 13.422 (9 of 15), pass in the normal order, pass in 3 of 5 orders (0, 5, 20).
+It does not meet the 1x readability rule, because it has no large words.

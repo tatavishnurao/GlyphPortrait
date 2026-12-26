@@ -477,4 +477,74 @@ With names, against the masked halftone. Hypotheses, written before the runs of 
 
 Attempt 3 has a defect: letters were sized in steps of 1/8 px, while the layout and the OCR crop measure letter widths
 in steps of 1/4 px. Words were therefore drawn up to 2% away from where the layout puts them, and the crops cut into
-the next word. It was not repaired and scored again, because that would be a fourth run.
+the next word.
+
+That is where the three attempts ended. The owner then approved one repair and one more scoring, below.
+
+### Attempt 3 repaired: a fourth scored run, in five word orders (2026-12-26)
+
+Letters now grow in 1/4 px steps; nothing else changed. The plan and the pass condition were committed before the run
+(data/DECISIONS.md): the normal order must pass, and at least 4 of 5 orders. With names, photos won in brackets:
+
+| First word | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Win rule |
+|---|---|---|---|---|---|
+| 0 | 12.545 v 13.380 (9) | 0.834 v 0.790 (10) | 0.970 v 0.959 (13) | 0.9862 v 0.9869 | **FAIL** |
+| 5 | 12.863 v 13.359 (9) | 0.833 v 0.787 (10) | 0.970 v 0.959 (13) | 0.9836 v 0.9898 | **FAIL** |
+| 10 | 12.479 v 13.261 (11) | 0.834 v 0.793 (10) | 0.970 v 0.961 (13) | 0.9864 v 0.9847 | PASS |
+| 15 | 12.436 v 13.608 (12) | 0.833 v 0.795 (10) | 0.970 v 0.960 (13) | 0.9851 v 0.9833 | PASS |
+| 20 | 12.705 v 13.394 (10) | 0.832 v 0.788 (10) | 0.970 v 0.957 (12) | 0.9847 v 0.9891 | **FAIL** |
+
+**It fails: 2 of 5 orders pass, and the normal order does not.** It beats the halftone on all three picture metrics in
+every order, face MAE included. It misses the OCR floor in three orders, in the normal one by 0.0007, about three of
+the 4,500 sampled words. By the rule, missing only OCR is a fail. The 1x readability rule passes on 15 of 15 photos.
+Tuning ended here, and the default stays as it was. The code is on branch `exec/tuning-attempt-3-repaired`, not merged.
+
+### The plain option, and the CP1 engine, in five word orders (reported only)
+
+`--design plain` is the CP1 design in the current code: small words only, no large name or keywords, no outline band.
+It is not identical to CP1, because the current code also turns lines that run from right to left, so no text is upside
+down. No names in either arm.
+
+| Plain option, first word | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Win rule |
+|---|---|---|---|---|---|
+| 0 | 13.220 v 13.422 (9) | 0.838 v 0.792 (13) | 0.970 v 0.960 (12) | 0.9891 v 0.9869 | PASS |
+| 5 | 13.341 v 13.475 (9) | 0.842 v 0.792 (13) | 0.970 v 0.960 (13) | 0.9876 v 0.9871 | PASS |
+| 10 | 13.523 v 13.502 (8) | 0.841 v 0.794 (13) | 0.970 v 0.959 (13) | 0.9884 v 0.9869 | **FAIL** |
+| 15 | 13.536 v 13.336 (9) | 0.839 v 0.793 (14) | 0.970 v 0.959 (13) | 0.9867 v 0.9849 | **FAIL** |
+| 20 | 13.343 v 13.417 (9) | 0.840 v 0.790 (13) | 0.970 v 0.959 (13) | 0.9871 v 0.9862 | PASS |
+
+| CP1 code + offset fix, first word | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Win rule |
+|---|---|---|---|---|---|
+| 0 | 13.185 v 13.422 (9) | 0.840 v 0.792 (13) | 0.970 v 0.960 (12) | 0.9900 v 0.9869 | PASS |
+| 5 | 13.420 v 13.475 (9) | 0.842 v 0.792 (13) | 0.971 v 0.960 (13) | 0.9884 v 0.9871 | PASS |
+| 10 | 13.486 v 13.502 (8) | 0.840 v 0.794 (13) | 0.971 v 0.959 (13) | 0.9876 v 0.9869 | PASS |
+| 15 | 13.525 v 13.336 (9) | 0.836 v 0.793 (14) | 0.971 v 0.959 (13) | 0.9884 v 0.9849 | **FAIL** |
+| 20 | 13.055 v 13.417 (10) | 0.837 v 0.790 (13) | 0.971 v 0.959 (13) | 0.9853 v 0.9862 | **FAIL** |
+
+Each passes in 3 of 5 orders. Its lead on face MAE is about as large as the change between orders, so the pass in the
+normal order is not firm. The plain option has no large words, so it does not meet the 1x readability rule, and it is
+not the gated design. All numbers per photo: `data/eval/results/word-orders_2026-12-26.json`.
+
+### Reading every word instead of a sample
+
+The gate samples up to 300 words per photo. Read once in full at 4x zoom, on the 15 evaluation photos with names:
+
+| | Words | Missed | Mean recovery per photo |
+|---|---|---|---|
+| Default engine | 62,440 | 1.4% | 0.9866 |
+| Masked halftone | 23,873 | 1.1% | 0.9875 |
+
+The engine places more words because its letters are smaller. What gets lost, on six of the photos:
+
+| | Default engine | Masked halftone |
+|---|---|---|
+| Words with an I missed | 2.70% of 9,318 | 1.22% of 3,533 |
+| Words without an I missed | 0.64% of 16,009 | 0.87% of 6,676 |
+| Misses that lost only the letter I | 32% | 28% |
+| Misses with a wrong letter | 61% | 12% |
+| Misses with extra letters | 5% | 37% |
+| Misses that lost other letters | 2% | 24% |
+
+The narrow I is the weak point: QUIET reads as QUET, PORTRAIT as PORTRAT, SPIRIT as SPIRT, and in LINCOLN the pair LI
+reads as U. Words at the start of a line are missed a little more often (2.1%) than the average, and bent words are not
+harder than straight ones. The gate's sampling was not changed.

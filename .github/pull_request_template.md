@@ -13,15 +13,15 @@
 ## Validation
 - [ ] Unit tests
 - [ ] Integration/smoke checks
-- [ ] Deterministic seed behavior verified (if layout touched)
+- [ ] Golden outputs unchanged, or the change explained (if the drawing changed)
 - [ ] CLI path verified (if CLI touched)
 - [ ] Gradio path verified (if UI touched)
 
 Commands run:
 ```bash
 pytest -q
-python cli.py --help
-python app.py
+ruff check .
+glyph render data/eval/images/marie_curie.jpg --text data/eval/words.txt --name "Marie Curie" --png -o out.svg
 ```
 
 ## Visual Evidence (for rendering/layout PRs)
@@ -35,12 +35,12 @@ python app.py
 
 ## Docs
 - [ ] README updated (if needed)
-- [ ] `docs/algorithm.md` updated (if algorithm changed)
+- [ ] `docs/architecture/README.md` updated (if a stage changed)
+- [ ] `docs/evaluation.md` updated, failures included (if the default render changed)
 - [ ] `docs/limitations.md` updated (if constraints changed)
-- [ ] `docs/gpu-roadmap.md` updated (if GPU plan changed)
 
 ## Checklist
-- [ ] No React/Next.js/auth/db/cloud scope added
+- [ ] No photo without a source, licence and hash in its manifest
 - [ ] Python-first, local-first workflow preserved
 - [ ] Code formatted and readable
 - [ ] Tests pass locally

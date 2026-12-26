@@ -1,5 +1,7 @@
 # GlyphForge Algorithm Notes
 
+> This page describes the older word-packing engine (`cli.py`, `glyphforge/typography`). For the current engine see [How it works](architecture/README.md).
+
 This document explains the current MVP algorithm used for local typographic
 portrait generation.
 

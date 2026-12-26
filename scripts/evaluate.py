@@ -69,7 +69,12 @@ def render_lanes(image: Path, out_dir: Path, seed: int) -> Path:
 
 DEFAULT_WASH = 0.30  # strength used by a bare --wash
 WASH = 0.0  # set by --wash; the gate scores the engine without it
-MODE, COLOR, NAME_POSITION = "both", "mono", "lower"  # engine only, set by the options; the gate scores the defaults
+DESIGN, MODE, COLOR, NAME_POSITION = (
+    "named",
+    "both",
+    "mono",
+    "lower",
+)  # engine only, set by the options; the gate scores the defaults
 NAME = ""  # set per photo by --names; empty leaves every arm as it was
 
 
@@ -85,7 +90,9 @@ def render_streamlines(image: Path, out_dir: Path, seed: int) -> Path:
         image,
         WORDS,
         out_dir,
-        RenderOptions(seed=seed, wash=WASH, name=NAME, mode=MODE, color=COLOR, name_position=NAME_POSITION),
+        RenderOptions(
+            seed=seed, wash=WASH, name=NAME, design=DESIGN, mode=MODE, color=COLOR, name_position=NAME_POSITION
+        ),
     )
     return result.svg_path
 
@@ -135,10 +142,25 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
-def is_gated(engine: str, names: bool, mode: str, color: str, name_position: str, wash: float) -> bool:
-    """Only the engine's default render with names is gated; other styles and arms are labelled as not gated."""
+def is_gated(
+    engine: str,
+    names: bool,
+    mode: str,
+    color: str,
+    name_position: str,
+    wash: float,
+    start_word: int = 0,
+    design: str = "named",
+) -> bool:
+    """Only the engine's default render with names, words in file order, is gated; other styles and arms are labelled as not gated."""
     default = ("streamlines", True, "both", "mono", "lower", 0.0)
-    return (engine, names, mode, color, name_position, wash) == default
+    return (engine, names, mode, color, name_position, wash) == default and (start_word, design) == (0, "named")
+
+
+def start_at(words: str, start: int) -> str:
+    """The comma separated words, starting at word ``start``; the words before it move to the end."""
+    units = [word.strip() for word in words.split(",")]
+    return ", ".join(units[start:] + units[:start]) if start else words
 
 
 def photo_name(names: dict[str, str | None], photo_id: str) -> str:
@@ -164,10 +186,10 @@ def check_wash(engine: str, wash: float) -> None:
         raise SystemExit("--wash applies to --engine streamlines only (data/DECISIONS.md)")
 
 
-def check_fill(engine: str, mode: str, color: str, name_position: str = "lower") -> None:
+def check_fill(engine: str, mode: str, color: str, name_position: str = "lower", design: str = "named") -> None:
     """The controls have no fill or color modes and no large name."""
-    if (mode, color, name_position) != ("both", "mono", "lower") and engine != "streamlines":
-        raise SystemExit("--mode, --color and --name-position apply to --engine streamlines only")
+    if (mode, color, name_position, design) != ("both", "mono", "lower", "named") and engine != "streamlines":
+        raise SystemExit("--design, --mode, --color and --name-position apply to --engine streamlines only")
 
 
 def results_name(engine: str, tag: str, wash: float) -> str:
@@ -258,7 +280,11 @@ def main() -> None:
         default="lower",
         help="chest puts the name right under the face; such a render is not gated.",
     )
+    parser.add_argument(
+        "--design", choices=["named", "plain"], default="named", help="plain has no large text; it is not gated."
+    )
     parser.add_argument("--names", action="store_true", help="Give every arm the photo's name (names.json of the set).")
+    parser.add_argument("--start-word", type=int, default=0, help="Begin the word list here, in every arm.")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
     parser.add_argument(
         "--rescore",
@@ -269,11 +295,13 @@ def main() -> None:
     args = parser.parse_args()
     check_sealed(args.image_set, args.engine, args.final_report)
     check_wash(args.engine, args.wash)
-    check_fill(args.engine, args.mode, args.color, args.name_position)
+    check_fill(args.engine, args.mode, args.color, args.name_position, args.design)
     log_holdout_run(args.image_set, sys.argv[1:])
 
-    global WASH, NAME, MODE, COLOR, NAME_POSITION
+    global WASH, NAME, DESIGN, MODE, COLOR, NAME_POSITION, WORDS
+    WORDS = start_at(WORDS, args.start_word)
     WASH, MODE, COLOR, NAME_POSITION = args.wash, args.mode, args.color, args.name_position
+    DESIGN = args.design
     set_dir = SETS[args.image_set]
     manifest = json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))
     names = json.loads((set_dir / "names.json").read_text(encoding="utf-8")) if args.names else {}
@@ -336,7 +364,11 @@ def main() -> None:
         "names": args.names,
         "mode": args.mode,
         "name_position": args.name_position,
-        "gated": is_gated(args.engine, args.names, args.mode, args.color, args.name_position, args.wash),
+        "gated": is_gated(
+            args.engine, args.names, args.mode, args.color, args.name_position, args.wash, args.start_word, args.design
+        ),
+        "start_word": args.start_word,
+        "design": args.design,
         "color": args.color,
         "source_derived": bool(args.wash),
         "command": "python scripts/evaluate.py " + " ".join(a for a in sys.argv[1:] if a != "--rescore"),

@@ -1,5 +1,7 @@
 # GlyphForge Architecture
 
+> This page describes the first version of this repository; `studies/`, `experiments/` and `examples/` are no longer in it. For the current engine see [How it works](architecture/README.md).
+
 This repository is intentionally split into reusable engine code and
 target-specific study code.
 

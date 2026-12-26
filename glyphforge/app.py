@@ -10,7 +10,7 @@ from typing import Any
 
 from glyphforge.canvas.fit import load_presets
 from glyphforge.lanes.regions import MODES
-from glyphforge.pipeline import COLORS, RenderOptions
+from glyphforge.pipeline import COLORS, DESIGNS, RenderOptions
 from glyphforge.render import USER_ERRORS, InputError, render
 from glyphforge.textfit.hero import NAME_POSITIONS
 
@@ -23,11 +23,12 @@ def generate(
     mode: str = "both",
     color: str = "mono",
     name_position: str = "lower",
+    design: str = "named",
 ) -> tuple[str, str, str]:
     """Render into a new temporary folder. Returns the SVG path, the PNG path and any notes."""
     if not photo_path:
         raise InputError("no photo given")
-    options = RenderOptions(name=name or "", mode=mode, color=color, name_position=name_position)
+    options = RenderOptions(name=name or "", mode=mode, color=color, name_position=name_position, design=design)
     folder = Path(tempfile.mkdtemp(prefix="glyphportrait-"))
     try:
         result = render(Path(photo_path), text or "", folder / "portrait.svg", canvas=canvas, options=options, png=True)
@@ -67,12 +68,15 @@ def build_app() -> Any:
                 mode = gr.Radio(list(MODES), value=default.mode, label="Fill")
                 color = gr.Radio(list(COLORS), value=default.color, label="Color")
                 name_position = gr.Radio(list(NAME_POSITIONS), value=default.name_position, label="Name position")
+                design = gr.Radio(
+                    list(DESIGNS), value=default.design, label="Design (plain: no large name or keywords)"
+                )
                 button = gr.Button("Make the portrait", variant="primary")
             with gr.Column():
                 preview = gr.Image(label="Portrait", type="filepath")
                 svg_file = gr.File(label="SVG")
                 png_file = gr.File(label="PNG")
                 notes = gr.Textbox(label="Notes", interactive=False)
-        inputs = [photo, text, canvas, name, mode, color, name_position]
+        inputs = [photo, text, canvas, name, mode, color, name_position, design]
         button.click(on_click, inputs, [preview, svg_file, png_file, notes])
     return page
