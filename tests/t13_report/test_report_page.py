@@ -515,3 +515,20 @@ def test_arms_with_another_word_order_or_no_wash_field_are_refused(case, capsys)
     del case.engine["wash"]
     assert case.run() == 2
     assert "washed" in capsys.readouterr().err
+
+
+def test_arms_or_readability_of_another_photo_set_are_refused(case, capsys):
+    case.control["image_set"] = "holdout"
+    assert case.run() == 2
+    assert "differ in image_set" in capsys.readouterr().err
+    case.control["image_set"] = "public"
+    case.readability = {**case.readability, "image_set": "holdout"}
+    assert case.run() == 2
+    assert "readability.json is not for" in capsys.readouterr().err
+
+
+def test_the_smallest_lead_is_measured_against_the_usual_gap_of_each_metric(case):
+    """clear_win: small in face error for that metric, although the number itself is larger than an edge gap."""
+    case.engine["per_image"][0].update(zip(KEYS, (11.94, 0.75, 0.95, 0.7, 0.99)))
+    case.engine["per_image"][1].update(zip(KEYS, (9.0, 0.74, 0.94, 0.7, 0.99)))
+    assert list(rows(section(case.run(), "barely"))) == ["clear_win"]

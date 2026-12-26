@@ -142,6 +142,16 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
+STYLE = {"names": False, "design": "named", "mode": "both", "color": "mono", "name_position": "lower", "start_word": 0}
+
+
+def check_rescore(old: dict[str, object], args: argparse.Namespace) -> None:
+    """A re-scored render keeps its style, so the options must be those it was made with."""
+    for option, default in STYLE.items():
+        if old.get(option, default) != getattr(args, option):
+            raise SystemExit(f"--rescore: these renders were made with {option} = {old.get(option, default)!r}")
+
+
 def is_gated(
     engine: str,
     names: bool,
@@ -316,6 +326,7 @@ def main() -> None:
     previous: dict[str, dict[str, object]] = {}
     if args.rescore:
         old = json.loads((results_dir / results_name(args.engine, args.tag, args.wash)).read_text(encoding="utf-8"))
+        check_rescore(old, args)
         previous = {row["id"]: row for row in old["per_image"]}
     rows: list[dict[str, object]] = []
     for entry in manifest["images"]:

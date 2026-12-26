@@ -13,7 +13,7 @@ from glyphforge.canvas.fit import load_presets
 from glyphforge.lanes.regions import MODES
 from glyphforge.models import MODELS, ModelUnavailable, model_path
 from glyphforge.pipeline import COLORS, DESIGNS, RenderOptions
-from glyphforge.render import USER_ERRORS, InputError, render
+from glyphforge.render import USER_ERRORS, InputError, make_options, render
 from glyphforge.textfit.hero import NAME_POSITIONS
 
 RENDER_MODELS = ("yunet", "pphumanseg")  # face detection and the person mask; the others are for evaluation only
@@ -68,7 +68,7 @@ def _setup(everything: bool) -> None:
 
 
 def _render(args: argparse.Namespace) -> None:
-    options = RenderOptions(
+    options = make_options(
         name=args.name, design=args.design, mode=args.mode, color=args.color, name_position=args.name_position
     )
     output = args.output or Path(f"{args.photo.stem}-portrait.svg")  # its PNG can never have the photo's own name

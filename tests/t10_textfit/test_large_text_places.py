@@ -83,7 +83,7 @@ def test_name_keeps_a_margin_to_the_bottom_edge():
 
 
 def keywords_on(mask, tone):
-    return place_keywords(KEYWORDS, mask.copy(), tone.astype(np.float32), SCALE, FACE, H, H / 230)
+    return place_keywords(KEYWORDS, mask.copy(), tone.astype(np.float32), SCALE, FACE, H)
 
 
 def test_keywords_stay_off_the_face_even_where_it_is_the_quietest_spot():

@@ -235,3 +235,11 @@ with status `pending_owner_check` and the owner's own photo are no longer in it.
 - **Scope of the holdout log.** It covers `scripts/evaluate.py`. `scripts/mask_iou.py` and three test files also read
   holdout photos (masks and halftones, no engine scores) and are not logged.
 - **`evaluate.py --only` runs are no longer labelled gated**, and neither is the repaired attempt 3.
+
+## 2026-12-26: findings of the test audit
+
+25 bugs were planted; 14 were not noticed in the test folders that were run. Eleven of them now have a test
+(`tests/t14_audit`, `tests/t13_report`), and each test was seen to fail with its bug. Not covered: an unscaled face
+centre on large photos and a view box rounded by less than a pixel (no visible effect found), and a mask step that only
+the older engines use. Also fixed: `--design plain --mode outline` gives one error line, and `--rescore` refuses options
+other than those of the render.

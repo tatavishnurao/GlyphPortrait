@@ -44,6 +44,14 @@ class InputError(ValueError):
 USER_ERRORS = (InputError, PrepError, CanvasError, MaskQualityError, ModelUnavailable)
 
 
+def make_options(**choices: str) -> RenderOptions:
+    """RenderOptions from what the user chose; choices that do not go together are the user's to fix."""
+    try:
+        return RenderOptions(**choices)
+    except ValueError as exc:
+        raise InputError(str(exc)) from exc
+
+
 def _canvas_size(canvas: str) -> tuple[int, int]:
     canvas, presets = canvas.strip(), load_presets()
     size = output_size(canvas)
