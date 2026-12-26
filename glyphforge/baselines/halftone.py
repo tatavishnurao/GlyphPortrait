@@ -3,9 +3,12 @@
 Two controls. Same canvas, same word stream, same tone levels, same text layout and SVG writer as the
 engine. What it leaves out is what the engine is meant to add: no orientation field, no
 streamlines. The plain halftone also has no subject mask and no face detection. The masked
-halftone keeps its rows inside the engine's subject mask, so comparing it with the engine
-isolates the field, and comparing it with the plain halftone isolates the mask. Tone is plain
-source luminance in both.
+halftone keeps its rows inside the engine's subject mask, and comparing it with the
+plain halftone isolates the mask. Tone is plain source luminance in both.
+
+Comparing it with the engine does not isolate the field: the engine also has 230 lines on the long side
+(100 rows here), its own tone levels and a tone correction loop. See docs/evaluation.md, "Straight rows as
+fine as the engine's lines".
 The engine has to beat this to show that its structure does any work.
 """
 

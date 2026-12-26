@@ -6,7 +6,7 @@
   "names": true,
   "mode": "both",
   "name_position": "lower",
-  "gated": true,
+  "gated": false,
   "start_word": 0,
   "color": "mono",
   "source_derived": false,

@@ -226,3 +226,12 @@ It does not meet the 1x readability rule, because it has no large words.
 
 `docs/gallery/contact_sheet.jpg` now shows the current default on the 11 cleared evaluation photos. The three photos
 with status `pending_owner_check` and the owner's own photo are no longer in it. Photo credits are in `data/README.md`.
+
+## 2026-12-26: findings of the leakage audit
+
+- **The control does not isolate the field.** It has 100 rows, the engine 230 lines. With 230 rows the control beats the
+  engine on all three picture metrics (face MAE 9.218 v 14.050) and loses on OCR 4x (0.9444 v 0.9867). Reported in the
+  README; the frozen control and rule are unchanged.
+- **Scope of the holdout log.** It covers `scripts/evaluate.py`. `scripts/mask_iou.py` and three test files also read
+  holdout photos (masks and halftones, no engine scores) and are not logged.
+- **`evaluate.py --only` runs are no longer labelled gated**, and neither is the repaired attempt 3.

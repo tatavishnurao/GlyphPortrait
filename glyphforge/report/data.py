@@ -180,6 +180,10 @@ def load_comparison(
         raise ValueError(f"{engine_path.name} and {control_path.name} differ in image_set")
     if None not in named.values() and named["engine"] != named["halftone"]:
         raise ValueError(f"{engine_path.name} and {control_path.name} differ in names")
+    if engine.get("start_word", 0) != control.get("start_word", 0):  # older files all start at the first word
+        raise ValueError(f"{engine_path.name} and {control_path.name} differ in start_word")
+    if not isinstance(engine.get("wash"), (int, float)):
+        raise ValueError(f"{engine_path.name} does not say whether the photo was washed in")
     engine_rows, control_rows = _rows(engine, engine_path.name), _rows(control, control_path.name)
     _check_same_photos(engine_rows, control_rows, f"{engine_path.name} v {control_path.name}")
     _check_metrics(engine_rows, control_rows, engine_path.name)

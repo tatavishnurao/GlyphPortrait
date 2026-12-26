@@ -364,7 +364,10 @@ def main() -> None:
         "names": args.names,
         "mode": args.mode,
         "name_position": args.name_position,
-        "gated": is_gated(
+        # The label covers the options, not the code: an unmerged engine version needs its own note.
+        "gated": not args.only
+        and args.image_set != "local"
+        and is_gated(
             args.engine, args.names, args.mode, args.color, args.name_position, args.wash, args.start_word, args.design
         ),
         "start_word": args.start_word,

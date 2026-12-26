@@ -504,3 +504,14 @@ def test_readability_script_records_engine_and_tag(tmp_path, monkeypatch):
     saved = json.loads((data / "results" / "readability_streamlines_x1.json").read_text())
     assert (saved["engine"], saved["tag"]) == ("streamlines", "x1")
     assert (saved["readable"], saved["photos"], saved["passed"]) == (0, 1, False)
+
+
+def test_arms_with_another_word_order_or_no_wash_field_are_refused(case, capsys):
+    case.control["start_word"] = 5
+    assert case.run() == 2
+    assert "differ in start_word" in capsys.readouterr().err
+    case.engine["start_word"] = 5
+    assert "<html" in case.run()
+    del case.engine["wash"]
+    assert case.run() == 2
+    assert "washed" in capsys.readouterr().err
