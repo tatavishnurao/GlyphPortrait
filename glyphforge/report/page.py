@@ -190,7 +190,9 @@ def _verdict_section(c: Comparison) -> str:
         lines.append("<p>gate status not recorded in the engine file</p>")
     decides = ""
     if image_set != DECIDING_SET:
-        decides = f" The win rule is decided on the {DECIDING_SET} set, not on this one."
+        decides = (
+            f" The win rule is decided on the {DECIDING_SET} set, not on this one: this page alone is not a final pass."
+        )
     lines.append(f"<p>Set: {escape(image_set)}, {len(c.engine_rows)} photos.{decides}</p>")
     named = ", ".join(f"{arm} {({True: 'yes', False: 'no', None: 'unknown'})[flag]}" for arm, flag in c.named.items())
     lines.append(f"<p>Names in the words: {named}.</p>")

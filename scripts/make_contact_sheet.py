@@ -3,6 +3,9 @@
     python scripts/evaluate.py --engine streamlines   # writes outputs/eval/streamlines/current/
     python scripts/make_contact_sheet.py              # -> docs/gallery/contact_sheet.jpg
 
+The committed sheet shows the 2026-12-25 freeze: --renders outputs/eval/streamlines/freeze-2026-12-25-names
+--results data/eval/results/streamlines_freeze-2026-12-25-names.json
+
 The blurred column uses the same blur as the tone metric (sigma = face width / 30),
 so it shows what "tone r" compares. Only cleared photos of the public set are used.
 """
