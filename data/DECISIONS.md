@@ -252,3 +252,11 @@ Decided by the owner.
   run planned for CP3, which is still mentioned in earlier entries, in `freeze-2026-12-25.json` and in `refreeze.py`.
 - **No sealed evaluation:** only a manifest exists, and the engine was never run on it.
 - v1 ships with the default reported as failing the gate, and `--design plain` as an ungated option.
+
+## 2026-12-26: the engine at 100 lines is rejected
+
+Decided by the owner after a look at four photos: readable text, but the faces break (face MAE 32.9 against 17.2 for
+the default). `explore/100-lines` stays unmerged. Numbers: docs/evaluation.md.
+
+A product style `--design rows` was asked for next: straight rows with a large name and keywords. It is not a gate
+attempt, and no result of it counts for the gate.

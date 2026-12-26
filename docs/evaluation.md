@@ -596,3 +596,18 @@ does not use it, and the 1x readability rule checks only the name and the top th
 
 The size of the text decides this: at 230 lines nothing is read at 1x in either design. A win over the halftone on the
 rule would therefore not mean that the portrait is as easy to read.
+
+### The engine at 100 lines: tried and rejected (exploration, 2026-12-26)
+
+The default engine with one setting changed (`line_scale` 2.3), so it has as many lines as the halftone has rows. Four
+evaluation photos, chosen by lighting and framing before rendering; means. Not tuned, not gated, not merged: script and
+numbers are on the local branch `explore/100-lines`.
+
+| | Letter size (median) | Face MAE (lower is better) | OCR 1x, all words | OCR 4x |
+|---|---|---|---|---|
+| Default, 230 lines | 6 px | 17.2 | 0.2% | 98.9% |
+| Engine, 100 lines | 13.75 px | 32.9 | 99.8% | 99.9% |
+| Masked halftone, 100 rows | 10.25 px | 14.4 | 71.1% | 99.3% |
+
+The words can be read at normal size, but the face error is worse on all four photos and two of the faces cannot be
+recognised. Many short curved lines have no room for a word of that size. The owner rejected it.
