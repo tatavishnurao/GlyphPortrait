@@ -22,7 +22,7 @@ CRNN 32 MB) into `~/.cache/glyphportrait/models`, verified by SHA-256.
 
 ## Image set
 
-`data/eval/manifest.json`: 15 public-domain portraits from Wikimedia Commons
+`data/eval/manifest.json`: 14 portraits from Wikimedia Commons, marked public domain there
 (license read from the Commons API when fetched) and the repository owner's
 own photo. Chosen for spread: colour, black-and-white and paintings; a range
 of skin tones, ages and genders; plain, busy and dark backgrounds; two small
@@ -143,7 +143,7 @@ detected on at least 8 of 16, the same count as P2.4. The sigma was fixed by tha
 at detection rates; the earlier diagnostic tried fw/80, fw/40 and fw/20 on the dev set and never fw/30.
 It is reported next to P2.4 everywhere and never counted instead of it.
 
-**Fresh holdout.** 16 CC0 / public-domain portraits (Nationaal Archief, NASA, Library of Congress)
+**Fresh holdout.** 16 (now 14) CC0 / public-domain portraits (Nationaal Archief, NASA, Library of Congress)
 listed with source URL and licence in `assets/SOURCES.md`. The file list is frozen in a commit before
 the engine is run on it; no score is read before that commit.
 
@@ -176,7 +176,7 @@ rises by 0.073 and 4x OCR does not fall (+0.006, limit was -0.02). At 1x, P2.4 g
 holdout images. 0.30 was picked on the development set before the holdout run; 0.15 was not run on the
 holdout. Files: `data/holdout/results/streamlines_{base,wash30}.json`,
 `data/eval/results/streamlines_wash{15,30}.json`; visual comparison (no wash | wash) in
-`docs/gallery/wash_comparison_holdout.jpg`.
+`docs/gallery/wash_comparison_holdout.jpg` (engine of 2026-12-10, not the current one).
 
 Caveats. The wash is part of the image, not text: the "portrait made of text" is now text over a dim
 tonal image, which is a visible change in character (it softens the black background around the figure

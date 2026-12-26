@@ -4,7 +4,7 @@
     python scripts/make_contact_sheet.py              # -> docs/gallery/contact_sheet.jpg
 
 The blurred column uses the same blur as the tone metric (sigma = face width / 30),
-so it shows what "tone r" compares. Only the public set is used.
+so it shows what "tone r" compares. Only cleared photos of the public set are used.
 """
 
 from __future__ import annotations
@@ -38,6 +38,8 @@ def main() -> None:
     font = __import__("PIL.ImageFont", fromlist=["truetype"]).truetype(str(resolve_font_file(BUNDLED_FAMILY, 600)), 18)
     rows = []
     for entry in manifest["images"]:
+        if entry["licence_status"] != "cleared":  # the sheet shows the photo itself
+            continue
         row = results.get(entry["id"], {})
         png = args.renders / entry["id"] / "portrait.png"
         src = np.array(Image.open(ROOT / "data" / "eval" / entry["file"]).convert("RGB"))

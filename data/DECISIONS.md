@@ -221,3 +221,8 @@ branch `exec/tuning-attempt-3-repaired`. Reported only: the CP1 engine passes in
 byte-identical to CP1: the current code also turns lines that run from right to left, so no text is upside down. Its own
 result, without names: face MAE 13.220 v 13.422 (9 of 15), pass in the normal order, pass in 3 of 5 orders (0, 5, 20).
 It does not meet the 1x readability rule, because it has no large words.
+
+## 2026-12-26: gallery and credits
+
+`docs/gallery/contact_sheet.jpg` now shows the current default on the 11 cleared evaluation photos. The three photos
+with status `pending_owner_check` and the owner's own photo are no longer in it. Photo credits are in `data/README.md`.
