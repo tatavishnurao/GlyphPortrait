@@ -142,14 +142,16 @@ def check_sealed(image_set: str, engine: str, final_report: bool) -> None:
         raise SystemExit("sealed set: the engine is scored on it only at T13 (--final-report). See data/DECISIONS.md.")
 
 
-STYLE = {"names": False, "design": "named", "mode": "both", "color": "mono", "name_position": "lower", "start_word": 0}
+STYLE = ("names", "design", "mode", "color", "name_position", "start_word", "wash", "seed")
 
 
 def check_rescore(old: dict[str, object], args: argparse.Namespace) -> None:
     """A re-scored render keeps its style, so the options must be those it was made with."""
-    for option, default in STYLE.items():
-        if old.get(option, default) != getattr(args, option):
-            raise SystemExit(f"--rescore: these renders were made with {option} = {old.get(option, default)!r}")
+    if "design" not in old:  # written before a file recorded its whole style
+        raise SystemExit("--rescore: this older result file does not record its style; use a new --tag")
+    for option in STYLE:
+        if old.get(option) != getattr(args, option):
+            raise SystemExit(f"--rescore: these renders were made with {option} = {old.get(option)!r}")
 
 
 def is_gated(
@@ -170,6 +172,8 @@ def is_gated(
 def start_at(words: str, start: int) -> str:
     """The comma separated words, starting at word ``start``; the words before it move to the end."""
     units = [word.strip() for word in words.split(",")]
+    if not 0 <= start < len(units):
+        raise SystemExit(f"--start-word must be 0 to {len(units) - 1}")
     return ", ".join(units[start:] + units[:start]) if start else words
 
 
@@ -377,6 +381,7 @@ def main() -> None:
         "name_position": args.name_position,
         # The label covers the options, not the code: an unmerged engine version needs its own note.
         "gated": not args.only
+        and args.seed == 7
         and args.image_set != "local"
         and is_gated(
             args.engine, args.names, args.mode, args.color, args.name_position, args.wash, args.start_word, args.design

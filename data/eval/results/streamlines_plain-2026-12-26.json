@@ -23,7 +23,7 @@
     "timing_note": "wall clock of the engine call only (excludes scoring), single process, CPU"
   },
   "tag": "plain-2026-12-26",
-  "commit": "6b3aa41",
+  "commit": "b055e7c",
   "command": "python scripts/evaluate.py --engine streamlines --set public --no-report --design plain (one process per photo, joined; render_seconds not comparable)",
   "per_image": [
     {

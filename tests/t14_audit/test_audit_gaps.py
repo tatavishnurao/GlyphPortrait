@@ -183,3 +183,17 @@ def test_rescoring_with_another_style_is_refused(scored):
     with pytest.raises(SystemExit, match="design = 'plain'"):
         scored("--names", "--rescore")
     assert scored("--names", "--rescore", "--design", "plain")["gated"] is False
+
+
+def test_rescoring_a_file_without_a_recorded_style_is_refused(scored, tmp_path):
+    result = scored("--names")
+    del result["design"]
+    (tmp_path / "results" / "streamlines_t.json").write_text(json.dumps(result))
+    with pytest.raises(SystemExit, match="does not record its style"):
+        scored("--names", "--rescore")
+
+
+def test_another_seed_is_not_gated_and_a_start_past_the_list_is_refused(scored):
+    assert scored("--names", "--seed", "8")["gated"] is False
+    with pytest.raises(SystemExit, match="--start-word"):
+        scored("--names", "--start-word", "30")

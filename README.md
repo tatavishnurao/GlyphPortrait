@@ -115,6 +115,7 @@ All results, failures included: [docs/evaluation.md](docs/evaluation.md). A repo
 python -m glyphforge.report \
   --engine data/eval/results/streamlines_freeze-2026-12-25-names.json \
   --control data/eval/results/masked-halftone_freeze-2026-12-25-names.json \
+  --readability data/eval/results/readability_streamlines_freeze-2026-12-25-names.json \
   --out report.html
 ```
 
