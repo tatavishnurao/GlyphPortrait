@@ -130,11 +130,12 @@ def place_keywords(
     face: Box | None,
     long_edge: float,
     name_size: float | None = None,
+    sizes: tuple[float, float] = (KEYWORD_PX, KEYWORD_MIN_PX),
 ) -> dict[str, list[Band]]:
     """Up to KEYWORD_COPIES bands per keyword. Every keyword gets its first band before any gets a second.
 
     ``free`` (analysis grid) is where text may go; the bands chosen here are closed in it. ``name_size`` is the
-    size of the placed name, if any: keywords stay smaller.
+    size of the placed name, if any: keywords stay smaller. ``sizes``: largest and smallest at REFERENCE_EDGE.
     """
     placed: dict[str, list[Band]] = {k: [] for k in keywords}
     rows, cols = np.indices(free.shape, dtype=np.float32)
@@ -150,8 +151,8 @@ def place_keywords(
         portrait = (np.abs(x - fx - fw / 2) < 1.6 * fw) & (y < fy + (1 + PORTRAIT_FACES) * fh)
     grow = long_edge / REFERENCE_EDGE
     limit = math.inf if name_size is None else KEYWORD_TO_NAME * name_size
-    largest = _quarter(max(KEYWORD_MIN_PX, min(KEYWORD_PX * grow, limit)))
-    smallest = _quarter(min(largest, max(KEYWORD_MIN_PX, KEYWORD_MIN_PX * grow)))
+    largest = _quarter(max(KEYWORD_MIN_PX, min(sizes[0] * grow, limit)))
+    smallest = _quarter(min(largest, max(KEYWORD_MIN_PX, sizes[1] * grow)))
     chosen: list[Band] = []
     tone = tone.astype(np.float32)
     for copy in range(KEYWORD_COPIES):

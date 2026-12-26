@@ -31,7 +31,8 @@ glyph render data/eval/images/marie_curie.jpg --text data/eval/words.txt --name 
 |---|---|
 | `--canvas` | `1x1`, `4x5` (default), `3x4`, `2x3`, `9x16`, `16x9`, `a4`, or `WIDTHxHEIGHT` in pixels, 400 or more per side |
 | `--name` | drawn once, large, low on the body |
-| `--design` | `named` (default) or `plain`: small words only, without a large name, large keywords or outline band |
+| `--design` | `named` (default), `plain`: small words only, without a large name, large keywords or outline band, or `rows`: larger text in straight rows, with a large name and keywords; most words can be read at normal size, but fine facial detail is lost; not evaluated against the win rule |
+| `--outline` | With `--design rows` only: brighter letters along the edge of the person |
 | `--mode` | `both` (default), `outline` or `body`: the part of the person that is filled |
 | `--color` | `mono` (default) or `photo`: a few blurred colours from the photo |
 | `--name-position` | `lower` (default) or `chest` |

@@ -40,8 +40,9 @@ def build_parser() -> argparse.ArgumentParser:
         "--design",
         choices=DESIGNS,
         default=default.design,
-        help="named: large name and keywords; plain: small words only",
+        help="named: large name and keywords; plain: small words only; rows: straight rows, large name and keywords",
     )
+    cmd.add_argument("--outline", action="store_true", help="with --design rows: brighter letters along the edge")
     cmd.add_argument("--mode", choices=MODES, default=default.mode, help="part of the person to fill with words")
     cmd.add_argument("--color", choices=COLORS, default=default.color, help="text colour")
     cmd.add_argument("--name-position", choices=NAME_POSITIONS, default=default.name_position)
@@ -69,7 +70,12 @@ def _setup(everything: bool) -> None:
 
 def _render(args: argparse.Namespace) -> None:
     options = make_options(
-        name=args.name, design=args.design, mode=args.mode, color=args.color, name_position=args.name_position
+        name=args.name,
+        design=args.design,
+        outline=args.outline,
+        mode=args.mode,
+        color=args.color,
+        name_position=args.name_position,
     )
     output = args.output or Path(f"{args.photo.stem}-portrait.svg")  # its PNG can never have the photo's own name
     result = render(args.photo, _read_text(args.text), output, canvas=args.canvas, options=options, png=args.png)

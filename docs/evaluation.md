@@ -611,3 +611,19 @@ numbers are on the local branch `explore/100-lines`.
 
 The words can be read at normal size, but the face error is worse on all four photos and two of the faces cannot be
 recognised. Many short curved lines have no room for a word of that size. The owner rejected it.
+
+### The rows design (product style, not gated)
+
+`--design rows` draws the masked halftone's 100 straight rows and adds the large name and keywords. It is built from the
+control's layout, so it says nothing about the engine and was not put through the win rule. Means of the same four
+evaluation photos, one word order, not tuned; per photo in `data/eval/results/rows-four-photos_2026-12-26.json`.
+
+| | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 1x, all words | OCR 4x |
+|---|---|---|---|---|---|
+| Default | 17.2 | 0.787 | 0.946 | 0.2% | 98.9% |
+| Rows | 14.7 | 0.744 | 0.937 | 70.0% | 99.1% |
+| Rows with `--outline` | 14.3 | 0.759 | 0.941 | 71.2% | 99.1% |
+| Masked halftone (control) | 14.4 | 0.760 | 0.941 | 71.1% | 99.2% |
+
+The large text leaves the rows across the face where they were, but the words in them fall differently, and the name can
+reach into the scored head area. `--outline` keeps letters at the subject's edge from going dark, never in the face box.

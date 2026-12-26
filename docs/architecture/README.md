@@ -29,6 +29,7 @@ flowchart TD
   the `wash` option of the Python function: it puts a blurred copy of the photo under the text, is off by default, and
   is labelled as derived from the source.
 - `--design plain` skips step 4 and the outline band.
+- `--design rows` replaces the flow lines with straight rows (`textfit/rows.py`, a copy of the frozen control's layout) and takes the photo's brightness directly, without correction passes.
 - Models (`glyphforge/models.py`) are downloaded by `glyph setup` and checked against a fixed hash. `render()` never
   downloads. The evaluation tools fetch their two extra models on first use.
 
