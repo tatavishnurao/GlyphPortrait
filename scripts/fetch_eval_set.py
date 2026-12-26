@@ -48,9 +48,7 @@ PUBLIC_SET: list[tuple[str, str, list[str]]] = [
     ("albert_einstein", "File:Einstein 1921 by F Schmutzer - restoration.jpg", ["bw", "historic"]),
     ("marie_curie", "File:Marie Curie c. 1920s.jpg", ["bw", "historic"]),
     ("harriet_tubman", "File:Harriet Tubman by Squyer, NPG, c1885.jpg", ["bw", "historic"]),
-    ("migrant_mother", "File:Lange-MigrantMother02.jpg", ["bw", "occlusion", "busy_background"]),
-    ("mona_lisa", "File:Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg", ["painting"]),
-    ("pearl_earring", "File:1665 Girl with a Pearl Earring.jpg", ["painting", "dark_background", "three_quarter"]),
+    # migrant_mother, mona_lisa and pearl_earring removed 2026-12-26 (licence not checked): see data/DECISIONS.md.
     ("van_gogh", "File:Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg", ["painting", "textured"]),
 ]
 
@@ -62,18 +60,6 @@ DEV_SET: list[tuple[str, str, list[str]]] = [
     ("sunita_williams", "File:Sunita Williams.jpg", ["color", "studio"]),
     ("neil_armstrong", "File:Neil Armstrong pose.jpg", ["color", "busy_background"]),
     ("hildegard_knef", "File:Hildegard Knef tijdens TV-opname, Bestanddeelnr 922-2013.jpg", ["bw", "cc0"]),
-]
-
-# The repository owner's own photo. The file is committed by the owner; it is not fetched.
-OWN_SET: list[dict[str, object]] = [
-    {
-        "id": "vishnu",
-        "file": "images/vishnu.jpg",
-        "source": "Repository owner's own photo",
-        "license": "Own photo of the repository owner, published in this repository with the owner's permission",
-        "author": "Tata Vishnu Rao",
-        "tags": ["color", "plain_background", "own"],
-    }
 ]
 
 
@@ -149,13 +135,11 @@ def refresh() -> None:
             }
         )
         print(f"{image_id}: {info['license']}")
-    for own in OWN_SET:
-        path = EVAL_DIR / str(own["file"])
-        if not path.exists():
-            raise SystemExit(f"missing own photo {path}; copy it there first")
-        sha = hashlib.sha256(path.read_bytes()).hexdigest()
-        entries.append({**own, "sha256": sha, **reviewed.get(str(own["id"]), {})})
-    MANIFEST.write_text(json.dumps({"long_edge": LONG_EDGE, "images": entries}, indent=2) + "\n", encoding="utf-8")
+    refreshed: dict[str, object] = {"long_edge": LONG_EDGE, "images": entries}
+    if MANIFEST.exists():  # the frozen results are checked against these ids and hashes
+        old = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        refreshed["removed_images"] = old.get("removed_images", [])
+    MANIFEST.write_text(json.dumps(refreshed, indent=2) + "\n", encoding="utf-8")
 
 
 def fetch_dev() -> None:

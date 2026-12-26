@@ -24,9 +24,9 @@
       "rasterizer": "resvg",
       "svg_sha256": "87ee7bb62fd5ba4f0db966182074bc729379c24f0dc829c903dde281a0ff457e"
     },
-    "vishnu": {
+    "marie_curie": {
       "rasterizer": "resvg",
-      "svg_sha256": "b1978c8b762a6026823974eb77ba17c94ff69584b9105ab17db559a37eed944d"
+      "svg_sha256": "6944e73f02e38bd14cd28f43865e67506d2fec9159853d249704e71c90748030"
     }
   },
   "streamline": {
@@ -70,25 +70,9 @@
       "png_sha256": "0ea3cf18ee911313e7d469c88a843174b70d27095b2bd4b347e5239ee9505277",
       "svg_sha256": "ae42cdfe5e11d13872ce46bfbd8692af5d30da7d9746da3c53db60bdc9e5bf5c"
     },
-    "migrant_mother": {
-      "png_sha256": "574b0ef1f0d321f366ac397b8b849f0f7f79b0b4b0815c6f4d907734d6b729c8",
-      "svg_sha256": "d147663f68dc813ea259cf5525af9956fe86cdba5db67b871e5050d88426fffd"
-    },
-    "mona_lisa": {
-      "png_sha256": "1b68635acaf337a392606f6e81f32aa4d2b916b65ef1238a7755a08539d42dc3",
-      "svg_sha256": "77dcb2f0951ba8283ff8162e519e1d1ac1bd41f226c44f2b98a3639d4d9411a4"
-    },
-    "pearl_earring": {
-      "png_sha256": "92409e74c41208c36247950cc1abe938f4cb278c0f1160ef97df800c0ccdb0e8",
-      "svg_sha256": "bb0b4bfbdcdcc6428cfb20fa08f0c8fa6efbca75261a2bdbe60a4115f3953a0c"
-    },
     "van_gogh": {
       "png_sha256": "e91b77c568bcda04108d252ff8beaabcfa1b9fec605b7f76f82b120925291ca1",
       "svg_sha256": "6a54172f49a3b1239c8613cfca942e6eaa04500ba36d4d84382aab1638594e20"
-    },
-    "vishnu": {
-      "png_sha256": "4bf549d212e9908d4784df6736286e52ac2a6ad3b5d95098a32e867cc4008db3",
-      "svg_sha256": "5580199bf231725b268f38d43eaf3e4a96f49b77e1e4e3cac0696243a2f5a69b"
     }
   },
   "thresholds_sha256": "b7978e905efe1ee7f4d376fa18a8bf93c50a81dacaf1d4ea4164e87f726d125a"

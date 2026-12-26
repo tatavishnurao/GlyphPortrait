@@ -293,94 +293,6 @@
       }
     },
     {
-      "id": "migrant_mother",
-      "file": "images/migrant_mother.jpg",
-      "commons_title": "File:Lange-MigrantMother02.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Lange-MigrantMother02.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Lange-MigrantMother02.jpg/1920px-Lange-MigrantMother02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Dorothea Lange",
-      "original_size": [
-        6205,
-        8066
-      ],
-      "tags": [
-        "bw",
-        "occlusion",
-        "busy_background"
-      ],
-      "sha256": "7559a156819a08eb3960e8f2e083ef7dab2e4e99a5cadc02c089417012f4c0b9",
-      "licence_status": "pending_owner_check",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
-      "id": "mona_lisa",
-      "file": "images/mona_lisa.jpg",
-      "commons_title": "File:Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/1920px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Leonardo da Vinci",
-      "original_size": [
-        7479,
-        11146
-      ],
-      "tags": [
-        "painting"
-      ],
-      "sha256": "c75e6205d727708524f043afc32c83b239e07c3e713e819de1b647a13720c68d",
-      "licence_status": "pending_owner_check",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
-      "id": "pearl_earring",
-      "file": "images/pearl_earring.jpg",
-      "commons_title": "File:1665 Girl with a Pearl Earring.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/1920px-1665_Girl_with_a_Pearl_Earring.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Johannes Vermeer",
-      "original_size": [
-        12285,
-        14550
-      ],
-      "tags": [
-        "painting",
-        "dark_background",
-        "three_quarter"
-      ],
-      "sha256": "d55ca4bfa17c22e47c6dc6ef31e9a0f2b922d3e60336c4a4128e6702f8f5e149",
-      "licence_status": "pending_owner_check",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
       "id": "van_gogh",
       "file": "images/van_gogh.jpg",
       "commons_title": "File:Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg",
@@ -408,30 +320,32 @@
         "face_visible": null,
         "subject_small": null
       }
+    }
+  ],
+  "removed_images": [
+    {
+      "id": "migrant_mother",
+      "sha256": "7559a156819a08eb3960e8f2e083ef7dab2e4e99a5cadc02c089417012f4c0b9",
+      "removed": "2026-12-26",
+      "reason": "licence not checked by a person"
+    },
+    {
+      "id": "mona_lisa",
+      "sha256": "c75e6205d727708524f043afc32c83b239e07c3e713e819de1b647a13720c68d",
+      "removed": "2026-12-26",
+      "reason": "licence not checked by a person"
+    },
+    {
+      "id": "pearl_earring",
+      "sha256": "d55ca4bfa17c22e47c6dc6ef31e9a0f2b922d3e60336c4a4128e6702f8f5e149",
+      "removed": "2026-12-26",
+      "reason": "licence not checked by a person"
     },
     {
       "id": "vishnu",
-      "file": "images/vishnu.jpg",
-      "source": "Repository owner's own photo",
-      "license": "Own photo of the repository owner, published in this repository with the owner's permission",
-      "author": "Tata Vishnu Rao",
-      "tags": [
-        "color",
-        "plain_background",
-        "own"
-      ],
       "sha256": "d1ccdf0bc538f7a73fd6bbf156cf35b5e8046debd37b955976617c4daee99441",
-      "licence_status": "owner_photo",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
+      "removed": "2026-12-26",
+      "reason": "withdrawn by its owner"
     }
   ]
 }

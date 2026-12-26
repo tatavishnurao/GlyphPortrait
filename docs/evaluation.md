@@ -1,5 +1,9 @@
 # Evaluation
 
+**All scores for 15 or 16 evaluation photos are historical.** Photos were removed from the set on 2026-12-10
+(michelle_obama) and 2026-12-26 (migrant_mother, mona_lisa, pearl_earring, vishnu). The public set has 11 photos and
+cannot reproduce those scores. The results stay as they were recorded.
+
 > 2026-12-10: three photos left the tracked sets (see `data/DECISIONS.md`). The tables below were measured on the earlier
 > 16-photo evaluation and holdout sets and are kept as the record of that measurement.
 

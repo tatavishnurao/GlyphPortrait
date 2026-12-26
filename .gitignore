@@ -11,7 +11,7 @@ dist/
 .codex/
 
 # Local-only material: reference images, studies and everything derived from
-# them. Never commit Michael Jordan or other third-party images or renders.
+# them. Never commit third-party images or renders.
 local/
 reference_img/
 scratch/

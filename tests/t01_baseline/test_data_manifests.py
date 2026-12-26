@@ -10,7 +10,15 @@ import pytest
 
 from scripts.verify_data import SETS, problems
 
-NOT_CLEARED = {"michelle_obama", "pearl_bailey", "franz_lehar"}
+NOT_CLEARED = {
+    "michelle_obama",
+    "pearl_bailey",
+    "franz_lehar",
+    "migrant_mother",
+    "mona_lisa",
+    "pearl_earring",
+    "vishnu",
+}
 
 
 @pytest.mark.parametrize("set_dir", SETS, ids=lambda p: p.name)
@@ -21,6 +29,15 @@ def test_tracked_set_verifies(set_dir):
 def test_removed_photos_are_in_no_tracked_manifest():
     ids = {e["id"] for d in SETS for e in json.loads((d / "manifest.json").read_text(encoding="utf-8"))["images"]}
     assert not ids & NOT_CLEARED
+
+
+def test_photos_removed_after_scoring_keep_only_their_hash():
+    eval_dir = next(d for d in SETS if d.name == "eval")
+    removed = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8"))["removed_images"]
+    assert {e["id"] for e in removed} == {"migrant_mother", "mona_lisa", "pearl_earring", "vishnu"}
+    for entry in removed:
+        assert len(entry["sha256"]) == 64 and "file" not in entry
+        assert not list((eval_dir / "images").glob(f"{entry['id']}*"))
 
 
 @pytest.fixture

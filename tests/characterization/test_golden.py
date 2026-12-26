@@ -26,7 +26,7 @@ GOLDEN_PATH = Path(__file__).with_name("golden.json")
 # data/eval/results/streamlines_current.json stays as it was.
 REPLAY_PATH = EVAL / "results" / "streamlines_characterization.json"
 THRESHOLDS = ROOT / "glyphforge" / "gate" / "thresholds.json"
-SEMANTIC_IDS = ["astronaut_collins", "vishnu"]
+SEMANTIC_IDS = ["astronaut_collins", "marie_curie"]
 SEED = 7
 REPLAY_SKIP_KEYS = {"id", "tags", "render_seconds", "mask_source", "mask_warnings", "mask_warnings_rendered"}
 

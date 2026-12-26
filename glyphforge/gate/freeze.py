@@ -80,8 +80,12 @@ def _sha(path: Path) -> str:
 
 
 def photos_sha(manifest_path: Path) -> str:
-    """Hash of which photos are in a set and their bytes; manifest notes such as appearance tags may change."""
-    images = json.loads(manifest_path.read_text(encoding="utf-8"))["images"]
+    """Hash of which photos were scored and their bytes; manifest notes such as appearance tags may change.
+
+    A photo removed after a freeze stays in the hash through its id and sha256 under ``removed_images``.
+    """
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    images = manifest["images"] + manifest.get("removed_images", [])
     listing = "".join(f"{e['id']} {e['sha256']}\n" for e in sorted(images, key=lambda e: e["id"]))
     return hashlib.sha256(listing.encode("utf-8")).hexdigest()
 

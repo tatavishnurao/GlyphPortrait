@@ -102,6 +102,9 @@ read. What the engine offers is its look and easier reading at that fineness, no
 rows and 0.1% in the portrait, whose body text is much smaller. The test does not count this: it reads all words at 4x
 zoom, and at normal size only the name and the large keywords.
 
+**These scores are historical.** Four of the 15 photos were later removed: three because their licence was not checked, and
+one withdrawn by its owner. The public set of 11 photos cannot reproduce them.
+
 More about the test result:
 
 - **The engine is better on edges and on the blurred picture than the 100 rows, and worse on face brightness.** The large outline band

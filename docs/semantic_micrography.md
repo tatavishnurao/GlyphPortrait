@@ -1,9 +1,8 @@
 # Semantic Digital Micrography
 
 GlyphPortrait implements a practical semantic digital micrography pipeline for
-raster portraits. Unlike the earlier target-aware stencil studies, this engine
-treats coherent text streamlines as the core primitive. The input portrait is
-converted into simplified subject/region masks and vector-like contours; text
+raster portraits. This engine treats coherent text streamlines as the core
+primitive. The input portrait is converted into simplified subject/region masks and vector-like contours; text
 lanes are generated inside those regions; user-provided semantic words are
 placed along SVG text paths; and the result is exported as SVG and PNG.
 
@@ -13,12 +12,7 @@ Words are not decorative overlays. In this pipeline, words are the visible
 material of the portrait. The renderer aims for readable, low-curvature text
 streamlines that fill meaningful portrait regions instead of random text dust.
 
-## Difference From Stencil Studies
-
-The older Jordan wallpaper study is a target-aware reconstruction workflow. It
-uses reference-derived masks, luminance, hand-authored anchors, and compositing
-to recreate one fixed wallpaper. That work remains useful as quality evidence,
-but it is not the foundation of this engine.
+## Scope
 
 The semantic micrography engine is generic and SVG-first. It does not use
 original subject pixels as the visible base. It extracts regions, generates

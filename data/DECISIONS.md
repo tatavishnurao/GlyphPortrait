@@ -266,3 +266,37 @@ attempt, and no result of it counts for the gate.
 Decided by the owner: `--design rows` is merged as an option. The default stays `named`, and `--outline` stays off
 unless asked for. The README states the trade-off: the default shows the face but its text needs zoom; rows is readable
 but loses facial detail.
+
+## 2026-12-26: four more photos removed, and the history cleaned
+
+Decided by the owner. migrant_mother, mona_lisa and pearl_earring leave the evaluation set because no person has checked
+their licence text; the owner withdraws the photo `vishnu`. The evaluation set is now 11 photos.
+
+- **Old scores are historical.** Every result in `data/eval/results/` and `docs/evaluation.md` that covers 15 or 16 photos
+  stays as it was recorded. It cannot be reproduced from the public set, and no score was recomputed for the 11 photos.
+- The frozen files are unchanged. `eval/manifest.json` keeps the id and hash of each removed photo under
+  `removed_images`, and `gate/freeze.py` reads them, so the frozen photo hash can still be checked.
+- The golden hashes and the replay record lost the rows of the four photos; the other rows are unchanged. The golden test
+  of the old lane engine used `vishnu`; it now uses `marie_curie`, recorded with the same unchanged engine.
+- This replaces "History is not rewritten" of 2026-12-10. The whole history was rewritten. Removed from every commit: all
+  seven removed photos, the gallery pictures that showed them, renders made from another photo of the owner, the
+  Digital Micrography paper, and the Jordan and Goku studies with their images, code, notes and data. Earlier commits can
+  therefore refer to files they no longer hold, and their tests may not pass.
+- Commit ids written in files and messages before this entry are the old ones:
+
+| Old | New |
+|---|---|
+| 616f892 | 4ef6a4a |
+| bd431d2 | 6a001c0 |
+| d4e7022 | e2b3649 |
+| 865c2cd | 79e74e0 |
+| d603fbc | b6263d2 |
+| b9dc45c | bec3954 |
+| b055e7c | 5ce51c3 |
+| a29303e | 827b6f0 |
+| 5801d28 | ffad7cf |
+| ff2399e | 73551df |
+| ca86e01 | 076ae19 |
+| dbdd2f1 | 55d8511 |
+
+`7c16114` was a tuning attempt that was not merged; it is not in this history.

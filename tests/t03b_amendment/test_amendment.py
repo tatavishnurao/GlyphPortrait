@@ -45,7 +45,8 @@ def test_required_words_are_the_name_and_three_keywords():
 def test_every_eval_photo_has_a_name():
     names = json.loads((ROOT / "data" / "eval" / "names.json").read_text(encoding="utf-8"))
     manifest = json.loads((ROOT / "data" / "eval" / "manifest.json").read_text(encoding="utf-8"))
-    assert set(names) == {e["id"] for e in manifest["images"]}
+    # names.json is part of the freeze, so it keeps the names of photos removed after it.
+    assert set(names) == {e["id"] for e in manifest["images"] + manifest["removed_images"]}
     assert all(name.strip() for name in names.values())
 
 

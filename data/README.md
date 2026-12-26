@@ -8,10 +8,13 @@
 
 ## Manifest fields
 
-Every tracked photo needs a recorded source (`page_url`, or `source` for the owner's own photo),
+Every tracked photo needs a recorded source (`page_url`, or `source` for a photo that is not from the web),
 a `license`, and a `sha256`. Do not add a photo without them.
 
 `licence_status`: `cleared`, `pending_owner_check`, or `owner_photo`.
+
+`removed_images` lists photos that were scored and later removed: id and hash only, so that the frozen results can still
+be checked against the set they describe. `eval/names.json` keeps their names for the same reason.
 
 `appearance` is filled in by hand. `null` means not yet judged.
 
@@ -46,10 +49,6 @@ Evaluation photos, as stated in `eval/manifest.json`. The licence is what Wikime
 | albert_einstein | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Einstein_1921_by_F_Schmutzer_-_restoration.jpg> | Ferdinand Schmutzer / Adam Cuerden |
 | marie_curie | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg> | Henri Manuel |
 | harriet_tubman | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Harriet_Tubman_by_Squyer,_NPG,_c1885.jpg> | Photographer: Horatio Seymour Squyer, 1848 - 18 Dec 1905 |
-| migrant_mother | Public domain | pending_owner_check | <https://commons.wikimedia.org/wiki/File:Lange-MigrantMother02.jpg> | Dorothea Lange |
-| mona_lisa | Public domain | pending_owner_check | <https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg> | Leonardo da Vinci |
-| pearl_earring | Public domain | pending_owner_check | <https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg> | Johannes Vermeer |
 | van_gogh | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg> | Vincent van Gogh |
-| vishnu | Own photo, used with permission | owner_photo | the repository owner | Tata Vishnu Rao |
 
 Holdout photos: [assets/SOURCES.md](../assets/SOURCES.md).
