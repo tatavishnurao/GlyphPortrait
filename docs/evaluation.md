@@ -596,3 +596,39 @@ does not use it, and the 1x readability rule checks only the name and the top th
 
 The size of the text decides this: at 230 lines nothing is read at 1x in either design. A win over the halftone on the
 rule would therefore not mean that the portrait is as easy to read.
+
+### The engine at 100 lines: tried and rejected (exploration, 2026-12-26)
+
+The default engine with one setting changed (`line_scale` 2.3), so it has as many lines as the halftone has rows. Four
+evaluation photos, chosen by lighting and framing before rendering; means. Not tuned, not gated, not merged: script and
+numbers are on the local branch `explore/100-lines`.
+
+| | Letter size (median) | Face MAE (lower is better) | OCR 1x, all words | OCR 4x |
+|---|---|---|---|---|
+| Default, 230 lines | 6 px | 17.2 | 0.2% | 98.9% |
+| Engine, 100 lines | 13.75 px | 32.9 | 99.8% | 99.9% |
+| Masked halftone, 100 rows | 10.25 px | 14.4 | 71.1% | 99.3% |
+
+The words can be read at normal size, but the face error is worse on all four photos and two of the faces cannot be
+recognised. Many short curved lines have no room for a word of that size. The owner rejected it.
+
+### The rows design (product style, not gated)
+
+`--design rows` draws the masked halftone's 100 straight rows and adds the large name and keywords. It is built from the
+control's layout, so it says nothing about the engine and was not put through the win rule. Means of the same four
+evaluation photos, one word order, not tuned; per photo in `data/eval/results/rows-four-photos_2026-12-26.json`.
+
+| | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 1x, all words | OCR 4x |
+|---|---|---|---|---|---|
+| Default | 17.2 | 0.787 | 0.946 | 0.2% | 98.9% |
+| Rows | 14.7 | 0.744 | 0.937 | 70.0% | 99.1% |
+| Rows with `--outline` | 14.2 | 0.758 | 0.941 | 71.1% | 99.1% |
+| Masked halftone (control) | 14.4 | 0.760 | 0.941 | 71.1% | 99.3% |
+
+The large text leaves the rows across the face where they were, but the words in them fall differently, and the name can
+reach into the scored head area. `--outline` keeps letters at the subject's edge from going dark, never in the face box.
+
+The lower face error of rows is not a better likeness. The score compares brightness; no score here measures whether the
+person can be recognised. By eye, rows gives a lit head shape with little of the eyes, nose and mouth, and the default
+still draws them. Edge overlap is mixed: rows is higher on two of the four photos and much lower on `harriet_tubman`
+(0.380 against 0.562).

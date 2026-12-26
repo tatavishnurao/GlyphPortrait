@@ -9,6 +9,7 @@ layout -> SVG -> PNG. ``mode`` picks which of the two regions is drawn.
 from __future__ import annotations
 
 import json
+import math
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field, replace
@@ -37,11 +38,12 @@ from glyphforge.textfit.hero import (
     place_keywords,
     place_name,
 )
+from glyphforge.textfit.rows import KEYWORD_SIZES, ROWS_ON_LONG_EDGE, straight_rows
 from glyphforge.textfit.layout import LineLayout, layout_text
 from glyphforge.prep.segment import segment_portrait
 from glyphforge.svg.write import write_svg
 from glyphforge.tone.budget import LINES_ON_LONG_EDGE, LOOPS, fit_tone, linear_target, separation_map
-from glyphforge.tone.tone import base_hues, blurred_hue, engine_levels, tone_map
+from glyphforge.tone.tone import base_hues, blurred_hue, engine_levels, tone_levels, tone_map
 from glyphforge.lanes.regions import MODES, OUTLINE_SPACINGS, split_mask
 from glyphforge.lanes.trace import Streamline, TraceParams, trace_streamlines
 from glyphforge.words.profile import build_profile, main_words
@@ -51,8 +53,9 @@ MONO_FILL = (246, 240, 228)
 # The name and keywords follow the photo's tone, but never go darker than this.
 TIER_FILL_MIN = {"name": 0.55, "keyword": 0.45}
 COLORS = ("mono", "photo")
-DESIGNS = ("named", "plain")
+DESIGNS = ("named", "plain", "rows")
 OUTLINE_MIN_TONE = 0.25  # the outline is drawn at least this bright, so it shows on dark clothing; picked by eye
+ROW_OUTLINE_TONE = 0.45  # the same for the rows design, whose dark letters are also thin and small; picked by eye
 HUE_BLUR_SPACINGS = 3.0  # sigma of the hue blur for photo color, in lane spacings
 
 
@@ -62,7 +65,10 @@ class RenderOptions:
     story: str = ""  # prose; its content words are ranked and drawn after the keywords
     long_edge: int = 1400
     seed: int = 7
-    design: str = "named"  # "named" (large name and keywords, outline band) or "plain" (small words only; ungated)
+    # "named" (large name and keywords, outline band), "plain" (small words only) or "rows" (straight rows, large name
+    # and keywords); only "named" is gated
+    design: str = "named"
+    outline: bool = False  # rows only: letters along the subject's edge, off the face, are never dark
     mode: str = "both"  # lanes drawn: "outline" (band along the boundary), "body" (the rest) or "both"
     color: str = "mono"  # "mono" (warm white) or "photo" (blurred hue of the subject, a few base hues)
     name_position: str = "lower"  # "lower" (under the head and shoulders) or "chest" (right under the face; ungated)
@@ -89,8 +95,10 @@ class RenderOptions:
         ):
             if getattr(self, option) not in allowed:
                 raise ValueError(f"{option} must be one of {', '.join(allowed)}; got {getattr(self, option)!r}")
-        if self.design == "plain" and self.mode != "both":
-            raise ValueError(f"mode {self.mode!r} needs the named design: the plain design has no outline band")
+        if self.design != "named" and self.mode != "both":
+            raise ValueError(f"mode {self.mode!r} needs the named design: the {self.design} design has no outline band")
+        if self.outline and self.design != "rows":
+            raise ValueError("outline needs the rows design")
 
 
 @dataclass
@@ -233,7 +241,8 @@ def render_portrait(
     )
     detail = detail_map((ah, aw), scale, guides) if guides else np.zeros((ah, aw), np.float32)
     # Lane spacing (T7): one spacing for the whole canvas; text size scales from it.
-    spacing = max(h, w) / LINES_ON_LONG_EDGE * opts.line_scale
+    rows = opts.design == "rows"
+    spacing = max(h, w) / (ROWS_ON_LONG_EDGE if rows else LINES_ON_LONG_EDGE) * opts.line_scale
     base = np.full((ah, aw), spacing, np.float32)
 
     reference = None
@@ -288,17 +297,18 @@ def render_portrait(
         face_box,
         max(h, w),
         name_size=name_band.size if name_band else None,
+        **({"sizes": tuple(size * opts.line_scale for size in KEYWORD_SIZES)} if rows else {}),
     )
     barrier = mask_a & ~free
     lap("large_text")
 
     outline_a, body_a = split_mask(mask_a, OUTLINE_SPACINGS * spacing * scale)
-    if plain:
+    if plain or rows:
         outline_a, body_a = np.zeros_like(mask_a), mask_a
     drawn = {"outline": outline_a, "body": body_a, "both": mask_a}[opts.mode]
     lines: list[Streamline] = []
     # The outline comes first and does not depend on the mode; body lanes keep their distance from it.
-    for region, region_mask in (("outline", outline_a), ("body", body_a)):
+    for region, region_mask in () if rows else (("outline", outline_a), ("body", body_a)):
         passes = [(_seeds(region_mask, scale, faces, spacing_px=d_body * 2.5), TraceParams())]
         # Fill pass: holes left at field singularities (eye corners, nose tip,
         # ends of lines) read as dark patches. Short lines that hold one short
@@ -316,9 +326,13 @@ def render_portrait(
     lines = [s for s in lines if opts.mode in ("both", s.region)]
     lines = [replace(s, points=_smooth_line(s.points, step=max(2.0, s.separation * 0.4))) for s in lines]
     lines.sort(key=lambda s: (round(float(s.points[:, 1].mean()) / max(d_body, 1)), float(s.points[:, 0].mean())))
+    if rows:
+        large_words = [(name_band, " ".join(name_words))] if name_band is not None else []
+        large_words += [(band, keyword) for keyword, bands in keyword_bands.items() for band in bands]
+        lines = straight_rows(mask, spacing, large_words)
     lap("trace")
 
-    levels = engine_levels()
+    levels = tone_levels() if rows else engine_levels()
 
     def sample(arr: np.ndarray, x: float, y: float) -> float:
         i = min(ah - 1, max(0, int(y * scale)))
@@ -348,11 +362,25 @@ def render_portrait(
     large_text += [(b, k.split(), KEYWORD_WEIGHT, "keyword") for k, bands in keyword_bands.items() for b in bands]
     tier_layouts = [large(*item, line_id=len(lines) + n) for n, item in enumerate(large_text)]
 
+    # Rows take the photo's brightness as it is, at full size, like the halftone they come from: no correction passes.
+    luma = (rgb @ np.array([0.299, 0.587, 0.114])) / 255.0
+    lit = np.zeros((h, w), bool)
+    if opts.outline:
+        lit = split_mask(mask, spacing)[0]
+        if face is not None:
+            fx, fy, fw_, fh_ = face.box
+            down = slice(max(0, math.floor(fy)), math.ceil(fy + fh_) + 1)
+            lit[down, max(0, math.floor(fx)) : math.ceil(fx + fw_) + 1] = False
+
+    def row_tone(x: float, y: float) -> float:
+        i, j = min(h - 1, int(y)), min(w - 1, int(x))
+        return max(float(luma[i, j]), ROW_OUTLINE_TONE if lit[i, j] else 0.0)
+
     def layout(tone_used: np.ndarray) -> list[LineLayout]:
         body = layout_text(
             lines,
             words,
-            lambda x, y: sample(tone_used, x, y),
+            row_tone if rows else lambda x, y: sample(tone_used, x, y),
             lambda x, y: sample(base, x, y),
             color_at,
             levels,
@@ -382,7 +410,7 @@ def render_portrait(
     target_soft = cv2.GaussianBlur(target.astype(np.float32), (0, 0), sigma)
     near_bands = cv2.dilate(barrier.astype(np.uint8), np.ones((2 * int(2 * sigma) + 1,) * 2, np.uint8)) > 0
     body_only = drawn & ~near_bands
-    layouts, tone_fit = fit_tone(layout, render_small, target, tone, drawn, sigma, loops=opts.tone_loops)
+    layouts, tone_fit = fit_tone(layout, render_small, target, tone, drawn, sigma, loops=0 if rows else opts.tone_loops)
     if not layouts:
         raise ValueError(f"nothing to draw: mode {opts.mode!r} has no room for text on this subject")
     lap("layout")

@@ -24,11 +24,14 @@ def generate(
     color: str = "mono",
     name_position: str = "lower",
     design: str = "named",
+    outline: bool = False,
 ) -> tuple[str, str, str]:
     """Render into a new temporary folder. Returns the SVG path, the PNG path and any notes."""
     if not photo_path:
         raise InputError("no photo given")
-    options = make_options(name=name or "", mode=mode, color=color, name_position=name_position, design=design)
+    options = make_options(
+        name=name or "", mode=mode, color=color, name_position=name_position, design=design, outline=outline
+    )
     folder = Path(tempfile.mkdtemp(prefix="glyphportrait-"))
     try:
         result = render(Path(photo_path), text or "", folder / "portrait.svg", canvas=canvas, options=options, png=True)
@@ -68,15 +71,14 @@ def build_app() -> Any:
                 mode = gr.Radio(list(MODES), value=default.mode, label="Fill")
                 color = gr.Radio(list(COLORS), value=default.color, label="Color")
                 name_position = gr.Radio(list(NAME_POSITIONS), value=default.name_position, label="Name position")
-                design = gr.Radio(
-                    list(DESIGNS), value=default.design, label="Design (plain: no large name or keywords)"
-                )
+                design = gr.Radio(list(DESIGNS), value=default.design, label="Design")
+                outline = gr.Checkbox(value=default.outline, label="Brighter edge (rows design only)")
                 button = gr.Button("Make the portrait", variant="primary")
             with gr.Column():
                 preview = gr.Image(label="Portrait", type="filepath")
                 svg_file = gr.File(label="SVG")
                 png_file = gr.File(label="PNG")
                 notes = gr.Textbox(label="Notes", interactive=False)
-        inputs = [photo, text, canvas, name, mode, color, name_position, design]
+        inputs = [photo, text, canvas, name, mode, color, name_position, design, outline]
         button.click(on_click, inputs, [preview, svg_file, png_file, notes])
     return page

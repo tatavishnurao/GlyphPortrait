@@ -1,0 +1,125 @@
+{
+  "note": "Product style, not gated. Four evaluation photos, default words and names, 1400 px, seed 7.",
+  "photos": {
+    "marie_curie": {
+      "default": {
+        "target_face_mae": 9.412519281148608,
+        "target_edge": 0.8654633845228181,
+        "target_blur_r": 0.976629734974217,
+        "ocr_word_recovery_z1": 0.0,
+        "ocr_word_recovery_z4": 0.98
+      },
+      "rows": {
+        "target_face_mae": 10.433509493808637,
+        "target_edge": 0.8706180465072584,
+        "target_blur_r": 0.9665636279661083,
+        "ocr_word_recovery_z1": 0.62,
+        "ocr_word_recovery_z4": 1.0
+      },
+      "rows_outline": {
+        "target_face_mae": 10.160056053096207,
+        "target_edge": 0.8782280923473834,
+        "target_blur_r": 0.9666862468805868,
+        "ocr_word_recovery_z1": 0.6166666666666667,
+        "ocr_word_recovery_z4": 1.0
+      },
+      "masked_halftone": {
+        "target_face_mae": 10.607581308571836,
+        "target_edge": 0.9270994009297486,
+        "target_blur_r": 0.9755469935192883,
+        "ocr_word_recovery_z1": 0.6266666666666667,
+        "ocr_word_recovery_z4": 0.9933333333333333
+      }
+    },
+    "barack_obama": {
+      "default": {
+        "target_face_mae": 16.441030021368746,
+        "target_edge": 0.8904995528763915,
+        "target_blur_r": 0.9749252308649943,
+        "ocr_word_recovery_z1": 0.0,
+        "ocr_word_recovery_z4": 0.99
+      },
+      "rows": {
+        "target_face_mae": 13.610518978496213,
+        "target_edge": 0.8671924925110636,
+        "target_blur_r": 0.9705269172859438,
+        "ocr_word_recovery_z1": 0.52,
+        "ocr_word_recovery_z4": 0.9766666666666667
+      },
+      "rows_outline": {
+        "target_face_mae": 12.84250286644802,
+        "target_edge": 0.8755033875196089,
+        "target_blur_r": 0.9709474326367791,
+        "ocr_word_recovery_z1": 0.53,
+        "ocr_word_recovery_z4": 0.9866666666666667
+      },
+      "masked_halftone": {
+        "target_face_mae": 13.038452972752935,
+        "target_edge": 0.8671488570390856,
+        "target_blur_r": 0.9706057058884238,
+        "ocr_word_recovery_z1": 0.5733333333333334,
+        "ocr_word_recovery_z4": 0.9866666666666667
+      }
+    },
+    "albert_einstein": {
+      "default": {
+        "target_face_mae": 21.520091333712987,
+        "target_edge": 0.8293916116315149,
+        "target_blur_r": 0.9653304255834373,
+        "ocr_word_recovery_z1": 0.0033333333333333335,
+        "ocr_word_recovery_z4": 0.99
+      },
+      "rows": {
+        "target_face_mae": 16.743676957954193,
+        "target_edge": 0.8564901248953724,
+        "target_blur_r": 0.949951422515196,
+        "ocr_word_recovery_z1": 0.7633333333333333,
+        "ocr_word_recovery_z4": 0.99
+      },
+      "rows_outline": {
+        "target_face_mae": 15.569771420663884,
+        "target_edge": 0.8700735714022132,
+        "target_blur_r": 0.9566249769557611,
+        "ocr_word_recovery_z1": 0.7733333333333333,
+        "ocr_word_recovery_z4": 0.9866666666666667
+      },
+      "masked_halftone": {
+        "target_face_mae": 15.668149347858076,
+        "target_edge": 0.8671046647905873,
+        "target_blur_r": 0.9523995228059873,
+        "ocr_word_recovery_z1": 0.7533333333333333,
+        "ocr_word_recovery_z4": 0.9966666666666667
+      }
+    },
+    "harriet_tubman": {
+      "default": {
+        "target_face_mae": 21.293421522841022,
+        "target_edge": 0.5621604989909542,
+        "target_blur_r": 0.8689226676349877,
+        "ocr_word_recovery_z1": 0.0033333333333333335,
+        "ocr_word_recovery_z4": 0.9966666666666667
+      },
+      "rows": {
+        "target_face_mae": 18.11863223592014,
+        "target_edge": 0.37999449140331465,
+        "target_blur_r": 0.8618587490312319,
+        "ocr_word_recovery_z1": 0.8966666666666666,
+        "ocr_word_recovery_z4": 0.9966666666666667
+      },
+      "rows_outline": {
+        "target_face_mae": 18.168361442277757,
+        "target_edge": 0.40765628647947716,
+        "target_blur_r": 0.868951476931353,
+        "ocr_word_recovery_z1": 0.9233333333333333,
+        "ocr_word_recovery_z4": 0.99
+      },
+      "masked_halftone": {
+        "target_face_mae": 18.19165985956815,
+        "target_edge": 0.37832872963642145,
+        "target_blur_r": 0.864877606445664,
+        "ocr_word_recovery_z1": 0.89,
+        "ocr_word_recovery_z4": 0.9933333333333333
+      }
+    }
+  }
+}

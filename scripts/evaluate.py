@@ -294,9 +294,7 @@ def main() -> None:
         default="lower",
         help="chest puts the name right under the face; such a render is not gated.",
     )
-    parser.add_argument(
-        "--design", choices=["named", "plain"], default="named", help="plain has no large text; it is not gated."
-    )
+    parser.add_argument("--design", choices=["named", "plain", "rows"], default="named", help="Only named is gated.")
     parser.add_argument("--names", action="store_true", help="Give every arm the photo's name (names.json of the set).")
     parser.add_argument("--start-word", type=int, default=0, help="Begin the word list here, in every arm.")
     parser.add_argument("--no-report", action="store_true", help="Do not regenerate docs/evaluation.md.")
