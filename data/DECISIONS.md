@@ -76,7 +76,7 @@ Details:
 
 ## Amendment (2026-12-25): name and top keywords readable at 1x
 
-Added **after** the CP1 holdout result was seen (commit 865c2cd: OCR word recovery at 1x was 0.000).
+Added **after** the CP1 holdout result was seen (commit 8dacfe6: OCR word recovery at 1x was 0.000).
 The win rule above is unchanged. This is an extra condition on later engine work, not a re-reading of CP1.
 
 The engine must, on a majority of the evaluation photos (more than half; 8 of 15):
@@ -151,7 +151,7 @@ fixed placeholder "Unknown Sitter". This replaces the null entries described abo
 
 ## 2026-12-25: the CP1 holdout pass is superseded
 
-The CP1 engine (commit 865c2cd, scored against the control frozen on 2026-12-10) passed the win rule on the holdout, but both arms were drawn with
+The CP1 engine (commit 8dacfe6, scored against the control frozen on 2026-12-10) passed the win rule on the holdout, but both arms were drawn with
 the text 0.35 em too high. The halftone lost more from this than the engine did: on the evaluation set its face MAE went
 from 15.042 to 13.422 once the text was centred, against 13.290 to 13.185 for the CP1 engine. The pass is therefore
 **superseded** and must not be quoted as a result. The 2026-12-10 freeze and all result files stay as a record. There is no valid
@@ -282,21 +282,23 @@ their licence text; the owner withdraws the photo `vishnu`. The evaluation set i
   seven removed photos, the gallery pictures that showed them, renders made from another photo of the owner, the
   Digital Micrography paper, and the Jordan and Goku studies with their images, code, notes and data. Earlier commits can
   therefore refer to files they no longer hold, and their tests may not pass.
-- Commit ids written in files and messages before this entry are the old ones:
+- The author's email address in the commits became the GitHub no-reply address. Nothing else about the commits changed.
+- `docs/evaluation.md` and this log cite the new commit ids. Commit messages and the recorded result
+  `data/eval/results/word-orders_2026-12-26.json` still cite the old ones:
 
 | Old | New |
 |---|---|
-| 616f892 | 4ef6a4a |
-| bd431d2 | 6a001c0 |
-| d4e7022 | e2b3649 |
-| 865c2cd | 79e74e0 |
-| d603fbc | b6263d2 |
-| b9dc45c | bec3954 |
-| b055e7c | 5ce51c3 |
-| a29303e | 827b6f0 |
-| 5801d28 | ffad7cf |
-| ff2399e | 73551df |
-| ca86e01 | 076ae19 |
-| dbdd2f1 | 55d8511 |
+| 616f892 | 3d21bfc |
+| bd431d2 | 0e10d73 |
+| d4e7022 | fb9a21f |
+| 865c2cd | 8dacfe6 |
+| d603fbc | 18ab4c5 |
+| b9dc45c | e0284ce |
+| b055e7c | 4656219 |
+| a29303e | 633f6a8 |
+| 5801d28 | e8d1520 |
+| ff2399e | 5312721 |
+| ca86e01 | e5eb702 |
+| dbdd2f1 | a3cc203 |
 
 `7c16114` was a tuning attempt that was not merged; it is not in this history.
