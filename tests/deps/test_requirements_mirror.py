@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import re
-import tomllib
 from pathlib import Path
+
+try:
+    import tomllib
+except ImportError:  # Python 3.10: pytest brings tomli
+    import tomli as tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -23,3 +27,10 @@ def test_core_dependencies_match_requirements_txt():
     ]
     listed = {_name(line) for line in lines}
     assert core == listed, f"pyproject-only: {core - listed}; requirements-only: {listed - core}"
+
+
+def test_exact_pins_match_requirements_txt():
+    data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    pins = [d for d in data["project"]["dependencies"] if "==" in d]
+    lines = (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines()
+    assert pins and all(pin in lines for pin in pins)

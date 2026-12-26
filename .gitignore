@@ -25,6 +25,7 @@ micrography_implementation/
 # Generated renders (the published gallery lives in docs/gallery/)
 outputs/
 data/dev/images/
+data/sealed/images/
 
 # Private construction plan
 execute.md

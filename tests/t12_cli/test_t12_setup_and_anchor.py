@@ -59,6 +59,21 @@ def test_setup_fetches_only_what_render_needs_and_only_once(zoo, capsys):
     assert len(fetched) == 2, "the second run downloaded again"
 
 
+def test_setup_all_fetches_every_model(monkeypatch, tmp_path, capsys):
+    fetched = []
+
+    def fake(name):
+        fetched.append(name)
+        path = tmp_path / name
+        path.write_bytes(b"x")
+        return path
+
+    monkeypatch.setattr(cli, "model_path", fake)
+    assert cli.main(["setup"]) == 0 and sorted(fetched) == ["pphumanseg", "yunet"]
+    fetched.clear()
+    assert cli.main(["setup", "--all"]) == 0 and sorted(fetched) == sorted(cli.MODELS)
+
+
 def test_setup_refuses_a_file_with_the_wrong_hash(zoo, capsys):
     folder, _, site = zoo
     site[models.MODELS["yunet"].url] = b"something else"

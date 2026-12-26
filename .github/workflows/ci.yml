@@ -4,20 +4,39 @@ on:
   push:
   pull_request:
 
+env:
+  GLYPHPORTRAIT_MODEL_DIR: ${{ github.workspace }}/.models
+
 jobs:
-  test:
+  # Exact versions: the golden files are compared byte by byte.
+  locked:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.10", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install (default CPU install, no torch/rembg/gradio)
-        run: pip install -e ".[dev]"
-      - name: Ruff
-        run: ruff check .
-      - name: Pytest
-        run: pytest -q
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: .models
+          key: models-${{ hashFiles('glyphforge/models.py') }}
+      - run: pip install -r requirements.lock && pip install --no-deps -e .
+      - run: glyph setup --all
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q -n auto
+
+  # Oldest supported Python, newest versions pip finds for it: everything except the golden files.
+  oldest-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - uses: actions/cache@v4
+        with:
+          path: .models
+          key: models-${{ hashFiles('glyphforge/models.py') }}
+      - run: pip install -e ".[dev]"
+      - run: glyph setup --all
+      - run: pytest -q -n auto --ignore=tests/characterization

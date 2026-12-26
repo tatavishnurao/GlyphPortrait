@@ -4,6 +4,8 @@
 
 - **The default design fails its own test** against straight rows of the same words: it is worse on face brightness.
   Numbers: [evaluation.md](evaluation.md).
+- **Straight rows of the same fineness (230) are closer to the photo** than this engine on every deciding picture
+  metric. The engine is easier to read there, and looks different. The test uses coarser rows (100).
 - Detail smaller than a line of text is lost: at 230 lines on the long side, eyes in a small face are a few words wide.
   Portraits with a large, evenly lit face work best.
 - 9 to 18% of the face has no text near it, mostly at the ends of lines and where lines meet. It looks like dark specks.
@@ -29,6 +31,10 @@
   Latin and Greek letters; Cyrillic, Arabic, Indian and East Asian scripts and emoji are missing.
 - Text is drawn in capitals.
 - A line with a phrase of more than five words is read as a story: short words such as "the" are not drawn.
+
+## Web page
+
+- Each portrait leaves about 4 MB in the system's temporary folder (`glyphportrait-*` and `gradio`).
 
 ## Measurement
 

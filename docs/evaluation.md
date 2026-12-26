@@ -22,13 +22,14 @@ CRNN 32 MB) into `~/.cache/glyphportrait/models`, verified by SHA-256.
 
 ## Image set
 
-`data/eval/manifest.json`: 15 public-domain portraits from Wikimedia Commons
+`data/eval/manifest.json`: 14 portraits from Wikimedia Commons, marked public domain there
 (license read from the Commons API when fetched) and the repository owner's
 own photo. Chosen for spread: colour, black-and-white and paintings; a range
 of skin tones, ages and genders; plain, busy and dark backgrounds; two small
 faces (Einstein at a blackboard, Tubman full-length); and the astronaut photo
 on which the old fallback mask swallowed the whole frame. Tuning used four
-different images (`data/dev/`), never these.
+different images (`data/dev/`), never these. (True until October 2026 only: from T7 on, the engine was tuned on these
+evaluation photos.)
 
 ## Metrics
 
@@ -78,7 +79,10 @@ image. A failed render scores 0 on every metric.
 | P2.11 | docs/gallery/contact_sheet.jpg exists and shows >= 10 portraits | – | see report | manual |
 <!-- END TARGETS -->
 
-## Results: streamline engine (current)
+## Results: streamline engine (October 2026)
+
+> Superseded. These are the results of the October engine on 16 photos. The current default is under "New freeze,
+> 2026-12-25".
 
 <!-- BEGIN CURRENT -->
 Command: `python scripts/evaluate.py --engine streamlines`  
@@ -143,7 +147,7 @@ detected on at least 8 of 16, the same count as P2.4. The sigma was fixed by tha
 at detection rates; the earlier diagnostic tried fw/80, fw/40 and fw/20 on the dev set and never fw/30.
 It is reported next to P2.4 everywhere and never counted instead of it.
 
-**Fresh holdout.** 16 CC0 / public-domain portraits (Nationaal Archief, NASA, Library of Congress)
+**Fresh holdout.** 16 (now 14) CC0 / public-domain portraits (Nationaal Archief, NASA, Library of Congress)
 listed with source URL and licence in `assets/SOURCES.md`. The file list is frozen in a commit before
 the engine is run on it; no score is read before that commit.
 
@@ -171,12 +175,13 @@ images. Criteria were fixed beforehand (see Pre-registrations).
 | **holdout (16)** | none | 6 | 9 | 0.762 | 0.307 | 0.852 | 0.820 | 0.904 |
 | **holdout (16)** | **0.30** | **9** | **13** | **0.835** | 0.327 | 0.858 | 0.824 | 0.947 |
 
-**Verdict: kept** (`RenderOptions.wash = 0.30`). On the holdout P2.4 rises 6 to 9, P2.4b 9 to 13, tone r
+**Verdict then: kept** (`RenderOptions.wash = 0.30`). Superseded: since 2026-12-10 the wash is off by default (0.0) and
+never gated. On the holdout P2.4 rises 6 to 9, P2.4b 9 to 13, tone r
 rises by 0.073 and 4x OCR does not fall (+0.006, limit was -0.02). At 1x, P2.4 gained four images and lost one (roberto_vittori); P2.4b gained four and lost none. Tone r rose on all 16
 holdout images. 0.30 was picked on the development set before the holdout run; 0.15 was not run on the
 holdout. Files: `data/holdout/results/streamlines_{base,wash30}.json`,
 `data/eval/results/streamlines_wash{15,30}.json`; visual comparison (no wash | wash) in
-`docs/gallery/wash_comparison_holdout.jpg`.
+`docs/gallery/wash_comparison_holdout.jpg` (engine of 2026-12-10, not the current one).
 
 Caveats. The wash is part of the image, not text: the "portrait made of text" is now text over a dim
 tonal image, which is a visible change in character (it softens the black background around the figure
@@ -488,7 +493,7 @@ Letters now grow in 1/4 px steps; nothing else changed. The plan and the pass co
 
 | First word | Face MAE (lower is better) | Edge overlap | Blur-compare | OCR 4x | Win rule |
 |---|---|---|---|---|---|
-| 0 | 12.545 v 13.380 (9) | 0.834 v 0.790 (10) | 0.970 v 0.959 (13) | 0.9862 v 0.9869 | **FAIL** |
+| 0 | 12.545 v 13.380 (9) | 0.833 v 0.790 (10) | 0.970 v 0.959 (13) | 0.9862 v 0.9869 | **FAIL** |
 | 5 | 12.863 v 13.359 (9) | 0.833 v 0.787 (10) | 0.970 v 0.959 (13) | 0.9836 v 0.9898 | **FAIL** |
 | 10 | 12.479 v 13.261 (11) | 0.834 v 0.793 (10) | 0.970 v 0.961 (13) | 0.9864 v 0.9847 | PASS |
 | 15 | 12.436 v 13.608 (12) | 0.833 v 0.795 (10) | 0.970 v 0.960 (13) | 0.9851 v 0.9833 | PASS |
@@ -545,6 +550,31 @@ The engine places more words because its letters are smaller. What gets lost, on
 | Misses with extra letters | 5% | 37% |
 | Misses that lost other letters | 2% | 24% |
 
+These counts were printed by a one-off script; there is no result file for them, nor for columns A to C of the diagnosis.
+
 The narrow I is the weak point: QUIET reads as QUET, PORTRAIT as PORTRAT, SPIRIT as SPIRT, and in LINCOLN the pair LI
 reads as U. Words at the start of a line are missed a little more often (2.1%) than the average, and bent words are not
 harder than straight ones. The gate's sampling was not changed.
+
+### Straight rows as fine as the engine's lines (reported only)
+
+The audit of 2026-12-26 found that the engine and its control differ in more than the direction of the lines. The
+control has 100 rows on the long side and the engine 230 lines; the engine also has its own tone levels and corrects its
+tone in a loop. So the gate does not isolate what following the face adds. The control is frozen and stays as it is. For
+information, the same control with 230 rows, with names, photos won by the engine in brackets:
+
+| | Face MAE (lower is better) | Edge overlap | Blur-compare | SSIM (not deciding) | OCR 4x |
+|---|---|---|---|---|---|
+| Straight rows, 230 | 9.218 | 0.901 | 0.976 | 0.607 | 0.9444 |
+| Default engine | 14.050 (2) | 0.810 (0) | 0.965 (3) | 0.706 (11) | 0.9867 |
+| Attempt 3 repaired | 12.545 (3) | 0.833 (0) | 0.970 (5) | 0.699 (11) | 0.9862 |
+
+Finer rows alone win every deciding picture metric; they lose on SSIM and on OCR. The picture wins of the engine over
+the frozen control can therefore come from its finer lines. File: `masked-halftone-230-rows_2026-12-26.json`.
+
+The word mix differs a little too: the engine repeats the name more often (15% of its word stream against 6% for the
+halftone on marie_curie), which can move the OCR floor by a few words.
+
+The `gated` field of a result file covers the options of the run, not the version of the code. The committed halftone
+files and `streamlines_freeze-2026-12-25.json` (no names) carry `true` from before that field had its present meaning;
+only the default with names is gated.

@@ -8,7 +8,7 @@ text on curved paths, and a PNG made from it. It runs on a CPU, and rendering ne
 
 ## Install
 
-Python 3.10 or newer.
+Python 3.10 or newer, in a virtual environment of your choice.
 
 ```bash
 pip install -e .
@@ -37,7 +37,8 @@ glyph render data/eval/images/marie_curie.jpg --text data/eval/words.txt --name 
 | `--name-position` | `lower` (default) or `chest` |
 | `--png` | also writes a PNG |
 
-The photo is cropped or padded to the canvas, never stretched. Bad input gives a one-line error and exit code 2.
+The photo is cropped or padded to the canvas, never stretched. A photo or text that cannot be used gives a one-line error
+and exit code 2.
 
 ### Web page
 
@@ -67,8 +68,7 @@ The command line, the web page and this function give the same SVG.
 
 ## Results
 
-The test asks whether text that follows the face is closer to the photo than the same words in straight rows (the
-"masked halftone"). Both get the same photo, words, canvas and mask. To win, the engine must be better on the mean
+The test compares the portrait with the same words in straight rows (the "masked halftone"). Both get the same photo, words, canvas and mask. To win, the engine must be better on the mean
 **and** on more than half of the photos for three picture metrics, and must not be harder to read by OCR.
 
 **The default design does not pass this test.** 15 evaluation photos, engine v halftone, photos won in brackets:
@@ -78,18 +78,33 @@ The test asks whether text that follows the face is closer to the photo than the
 | Default (`named`), with names | 14.050 v 13.380 (8) | 0.810 v 0.790 (9) | 0.965 v 0.959 (12) | 0.9867 v 0.9869 | **fails** |
 | Option `--design plain`, no names | 13.220 v 13.422 (9) | 0.838 v 0.792 (13) | 0.970 v 0.960 (12) | 0.9891 v 0.9869 | passes |
 
-- **The engine is better on edges and on the blurred picture, and worse on face brightness.** The large outline band
+**This test does not show that following the face helps.** The straight rows are coarser: 100 on the long side against
+the engine's 230. With 230 straight rows the comparison turns around:
+
+| 15 evaluation photos, with names | Face error (lower is better) | Edges | Blurred picture | OCR at 4x |
+|---|---|---|---|---|
+| Default engine | 14.050 | 0.810 | 0.965 | **0.9867** |
+| Straight rows, 100 (the test) | 13.380 | 0.790 | 0.959 | 0.9869 |
+| Straight rows, 230 (reported only) | **9.218** | **0.901** | **0.976** | 0.9444 |
+
+Straight rows as fine as the engine's lines are closer to the photo on every deciding picture metric, and harder to
+read. What the engine offers is its look and easier reading at that fineness, not a closer picture.
+
+More about the test result:
+
+- **The engine is better on edges and on the blurred picture than the 100 rows, and worse on face brightness.** The large outline band
   costs the most on the face.
 - **The pass of the plain design is thin.** Its lead on face error is about as large as the change from starting the
-  word list at another word. It passes in 3 of 5 word
-  orders. It also has no words that can be read at normal size.
+  word list at another word. It passes in 3 of 5 word orders. It also has no
+  words that can be read at normal size.
 - **The large words are machine-readable when located.** On 15 of 15 photos OCR reads the name and the three large
   keywords at normal size, after looking up where they are and stretching their contrast. This does not say that a
   person sees them at a glance, and it cannot detect a word that is too dim.
 - The evaluation photos were also used for tuning. There is no valid holdout result for this version yet:
   an earlier pass was measured with a text offset bug and does not count.
 
-All results, failures included: [docs/evaluation.md](docs/evaluation.md). A report page can be made from the result files:
+All results, failures included: [docs/evaluation.md](docs/evaluation.md). A report page can be made from the result files
+(in a clone of this repository):
 
 ```bash
 python -m glyphforge.report \
@@ -102,7 +117,8 @@ python -m glyphforge.report \
 
 ```bash
 pip install -e ".[dev]"
-pytest
+glyph setup --all                # also the models of the evaluation and the tests, 70 MB
+pytest -n auto                   # the golden files need the versions in requirements.lock
 ruff check .
 python scripts/verify_data.py    # tracked photos against their manifests, no network
 ```
