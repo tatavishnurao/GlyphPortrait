@@ -53,7 +53,14 @@ from pathlib import Path
 from glyphforge.pipeline import RenderOptions
 from glyphforge.render import render
 
-render(Path("photo.jpg"), "portrait, light, shadow", Path("out.svg"), canvas="4x5", options=RenderOptions(name="Ada"), png=True)
+render(
+    Path("photo.jpg"),
+    "portrait, light, shadow",
+    Path("out.svg"),
+    canvas="4x5",
+    options=RenderOptions(name="Ada"),
+    png=True,
+)
 ```
 
 The command line, the web page and this function give the same SVG.
