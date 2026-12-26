@@ -1,61 +1,109 @@
 # GlyphPortrait
 
-GlyphPortrait renders a portrait out of readable words. A word list is set along
-streamlines that follow the structure of the face, so the picture is made of text.
-The engine writes an SVG (the master output) and rasterises a PNG from it with resvg.
+A photo of a person and some words become a portrait made of those words. The lines of text follow the shape of the
+face, and light and shadow come from the size, weight and brightness of the letters. The output is an SVG with real
+text on curved paths, and a PNG made from it. It runs on a CPU, and rendering never uses the network.
 
-## Layout
-
-- `glyphforge/pipeline.py`: `render_portrait`, the engine's single render function.
-- `glyphforge/prep`, `field`, `lanes`, `tone`, `textfit`, `svg`: the engine's stages.
-- `glyphforge/gate`: evaluation metrics and OCR. Used by the harness only.
-- `glyphforge/baselines/lanes`: the earlier semantic lane engine, kept as a frozen comparator. The engine does not import it.
-- `glyphforge/baselines/halftone.py`: the naive control, the engine's words and canvas in straight rows with no orientation field.
-- `glyphforge/typography`: the older word-packing engine behind `cli.py` and `app.py`. Raster (PNG) output only.
-- `legacy/`: quarantined code (flow layout, Goku recipe, stubs). Not part of the package.
+![Marie Curie, drawn with the words of data/eval/words.txt](docs/gallery/marie_curie.png)
 
 ## Install
 
+Python 3.10 or newer.
+
 ```bash
-pip install -e ".[dev]"            # core: numpy, opencv, Pillow, resvg-py, fonttools
-pip install -e ".[segmentation]"   # optional: rembg masks (pulls onnxruntime)
-pip install -e ".[demo]"           # optional: Gradio UI (app.py)
+pip install -e .
+glyph setup        # once: downloads the face detector and the person model, and checks their hashes
 ```
 
-Models (face detector, face recogniser, OCR, person segmentation) download on first use.
-Set `GLYPHPORTRAIT_OFFLINE=1` to block downloads; a model that is not cached then raises an error.
+## Make a portrait
 
-## Render (streamline engine)
+```bash
+glyph render data/eval/images/marie_curie.jpg --text data/eval/words.txt --name "Marie Curie" --canvas 4x5 --png -o marie_curie.svg
+```
+
+`--text` is a text file. It can hold:
+
+- **Words or short phrases**, separated by commas or lines. The first three are also drawn large.
+- **A story.** A line with a phrase of more than five words is read as prose: its main words are drawn one by one, and
+  short words such as "the" are left out.
+
+| Option | Values |
+|---|---|
+| `--canvas` | `1x1`, `4x5` (default), `3x4`, `2x3`, `9x16`, `16x9`, `a4`, or `WIDTHxHEIGHT` in pixels, 400 or more per side |
+| `--name` | drawn once, large, low on the body |
+| `--design` | `named` (default) or `plain`: small words only, without a large name, large keywords or outline band |
+| `--mode` | `both` (default), `outline` or `body`: the part of the person that is filled |
+| `--color` | `mono` (default) or `photo`: a few blurred colours from the photo |
+| `--name-position` | `lower` (default) or `chest` |
+| `--png` | also writes a PNG |
+
+The photo is cropped or padded to the canvas, never stretched. Bad input gives a one-line error and exit code 2.
+
+### Web page
+
+```bash
+pip install -e ".[demo]"
+python app.py      # opens on this computer only, http://127.0.0.1:7860
+```
+
+### From Python
 
 ```python
 from pathlib import Path
-from glyphforge.pipeline import RenderOptions, render_portrait
+from glyphforge.pipeline import RenderOptions
+from glyphforge.render import render
 
-result = render_portrait(Path("photo.jpg"), "portrait, light, shadow", Path("out"), RenderOptions(seed=7))
-print(result.svg_path, result.png_path)
+render(Path("photo.jpg"), "portrait, light, shadow", Path("out.svg"), canvas="4x5", options=RenderOptions(name="Ada"), png=True)
 ```
 
-There is no command-line entry point for this engine yet.
+The command line, the web page and this function give the same SVG.
 
-## Other entry points
+## Results
 
-- `python cli.py --input photo.jpg --words "word1, word2" --output out.png`: the older typography engine. Writes PNG only.
-- `python app.py`: Gradio UI for the same older engine (needs the `demo` extra).
-- `python scripts/render_semantic_micrography.py --input photo.jpg --prompt "word1, word2" --out-dir out`: the frozen baseline lane engine.
-- `python scripts/evaluate.py --engine streamlines`: renders and scores an image set. Writes `data/eval/results/` and rewrites `docs/evaluation.md` (use `--no-report` to skip the rewrite).
+The test asks whether text that follows the face is closer to the photo than the same words in straight rows (the
+"masked halftone"). Both get the same photo, words, canvas and mask. To win, the engine must be better on the mean
+**and** on more than half of the photos for three picture metrics, and must not be harder to read by OCR.
 
-## Test
+**The default design does not pass this test.** 15 evaluation photos, engine v halftone, photos won in brackets:
+
+| Design | Face error (lower is better) | Edges | Blurred picture | OCR at 4x | Result |
+|---|---|---|---|---|---|
+| Default (`named`), with names | 14.050 v 13.380 (8) | 0.810 v 0.790 (9) | 0.965 v 0.959 (12) | 0.9867 v 0.9869 | **fails** |
+| Option `--design plain`, no names | 13.220 v 13.422 (9) | 0.838 v 0.792 (13) | 0.970 v 0.960 (12) | 0.9891 v 0.9869 | passes |
+
+- **The engine is better on edges and on the blurred picture, and worse on face brightness.** The large outline band
+  costs the most on the face.
+- **The pass of the plain design is thin.** Its lead on face error is about as large as the change from starting the
+  word list at another word. It passes in 3 of 5 word
+  orders. It also has no words that can be read at normal size.
+- **The large words are machine-readable when located.** On 15 of 15 photos OCR reads the name and the three large
+  keywords at normal size, after looking up where they are and stretching their contrast. This does not say that a
+  person sees them at a glance, and it cannot detect a word that is too dim.
+- The evaluation photos were also used for tuning. There is no valid holdout result for this version yet:
+  an earlier pass was measured with a text offset bug and does not count.
+
+All results, failures included: [docs/evaluation.md](docs/evaluation.md). A report page can be made from the result files:
 
 ```bash
-pytest          # includes golden-hash checks; use requirements.lock for the pinned environment
-ruff check .
-python scripts/verify_data.py   # tracked photos against their manifests, no network
+python -m glyphforge.report \
+  --engine data/eval/results/streamlines_freeze-2026-12-25-names.json \
+  --control data/eval/results/masked-halftone_freeze-2026-12-25-names.json \
+  --out report.html
 ```
 
-## Docs
+## Develop
 
-- [docs/limitations.md](docs/limitations.md)
-- [docs/evaluation.md](docs/evaluation.md): metrics, targets, results
-- [docs/semantic_micrography.md](docs/semantic_micrography.md): the frozen baseline
-- [docs/algorithm.md](docs/algorithm.md)
-- [Architecture](docs/architecture/README.md)
+```bash
+pip install -e ".[dev]"
+pytest
+ruff check .
+python scripts/verify_data.py    # tracked photos against their manifests, no network
+```
+
+- [How it works](docs/architecture/README.md): the stages and the files behind them
+- [Limitations](docs/limitations.md)
+- [Photos, sources and licences](data/README.md)
+- [The frozen baseline engine](docs/semantic_micrography.md)
+
+`cli.py` in the root folder and `glyphforge/typography` are an older engine that packs words in straight lines. They
+are kept for comparison; use `glyph render`.

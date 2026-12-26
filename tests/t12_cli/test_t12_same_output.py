@@ -77,7 +77,7 @@ def test_signatures():
     from glyphforge.pipeline import RenderOptions
     from glyphforge.render import render
 
-    wanted = ["photo_path", "text", "canvas", "name", "mode", "color", "name_position"]
+    wanted = ["photo_path", "text", "canvas", "name", "mode", "color", "name_position", "design"]
     assert list(inspect.signature(generate).parameters)[: len(wanted)] == wanted
     params = inspect.signature(render).parameters
     assert list(params) == ["photo", "text", "out_svg", "canvas", "options", "png"]

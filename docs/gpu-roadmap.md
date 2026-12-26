@@ -1,5 +1,7 @@
 # GlyphForge GPU Roadmap
 
+> This page describes the older word-packing engine. For the current engine see [How it works](architecture/README.md).
+
 The current core pipeline is local-first and CPU-friendly. GPU usage today is
 primarily optional metrics visibility and future extension points.
 

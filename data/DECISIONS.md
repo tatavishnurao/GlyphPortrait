@@ -212,3 +212,12 @@ Written before the run.
 - **Reporting only:** the CP1 engine without names, against the halftone without names, in the same five orders.
 - All results are published. Tuning ends here whatever the result: on a pass a new dated freeze is made; on a fail the
   default before tuning ships, reported as failing the gate, with the CP1 no-name version as an option.
+
+**Result: FAIL.** The normal order misses the OCR floor (0.9862 v 0.9869) and 2 of 5 orders pass the win rule (10 and
+15). The picture metrics win in all five orders; readable 15 of 15. The default does not change. Attempt 3 stays on
+branch `exec/tuning-attempt-3-repaired`. Reported only: the CP1 engine passes in 3 of 5 orders (0, 5, 10).
+
+**The plain option.** The CP1 design without large words is offered as `--design plain`. It is not gated. It is not
+byte-identical to CP1: the current code also turns lines that run from right to left, so no text is upside down. Its own
+result, without names: face MAE 13.220 v 13.422 (9 of 15), pass in the normal order, pass in 3 of 5 orders (0, 5, 20).
+It does not meet the 1x readability rule, because it has no large words.

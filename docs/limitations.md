@@ -1,29 +1,46 @@
-# GlyphPortrait Limitations
+# Limitations
 
-## Streamline engine (`glyphforge/pipeline.py`)
+## Picture
 
-- Output is an SVG master. Text follows curved streamlines (`<textPath>`), so it is not axis-aligned. The PNG is rasterised from the SVG with resvg.
-- The subject mask must pass a quality gate. If no candidate passes, the render fails with an error that lists each attempt. It does not render with a bad mask. A manual mask is gated too.
-- Face-guided segmentation needs a detected face. Without one, the mask gate can fail.
-- Face-recognition scores drift slightly between runs of identical code (about 2e-4 in the characterization replay).
-- Models download on first use (face detector, face recogniser, OCR, person segmentation) unless `GLYPHPORTRAIT_OFFLINE=1` is set.
-- There is no command-line entry point yet. The Gradio app (`app.py`) still runs the older typography engine.
+- **The default design fails its own test** against straight rows of the same words: it is worse on face brightness.
+  Numbers: [evaluation.md](evaluation.md).
+- Detail smaller than a line of text is lost: at 230 lines on the long side, eyes in a small face are a few words wide.
+  Portraits with a large, evenly lit face work best.
+- 9 to 18% of the face has no text near it, mostly at the ends of lines and where lines meet. It looks like dark specks.
+- Dark clothing is drawn very dark. A part of the words there cannot be seen at normal size.
+- Small words are meant for zooming in or for print. At normal size only the name and the large keywords can be read.
+- Lines may run up to 2 px outside the person's outline.
+- A tall canvas such as `9x16` leaves the top of the picture empty when the photo is wider: the person stands at the
+  bottom edge.
 
-## Older typography engine (`cli.py`, `app.py`, `glyphforge/typography`)
+## Photo
 
-- Raster output only: PNG, no vector export.
-- Text is axis-aligned: no rotation and no curved baselines.
-- Long words or phrases reduce packing efficiency and can lower density.
-- Fallback segmentation (without rembg) can underperform on cluttered backgrounds. Tuning: a smaller font range, a different density, or more placement attempts.
+- One person, with the whole face in the picture. The render stops with an error when it finds no face, a second face
+  of similar size, a face cut off by the edge, a face narrower than 6% of the short side, or a photo without contrast.
+- If a helmet, picture or pattern next to the person is mistaken for a face, it is hidden first. That can change the
+  drawing slightly.
+- If no good outline of the person is found, the render stops with an error. It never draws with a bad outline.
+- `glyph setup` must have run once. Without the face model the render stops; without the person model it uses a
+  simpler outline method and says so.
 
-## Frozen baseline (`glyphforge/baselines/lanes`)
+## Text
 
-- It is a comparator. Its recorded numbers describe that engine, not a target.
-- Its PNG is rasterised with resvg, the same renderer as the engine. Older outputs recorded `rasterizer: pillow_fallback` (the Pillow fallback was removed in T0). The evaluation scores the SVG, so the committed evaluation numbers do not change.
-- Since T0b it sets text in the bundled font. `data/eval/results/lanes_baseline.json` was measured earlier with system DejaVu Sans, so those lane numbers do not describe the current comparator until they are measured again.
-- Rendering loads only the bundled fonts. Text that names any other family, or none, is an error.
+- Characters that the bundled font does not have are left out, with a note. The font covers
+  Latin and Greek letters; Cyrillic, Arabic, Indian and East Asian scripts and emoji are missing.
+- Text is drawn in capitals.
+- A line with a phrase of more than five words is read as a story: short words such as "the" are not drawn.
 
-## Dependencies
+## Measurement
 
-- `scipy` is needed only by the quarantined code (`legacy` extra).
-- `torch` is optional (`gpu` extra). The older typography engine uses it for GPU reporting only.
+- The evaluation photos were used for tuning. Only the holdout photos can decide, and they have been used before.
+- Results move when the word list starts at another word: the mean face error changes by 0.1 to 0.5 for the same photos.
+- OCR at 4x reads about 99% of the words in both arms, so it hardly tells them apart. One word more or less in 4,500
+  can decide that condition.
+- OCR checks each word at its known place, straightened and with its contrast stretched. It shows that a word can be
+  read, not that a person finds it, and it cannot detect a word that is too dim.
+
+## Other code in this repository
+
+- `cli.py` and `glyphforge/typography`: the older engine. PNG only, straight text.
+- `glyphforge/baselines`: the comparison engines. `data/eval/results/lanes_baseline.json` was measured before that
+  engine used the bundled font, so it does not describe the current code.

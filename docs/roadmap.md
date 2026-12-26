@@ -1,5 +1,7 @@
 # GlyphForge Roadmap
 
+> This page describes the older word-packing engine. For the current engine see [How it works](architecture/README.md).
+
 ## Phase 1 (current)
 - Gradio + CLI
 - Word parsing

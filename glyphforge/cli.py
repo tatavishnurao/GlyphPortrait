@@ -12,7 +12,7 @@ from pathlib import Path
 from glyphforge.canvas.fit import load_presets
 from glyphforge.lanes.regions import MODES
 from glyphforge.models import MODELS, ModelUnavailable, model_path
-from glyphforge.pipeline import COLORS, RenderOptions
+from glyphforge.pipeline import COLORS, DESIGNS, RenderOptions
 from glyphforge.render import USER_ERRORS, InputError, render
 from glyphforge.textfit.hero import NAME_POSITIONS
 
@@ -35,6 +35,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--canvas", default="4x5", help=f"{', '.join(load_presets())} or WIDTHxHEIGHT in pixels (default: 4x5)"
     )
     cmd.add_argument("--name", default=default.name, help="name drawn once, large, on the body")
+    cmd.add_argument(
+        "--design",
+        choices=DESIGNS,
+        default=default.design,
+        help="named: large name and keywords; plain: small words only",
+    )
     cmd.add_argument("--mode", choices=MODES, default=default.mode, help="part of the person to fill with words")
     cmd.add_argument("--color", choices=COLORS, default=default.color, help="text colour")
     cmd.add_argument("--name-position", choices=NAME_POSITIONS, default=default.name_position)
@@ -61,7 +67,9 @@ def _setup() -> None:
 
 
 def _render(args: argparse.Namespace) -> None:
-    options = RenderOptions(name=args.name, mode=args.mode, color=args.color, name_position=args.name_position)
+    options = RenderOptions(
+        name=args.name, design=args.design, mode=args.mode, color=args.color, name_position=args.name_position
+    )
     output = args.output or Path(f"{args.photo.stem}-portrait.svg")  # its PNG can never have the photo's own name
     result = render(args.photo, _read_text(args.text), output, canvas=args.canvas, options=options, png=args.png)
     for note in result.report["notes"]:
