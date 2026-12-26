@@ -10,7 +10,8 @@
   Portraits with a large, evenly lit face work best.
 - 9 to 18% of the face has no text near it, mostly at the ends of lines and where lines meet. It looks like dark specks.
 - Dark clothing is drawn very dark. A part of the words there cannot be seen at normal size.
-- Small words are meant for zooming in or for print. At normal size only the name and the large keywords can be read.
+- Small words are meant for zooming in or for print. At normal size OCR reads 0.1% of all words, against 74% in the
+  straight rows of the test. Only the name and the large keywords are machine-readable there, when located.
 - Lines may run up to 2 px outside the person's outline.
 - A tall canvas such as `9x16` leaves the top of the picture empty when the photo is wider: the person stands at the
   bottom edge.

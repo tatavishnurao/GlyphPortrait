@@ -7,6 +7,7 @@ import io
 import re
 from html import escape
 from pathlib import Path
+from statistics import mean
 
 from PIL import Image
 
@@ -160,6 +161,19 @@ def _figure(c: Comparison, photo: str, source_path: Path, render_path: Path) -> 
     )
 
 
+def _all_words_at_1x(c: Comparison) -> str:
+    """Reported only: neither rule counts it, so a pass would not show that one arm is far harder to read."""
+    key = "ocr_word_recovery_z1"
+    arms = [[row.get(key) for row in rows.values()] for rows in (c.engine_rows, c.control_rows)]
+    if not all(isinstance(value, (int, float)) for arm in arms for value in arm):
+        return "<p>All words at normal size (1x): not measured on every photo.</p>"
+    engine, halftone = (f"{100 * mean(arm):.1f}%" for arm in arms)
+    return (
+        f"<p>All words at normal size (1x), not counted by either rule: OCR reads {engine} in the engine and "
+        f"{halftone} in the halftone.</p>"
+    )
+
+
 def _verdict_section(c: Comparison) -> str:
     image_set = str(c.engine.get("image_set"))
     lines = [f'<p class="result">Win rule: <strong>{"PASS" if c.verdict["passed"] else "FAIL"}</strong></p>']
@@ -169,6 +183,7 @@ def _verdict_section(c: Comparison) -> str:
     else:
         result = "not measured (no readability file given)"
     lines.append(f'<p class="result">1x readability rule: {result}</p>')
+    lines.append(_all_words_at_1x(c))
     if c.engine.get("gated") is False:
         lines.append("<p><strong>ungated style</strong>: this result does not count for the gate.</p>")
     elif c.engine.get("gated") is not True:

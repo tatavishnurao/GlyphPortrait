@@ -81,14 +81,18 @@ The test compares the portrait with the same words in straight rows (the "masked
 **This test does not show that following the face helps.** The straight rows are coarser: 100 on the long side against
 the engine's 230. With 230 straight rows the comparison turns around:
 
-| 15 evaluation photos, with names | Face error (lower is better) | Edges | Blurred picture | OCR at 4x |
-|---|---|---|---|---|
-| Default engine | 14.050 | 0.810 | 0.965 | **0.9867** |
-| Straight rows, 100 (the test) | 13.380 | 0.790 | 0.959 | 0.9869 |
-| Straight rows, 230 (reported only) | **9.218** | **0.901** | **0.976** | 0.9444 |
+| 15 evaluation photos, with names | Face error (lower is better) | Edges | Blurred picture | OCR at 4x | OCR at normal size |
+|---|---|---|---|---|---|
+| Default engine | 14.050 | 0.810 | 0.965 | **0.9867** | 0.1% |
+| Straight rows, 100 (the test) | 13.380 | 0.790 | 0.959 | 0.9869 | **74%** |
+| Straight rows, 230 (reported only) | **9.218** | **0.901** | **0.976** | 0.9444 | 0% |
 
 Straight rows as fine as the engine's lines are closer to the photo on every deciding picture metric, and harder to
 read. What the engine offers is its look and easier reading at that fineness, not a closer picture.
+
+**Most of the text cannot be read without zooming in.** At normal size OCR reads 74% of all words in the 100 straight
+rows and 0.1% in the portrait, whose body text is much smaller. The test does not count this: it reads all words at 4x
+zoom, and at normal size only the name and the large keywords.
 
 More about the test result:
 

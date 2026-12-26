@@ -532,3 +532,10 @@ def test_the_smallest_lead_is_measured_against_the_usual_gap_of_each_metric(case
     case.engine["per_image"][0].update(zip(KEYS, (11.94, 0.75, 0.95, 0.7, 0.99)))
     case.engine["per_image"][1].update(zip(KEYS, (9.0, 0.74, 0.94, 0.7, 0.99)))
     assert list(rows(section(case.run(), "barely"))) == ["clear_win"]
+
+
+def test_reading_of_all_words_at_normal_size_is_reported_for_both_arms(case):
+    assert "All words at normal size (1x): not measured" in text(case.run())
+    for n, (a, b) in enumerate(zip(case.engine["per_image"], case.control["per_image"])):
+        a["ocr_word_recovery_z1"], b["ocr_word_recovery_z1"] = 0.01 * n, 0.7
+    assert "OCR reads 2.0% in the engine and 70.0% in the halftone" in text(case.run())

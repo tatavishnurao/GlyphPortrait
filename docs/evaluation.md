@@ -578,3 +578,20 @@ halftone on marie_curie), which can move the OCR floor by a few words.
 The `gated` field of a result file covers the options of the run, not the version of the code. The committed halftone
 files and `streamlines_freeze-2026-12-25.json` (no names) carry `true` from before that field had its present meaning;
 only the default with names is gated.
+
+### Reading all words at normal size (reported only)
+
+Mean share of sampled words that OCR reads at 1x, each word located, straightened and contrast-stretched. The win rule
+does not use it, and the 1x readability rule checks only the name and the top three keywords.
+
+| 15 evaluation photos | 1x | 4x |
+|---|---|---|
+| Default engine, with names | 0.1% | 98.7% |
+| Masked halftone, with names (the frozen control) | 73.6% | 98.7% |
+| The same halftone before the text offset fix | 30.1% | 88.2% |
+| Plain option, no names | 0.0% | 98.9% |
+| Masked halftone, no names | 74.6% | 98.7% |
+| Straight rows, 230, with names | 0.0% | 94.4% |
+
+The size of the text decides this: at 230 lines nothing is read at 1x in either design. A win over the halftone on the
+rule would therefore not mean that the portrait is as easy to read.
