@@ -432,7 +432,7 @@ The result files were joined from one run per photo, so they carry no command li
 and CP1 rows at d603fbc and 865c2cd with the text offset fix applied.
 
 The holdout pass of the CP1 engine is **superseded**: it was measured with the same defect. There is no valid holdout
-result until the run at CP3.
+result. The run planned for CP3 was cancelled: the default already fails on the evaluation set.
 
 OCR 4x is the mean share of words recovered from crops at 4x zoom. With the offset defect the crops cut through the
 letters, so the same metric read 0.88 to 0.92; with centred text it reads about 0.99 in both arms. It hardly separates

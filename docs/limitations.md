@@ -39,7 +39,8 @@
 
 ## Measurement
 
-- The evaluation photos were used for tuning. Only the holdout photos can decide, and they have been used before.
+- The evaluation photos were used for tuning. The holdout was not run for the current default, because it already fails on
+  them, and there is no sealed evaluation.
 - Results move when the word list starts at another word: the mean face error changes by 0.1 to 0.5 for the same photos.
 - OCR at 4x reads about 99% of the words in both arms, so it hardly tells them apart. One word more or less in 4,500
   can decide that condition.

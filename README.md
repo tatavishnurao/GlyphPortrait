@@ -104,8 +104,9 @@ More about the test result:
 - **The large words are machine-readable when located.** On 15 of 15 photos OCR reads the name and the three large
   keywords at normal size, after looking up where they are and stretching their contrast. This does not say that a
   person sees them at a glance, and it cannot detect a word that is too dim.
-- The evaluation photos were also used for tuning. There is no valid holdout result for this version yet:
-  an earlier pass was measured with a text offset bug and does not count.
+- **No holdout run and no sealed evaluation.** The default already fails on the evaluation photos, so it was not run on
+  the holdout. An earlier holdout pass, of an older version, was measured with a text offset bug and does not count.
+  The evaluation photos were also used for tuning, so even their results are not a clean test.
 
 All results, failures included: [docs/evaluation.md](docs/evaluation.md). A report page can be made from the result files
 (in a clone of this repository):
