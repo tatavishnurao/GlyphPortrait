@@ -9,6 +9,7 @@ layout -> SVG -> PNG. ``mode`` picks which of the two regions is drawn.
 from __future__ import annotations
 
 import json
+import math
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field, replace
@@ -296,7 +297,7 @@ def render_portrait(
         face_box,
         max(h, w),
         name_size=name_band.size if name_band else None,
-        **({"sizes": KEYWORD_SIZES} if rows else {}),
+        **({"sizes": tuple(size * opts.line_scale for size in KEYWORD_SIZES)} if rows else {}),
     )
     barrier = mask_a & ~free
     lap("large_text")
@@ -326,7 +327,9 @@ def render_portrait(
     lines = [replace(s, points=_smooth_line(s.points, step=max(2.0, s.separation * 0.4))) for s in lines]
     lines.sort(key=lambda s: (round(float(s.points[:, 1].mean()) / max(d_body, 1)), float(s.points[:, 0].mean())))
     if rows:
-        lines = straight_rows(mask, spacing, [b for b in [name_band, *sum(keyword_bands.values(), [])] if b])
+        large_words = [(name_band, " ".join(name_words))] if name_band is not None else []
+        large_words += [(band, keyword) for keyword, bands in keyword_bands.items() for band in bands]
+        lines = straight_rows(mask, spacing, large_words)
     lap("trace")
 
     levels = tone_levels() if rows else engine_levels()
@@ -365,8 +368,9 @@ def render_portrait(
     if opts.outline:
         lit = split_mask(mask, spacing)[0]
         if face is not None:
-            fx, fy, fw_, fh_ = (int(v) for v in face.box)
-            lit[max(0, fy) : fy + fh_ + 1, max(0, fx) : fx + fw_ + 1] = False
+            fx, fy, fw_, fh_ = face.box
+            down = slice(max(0, math.floor(fy)), math.ceil(fy + fh_) + 1)
+            lit[down, max(0, math.floor(fx)) : math.ceil(fx + fw_) + 1] = False
 
     def row_tone(x: float, y: float) -> float:
         i, j = min(h - 1, int(y)), min(w - 1, int(x))

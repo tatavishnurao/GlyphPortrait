@@ -622,8 +622,8 @@ evaluation photos, one word order, not tuned; per photo in `data/eval/results/ro
 |---|---|---|---|---|---|
 | Default | 17.2 | 0.787 | 0.946 | 0.2% | 98.9% |
 | Rows | 14.7 | 0.744 | 0.937 | 70.0% | 99.1% |
-| Rows with `--outline` | 14.3 | 0.759 | 0.941 | 71.2% | 99.1% |
-| Masked halftone (control) | 14.4 | 0.760 | 0.941 | 71.1% | 99.2% |
+| Rows with `--outline` | 14.2 | 0.758 | 0.941 | 71.1% | 99.1% |
+| Masked halftone (control) | 14.4 | 0.760 | 0.941 | 71.1% | 99.3% |
 
 The large text leaves the rows across the face where they were, but the words in them fall differently, and the name can
 reach into the scored head area. `--outline` keeps letters at the subject's edge from going dark, never in the face box.

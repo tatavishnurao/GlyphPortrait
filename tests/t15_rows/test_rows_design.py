@@ -1,6 +1,8 @@
 """--design rows: the masked halftone's straight rows, with a large name and large keywords. A product style, not gated."""
 
-from types import SimpleNamespace
+import inspect
+import sys
+from types import ModuleType, SimpleNamespace
 
 import cv2
 import numpy as np
@@ -13,6 +15,8 @@ from glyphforge.pipeline import RenderOptions, load_canvas, render_portrait
 from glyphforge.prep.faces import detect_faces
 from glyphforge.render import InputError, render
 from glyphforge.svg.parse import parse_svg_text
+from glyphforge.svg.raster import rasterize_svg
+from glyphforge.svg.write import write_svg
 from glyphforge.textfit.layout import _Advance
 from glyphforge.words.profile import build_profile
 from scripts.evaluate import is_gated
@@ -211,3 +215,78 @@ def test_the_command_line_and_the_web_page_pass_the_choice_on(tmp_path, monkeypa
     assert err.startswith("error: ") and err.count("\n") == 1
     with pytest.raises(InputError):
         app.generate("p.jpg", "light", outline=True)
+
+
+@pytest.mark.parametrize("photo", ["marie_curie", "barack_obama", "albert_einstein"])
+def test_the_outline_never_changes_the_brightness_asked_for_in_the_face_box(photo, tmp_path, monkeypatch):
+    tones = []
+    real = pipeline.layout_text
+
+    def spy(lines, words, tone_at, *rest, **more):
+        tones.append(tone_at)
+        return real(lines, words, tone_at, *rest, **more)
+
+    monkeypatch.setattr(pipeline, "layout_text", spy)
+    path = h.photo_path(photo)
+    for outline in (False, True):
+        options = RenderOptions(design="rows", outline=outline, write_png=False)
+        render_portrait(path, h.TEXT, tmp_path / str(outline), options)
+    x, y, w, ht = detect_faces(load_canvas(path, 1400))[0].box
+    points = [(px, py) for px in np.linspace(x, x + w, 120) for py in np.linspace(y, y + ht, 120)]
+    assert [tones[0](*p) for p in points] == [tones[-1](*p) for p in points]
+
+
+def test_accents_and_tails_of_the_name_do_not_touch_the_rows(tmp_path):
+    result = render_portrait(
+        h.photo_path("kalpana_chawla"), h.TEXT, tmp_path, RenderOptions(design="rows", name="Jacques Çelik Édith")
+    )
+
+    def ink(lines, name):
+        svg = write_svg(lines, pipeline.tone_levels(), tuple(result.report["canvas"]), tmp_path / f"{name}.svg")
+        return rasterize_svg(svg).max(axis=2) > 40
+
+    name = [q for q in result.layouts if q.tier == "name"]
+    assert name
+    assert not (ink(name, "n") & ink([q for q in result.layouts if q.tier == "body"], "b")).any()
+
+
+def test_keywords_grow_with_the_rows(tmp_path):
+    drawn = draw(tmp_path, line_scale=1.5, write_png=False)
+    body = max(size for _, _, size, _ in letters(tier(drawn, "body")))
+    assert tier(drawn, "keyword") and all(size >= 1.1 * body for _, _, size, _ in letters(tier(drawn, "keyword")))
+
+
+def test_the_web_page_sends_its_fields_in_the_order_generate_takes_them(monkeypatch):
+    sent = []
+
+    class Field:
+        """Stands in for every Gradio class; Gradio itself is an optional install."""
+
+        def __init__(self, *_, label="", **__):
+            self.label = label
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def click(self, _fn, inputs, _outputs):
+            sent.extend(field.label for field in inputs)
+
+    fake = ModuleType("gradio")
+    fake.__getattr__ = lambda _name: Field
+    monkeypatch.setitem(sys.modules, "gradio", fake)
+    app.build_app()
+    starts = {
+        "canvas": "Canvas",
+        "name": "Name (",
+        "mode": "Fill",
+        "color": "Color",
+        "name_position": "Name position",
+        "design": "Design",
+        "outline": "Brighter edge",
+    }
+    assert list(inspect.signature(app.generate).parameters)[2 : 2 + len(starts)] == list(starts)
+    expected = ["Photo", "Words", *starts.values()]
+    assert len(sent) == len(expected) and all(label.startswith(start) for label, start in zip(sent, expected))

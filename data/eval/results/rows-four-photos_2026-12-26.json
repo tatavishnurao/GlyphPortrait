@@ -107,10 +107,10 @@
         "ocr_word_recovery_z4": 0.9966666666666667
       },
       "rows_outline": {
-        "target_face_mae": 18.66524687728438,
-        "target_edge": 0.4121087941349474,
-        "target_blur_r": 0.8684297903958175,
-        "ocr_word_recovery_z1": 0.9266666666666666,
+        "target_face_mae": 18.168361442277757,
+        "target_edge": 0.40765628647947716,
+        "target_blur_r": 0.868951476931353,
+        "ocr_word_recovery_z1": 0.9233333333333333,
         "ocr_word_recovery_z4": 0.99
       },
       "masked_halftone": {
