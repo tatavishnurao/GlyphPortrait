@@ -11,7 +11,7 @@ from typing import Any
 from glyphforge.canvas.fit import load_presets
 from glyphforge.lanes.regions import MODES
 from glyphforge.pipeline import COLORS, DESIGNS, RenderOptions
-from glyphforge.render import USER_ERRORS, InputError, render
+from glyphforge.render import USER_ERRORS, InputError, make_options, render
 from glyphforge.textfit.hero import NAME_POSITIONS
 
 
@@ -28,7 +28,7 @@ def generate(
     """Render into a new temporary folder. Returns the SVG path, the PNG path and any notes."""
     if not photo_path:
         raise InputError("no photo given")
-    options = RenderOptions(name=name or "", mode=mode, color=color, name_position=name_position, design=design)
+    options = make_options(name=name or "", mode=mode, color=color, name_position=name_position, design=design)
     folder = Path(tempfile.mkdtemp(prefix="glyphportrait-"))
     try:
         result = render(Path(photo_path), text or "", folder / "portrait.svg", canvas=canvas, options=options, png=True)

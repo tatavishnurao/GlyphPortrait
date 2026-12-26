@@ -124,7 +124,7 @@ def _check_readability(readability: dict, name: str, engine: dict, engine_rows: 
         same = (readability.get("engine"), readability.get("tag")) == run
     else:  # older files do not say which run they scored, except in their name
         same = name == f"readability_{run[0]}_{run[1]}.json"
-    if not same:
+    if not same or readability.get("image_set", engine.get("image_set")) != engine.get("image_set"):
         raise ValueError(f"{name} is not for {run[0]}, {run[1]}")
     rows = readability.get("per_image")
     if not isinstance(rows, dict) or not all(
