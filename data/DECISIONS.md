@@ -243,3 +243,12 @@ with status `pending_owner_check` and the owner's own photo are no longer in it.
 centre on large photos and a view box rounded by less than a pixel (no visible effect found), and a mask step that only
 the older engines use. Also fixed: `--design plain --mode outline` gives one error line, and `--rescore` refuses options
 other than those of the render.
+
+## 2026-12-26: v1 closed
+
+Decided by the owner.
+
+- **The holdout was not run for the current default**, because it already fails on the evaluation set. This replaces the
+  run planned for CP3, which is still mentioned in earlier entries, in `freeze-2026-12-25.json` and in `refreeze.py`.
+- **No sealed evaluation:** only a manifest exists, and the engine was never run on it.
+- v1 ships with the default reported as failing the gate, and `--design plain` as an ungated option.
