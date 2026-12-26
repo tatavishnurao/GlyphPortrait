@@ -627,3 +627,8 @@ evaluation photos, one word order, not tuned; per photo in `data/eval/results/ro
 
 The large text leaves the rows across the face where they were, but the words in them fall differently, and the name can
 reach into the scored head area. `--outline` keeps letters at the subject's edge from going dark, never in the face box.
+
+The lower face error of rows is not a better likeness. The score compares brightness; no score here measures whether the
+person can be recognised. By eye, rows gives a lit head shape with little of the eyes, nose and mouth, and the default
+still draws them. Edge overlap is mixed: rows is higher on two of the four photos and much lower on `harriet_tubman`
+(0.380 against 0.562).
