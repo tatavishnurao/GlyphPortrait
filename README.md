@@ -6,6 +6,13 @@ text on curved paths, and a PNG made from it. It runs on a CPU, and rendering ne
 
 ![Marie Curie, drawn with the words of data/eval/words.txt](docs/gallery/marie_curie.png)
 
+**Choose between the face and the text.**
+
+- **The default shows the face, but its text needs zoom.** Eyes, nose and mouth are drawn; at normal size almost none
+  of the small words can be read, only the name and the large keywords.
+- **`--design rows` is readable, but loses facial detail.** On four test photos OCR read 70% of all words at normal
+  size, against 0.2% for the default. The face becomes a lit head shape with little of the eyes, nose and mouth.
+
 ## Install
 
 Python 3.10 or newer, in a virtual environment of your choice.

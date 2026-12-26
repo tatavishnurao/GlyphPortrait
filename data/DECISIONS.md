@@ -260,3 +260,9 @@ the default). `explore/100-lines` stays unmerged. Numbers: docs/evaluation.md.
 
 A product style `--design rows` was asked for next: straight rows with a large name and keywords. It is not a gate
 attempt, and no result of it counts for the gate.
+
+## 2026-12-26: rows is an option, not the default
+
+Decided by the owner: `--design rows` is merged as an option. The default stays `named`, and `--outline` stays off
+unless asked for. The README states the trade-off: the default shows the face but its text needs zoom; rows is readable
+but loses facial detail.
