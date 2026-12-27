@@ -76,7 +76,7 @@ Details:
 
 ## Amendment (2026-12-25): name and top keywords readable at 1x
 
-Added **after** the CP1 holdout result was seen (commit 8dacfe6: OCR word recovery at 1x was 0.000).
+Added **after** the CP1 holdout result was seen (commit a1b47f8: OCR word recovery at 1x was 0.000).
 The win rule above is unchanged. This is an extra condition on later engine work, not a re-reading of CP1.
 
 The engine must, on a majority of the evaluation photos (more than half; 8 of 15):
@@ -151,7 +151,7 @@ fixed placeholder "Unknown Sitter". This replaces the null entries described abo
 
 ## 2026-12-25: the CP1 holdout pass is superseded
 
-The CP1 engine (commit 8dacfe6, scored against the control frozen on 2026-12-10) passed the win rule on the holdout, but both arms were drawn with
+The CP1 engine (commit a1b47f8, scored against the control frozen on 2026-12-10) passed the win rule on the holdout, but both arms were drawn with
 the text 0.35 em too high. The halftone lost more from this than the engine did: on the evaluation set its face MAE went
 from 15.042 to 13.422 once the text was centred, against 13.290 to 13.185 for the CP1 engine. The pass is therefore
 **superseded** and must not be quoted as a result. The 2026-12-10 freeze and all result files stay as a record. There is no valid
@@ -290,18 +290,18 @@ their licence text; the owner withdraws the photo `vishnu`. The evaluation set i
 
 | Old | New |
 |---|---|
-| 616f892 | 3d21bfc |
-| bd431d2 | 0e10d73 |
-| d4e7022 | fb9a21f |
-| 865c2cd | 8dacfe6 |
-| d603fbc | 18ab4c5 |
-| b9dc45c | e0284ce |
-| b055e7c | 4656219 |
-| a29303e | 633f6a8 |
-| 5801d28 | e8d1520 |
+| 616f892 | b9e9a35 |
+| bd431d2 | eac58bf |
+| d4e7022 | 68d34b5 |
+| 865c2cd | a1b47f8 |
+| d603fbc | 504ed85 |
+| b9dc45c | 8d20534 |
+| b055e7c | 20b9c1b |
+| a29303e | 665bd14 |
+| 5801d28 | ba6b3d2 |
 | ff2399e | 5312721 |
-| ca86e01 | e5eb702 |
-| dbdd2f1 | a3cc203 |
+| ca86e01 | e377dab |
+| dbdd2f1 | 7de8d88 |
 
 `7c16114` was a tuning attempt that was not merged; it is not in this history. The branches `exec/tuning-attempt-3`,
 `exec/tuning-attempt-3-repaired` and `explore/100-lines` are local and are not published.

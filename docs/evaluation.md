@@ -298,7 +298,7 @@ Record: `glyphforge/gate/freeze-2026-12-10.json`, hash beside it. Win rule: `dat
 It replaces the numbers above for the current photo sets. `thresholds.json` stays as the historical record of
 the older sets and is not reused.
 
-Code: `a3cc203`. Seed 7, shared words file, engine wash off, scored against the engine's subject mask.
+Code: `7de8d88`. Seed 7, shared words file, engine wash off, scored against the engine's subject mask.
 `python -m glyphforge.gate --check 2026-12-10` verifies the hash and recomputes the record from the results.
 For the freeze of 2026-12-25 the command is `python -m glyphforge.gate.refreeze --check`.
 
@@ -440,8 +440,8 @@ Each cell is the engine v the masked halftone with the same words. The default w
 on 15 of 15 photos; the other rows were not scored for it. Only the first row is the gated comparison.
 
 The result files were joined from one run per photo, so they carry no command line. They were made with
-`python scripts/evaluate.py --engine ENGINE --set public --only PHOTO --no-report [--names]` at commit e0284ce, the CP2
-and CP1 rows at 18ab4c5 and 8dacfe6 with the text offset fix applied.
+`python scripts/evaluate.py --engine ENGINE --set public --only PHOTO --no-report [--names]` at commit 8d20534, the CP2
+and CP1 rows at 504ed85 and a1b47f8 with the text offset fix applied.
 
 The holdout pass of the CP1 engine is **superseded**: it was measured with the same defect. There is no valid holdout
 result. The run planned for CP3 was cancelled: the default already fails on the evaluation set.
