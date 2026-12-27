@@ -67,7 +67,7 @@ def test_at_most_sixteen_base_hues(render, photo, mode, own_mask):
 
 
 def test_photo_color_has_more_than_one_hue_where_the_photo_has(render):
-    fills = np.array([g.fill for g in glyphs(render("plain", "body", "photo", own_mask=True))], float)
+    fills = np.array([g.fill for g in glyphs(render("blue_suit", "body", "photo", own_mask=True))], float)
     ratio = fills[:, 0] / np.maximum(fills[:, 2], 1)
     assert np.percentile(ratio, 95) > 1.2  # the face
     assert np.percentile(ratio, 5) < 0.95  # the blue suit

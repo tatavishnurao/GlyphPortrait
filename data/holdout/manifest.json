@@ -89,35 +89,6 @@
       }
     },
     {
-      "id": "clementis",
-      "file": "images/clementis.jpg",
-      "commons_title": "File:Portret Prins Vladimir Clementis, Bestanddeelnr 934-6773 (cropped).jpg",
-      "collection": "Nationaal Archief",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Portret_Prins_Vladimir_Clementis,_Bestanddeelnr_934-6773_(cropped).jpg",
-      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Portret_Prins_Vladimir_Clementis%2C_Bestanddeelnr_934-6773_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "license": "CC0",
-      "author": "Anefo",
-      "original_size": [
-        1918,
-        2476
-      ],
-      "tags": [
-        "holdout"
-      ],
-      "sha256": "6afb9b3d868cf1ec92f680f91ec391a24d97e0636e33da539399aefb7d807edc",
-      "licence_status": "cleared",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
       "id": "odette",
       "file": "images/odette.jpg",
       "commons_title": "File:Odette, gospelzangeres in Amsterdam. Portret, Bestanddeelnr 913-2564.jpg",
@@ -125,7 +96,7 @@
       "page_url": "https://commons.wikimedia.org/wiki/File:Odette,_gospelzangeres_in_Amsterdam._Portret,_Bestanddeelnr_913-2564.jpg",
       "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Odette%2C_gospelzangeres_in_Amsterdam._Portret%2C_Bestanddeelnr_913-2564.jpg/1920px-Odette%2C_gospelzangeres_in_Amsterdam._Portret%2C_Bestanddeelnr_913-2564.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "license": "CC0",
-      "author": "Jack de Nijs for Anefo / Anefo",
+      "author": "Jack de Nijs for Anefo / Anefo; restored by Pawe\u0142MM",
       "original_size": [
         2637,
         2592
@@ -134,35 +105,6 @@
         "holdout"
       ],
       "sha256": "bfb74488abbc57752b92858ee043af8d7d8702f62a6ae2ab8d70b67e2cbb08f8",
-      "licence_status": "cleared",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
-      "id": "na_921_7169",
-      "file": "images/na_921_7169.jpg",
-      "commons_title": "File:Nationaal Archief, Bestanddeelnr 921-7169.jpg",
-      "collection": "Nationaal Archief",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Nationaal_Archief,_Bestanddeelnr_921-7169.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Nationaal_Archief%2C_Bestanddeelnr_921-7169.jpg/1920px-Nationaal_Archief%2C_Bestanddeelnr_921-7169.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "CC0",
-      "author": "Anefo",
-      "original_size": [
-        2443,
-        3690
-      ],
-      "tags": [
-        "holdout"
-      ],
-      "sha256": "1578a820379440dfa1c86db97fffc3dae7302d3267166692805082b46d5a1a3f",
       "licence_status": "cleared",
       "appearance": {
         "pose": null,
@@ -221,35 +163,6 @@
         "holdout"
       ],
       "sha256": "18b111ef6409f3aa6fd0d073f4833ff305a0cf9ba292dbfb8d00f54e34f300e9",
-      "licence_status": "cleared",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
-      "id": "samantha_cristoforetti",
-      "file": "images/samantha_cristoforetti.jpg",
-      "commons_title": "File:Samantha Cristoforetti official portrait in an EMU spacesuit.jpg",
-      "collection": "NASA",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Samantha_Cristoforetti_official_portrait_in_an_EMU_spacesuit.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Samantha_Cristoforetti_official_portrait_in_an_EMU_spacesuit.jpg/1920px-Samantha_Cristoforetti_official_portrait_in_an_EMU_spacesuit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Robert Markowitz",
-      "original_size": [
-        3200,
-        4000
-      ],
-      "tags": [
-        "holdout"
-      ],
-      "sha256": "e187c82e96be8e7a2078eeff7ee5bb8b74bbe30422e3dda8664e427ebc6c9c98",
       "licence_status": "cleared",
       "appearance": {
         "pose": null,
@@ -406,6 +319,26 @@
         "face_visible": null,
         "subject_small": null
       }
+    }
+  ],
+  "removed_images": [
+    {
+      "id": "clementis",
+      "sha256": "6afb9b3d868cf1ec92f680f91ec391a24d97e0636e33da539399aefb7d807edc",
+      "removed": "2026-12-27",
+      "reason": "rights in doubt: a news agency photo, not CC0 as recorded"
+    },
+    {
+      "id": "na_921_7169",
+      "sha256": "1578a820379440dfa1c86db97fffc3dae7302d3267166692805082b46d5a1a3f",
+      "removed": "2026-12-27",
+      "reason": "rights in doubt: shows a record sleeve that the licence of the photo does not cover"
+    },
+    {
+      "id": "samantha_cristoforetti",
+      "sha256": "e187c82e96be8e7a2078eeff7ee5bb8b74bbe30422e3dda8664e427ebc6c9c98",
+      "removed": "2026-12-27",
+      "reason": "rights in doubt: the source page says CC BY-NC 2.0"
     }
   ]
 }

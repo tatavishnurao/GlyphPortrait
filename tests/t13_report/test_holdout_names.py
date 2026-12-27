@@ -8,12 +8,15 @@ PLACEHOLDER = "Unknown Sitter"  # the manifest titles name nobody (data/DECISION
 HOLDOUT = Path(__file__).resolve().parents[2] / "data" / "holdout"
 
 
-def test_names_match_their_hash_and_cover_the_holdout():
+def test_names_match_their_hash_and_cover_the_scored_holdout():
+    """The names file is fixed by its hash, so it keeps the names of photos that were removed later."""
     raw = (HOLDOUT / "names.json").read_bytes()
     assert hashlib.sha256(raw).hexdigest() == (HOLDOUT / "names.sha256").read_text(encoding="utf-8").split()[0]
     names = json.loads(raw)
-    images = json.loads((HOLDOUT / "manifest.json").read_text(encoding="utf-8"))["images"]
-    assert list(names) == [e["id"] for e in images]
+    manifest = json.loads((HOLDOUT / "manifest.json").read_text(encoding="utf-8"))
+    removed = {e["id"] for e in manifest["removed_images"]}
+    assert [i for i in names if i not in removed] == [e["id"] for e in manifest["images"]]
+    assert removed <= set(names)
 
 
 def test_every_name_word_comes_from_the_photo_title():

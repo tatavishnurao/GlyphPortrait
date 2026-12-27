@@ -16,7 +16,7 @@ from glyphforge.svg.raster import rasterize_svg
 from glyphforge.tone.tone import engine_levels
 
 ROOT = Path(__file__).resolve().parents[2]
-PHOTO = ROOT / "data" / "eval" / "images" / "barack_obama.jpg"
+PHOTO = ROOT / "data" / "eval" / "images" / "kalpana_chawla.jpg"
 WORDS = (ROOT / "data" / "eval" / "words.txt").read_text(encoding="utf-8")
 LONG_EDGE = 800
 LINE_SCALE = 1.6
@@ -47,6 +47,11 @@ def synthetic_mask(shape):
     cv2.ellipse(mask, (320, 640), (240, 350), 0, 0, 360, 255, -1)
     cv2.circle(mask, HOLE[:2], HOLE[2], 0, -1)
     return mask
+
+
+def blue_suit(rgb):
+    """The photo with red and blue swapped below the head: the orange suit turns blue, the face stays warm."""
+    return np.where(head_box(rgb.shape[:2])[..., None], rgb, rgb[..., ::-1])
 
 
 def red_inside_green_outside(rgb, mask):

@@ -41,12 +41,11 @@ PUBLIC_SET: list[tuple[str, str, list[str]]] = [
     ("mae_jemison", "File:Mae Carol Jemison.jpg", ["color", "studio"]),
     ("guion_bluford", "File:Guion Bluford.jpg", ["color", "studio"]),
     ("kalpana_chawla", "File:Kalpana Chawla, NASA photo portrait in orange suit.jpg", ["color", "studio"]),
-    ("barack_obama", "File:President Barack Obama.jpg", ["color", "busy_background"]),
-    # michelle_obama removed 2026-12-10 (licence not cleared): see data/DECISIONS.md. Do not re-add.
+    # michelle_obama removed 2026-12-10, barack_obama 2026-12-26 (licence not cleared): see data/DECISIONS.md. Do not re-add.
     ("abraham_lincoln", "File:Abraham Lincoln O-77 matte collodion print.jpg", ["bw", "historic"]),
     ("frederick_douglass", "File:Frederick Douglass (circa 1879).jpg", ["bw", "historic"]),
-    ("albert_einstein", "File:Einstein 1921 by F Schmutzer - restoration.jpg", ["bw", "historic"]),
-    ("marie_curie", "File:Marie Curie c. 1920s.jpg", ["bw", "historic"]),
+    # albert_einstein removed 2026-12-26 (possibly under copyright in the United States): see data/DECISIONS.md.
+    # marie_curie removed 2026-12-27 (rights in doubt): see data/DECISIONS.md. Do not re-add.
     ("harriet_tubman", "File:Harriet Tubman by Squyer, NPG, c1885.jpg", ["bw", "historic"]),
     # migrant_mother, mona_lisa and pearl_earring removed 2026-12-26 (licence not checked): see data/DECISIONS.md.
     ("van_gogh", "File:Vincent van Gogh - Self-Portrait - Google Art Project (454045).jpg", ["painting", "textured"]),

@@ -40,7 +40,7 @@ flowchart LR
     E["engine"] --> V["scripts/evaluate.py<br/>same photo, words, canvas, mask"]
     H["masked halftone: the same words in straight rows<br/>glyphforge/baselines/halftone.py"] --> V
     V --> J["result files<br/>data/*/results/*.json"]
-    J --> K["win rule, frozen before tuning<br/>glyphforge/gate/"]
+    J --> K["win rule, written before the T3 run<br/>glyphforge/gate/"]
     J --> Q["report page, from result files only<br/>glyphforge/report/"]
 ```
 

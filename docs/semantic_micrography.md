@@ -1,6 +1,8 @@
 # Semantic Digital Micrography
 
-GlyphPortrait implements a practical semantic digital micrography pipeline for
+> This page describes an older engine, kept unchanged as a baseline (`glyphforge/baselines/lanes`). For the current engine see [How it works](architecture/README.md).
+
+This older engine implements a practical semantic digital micrography pipeline for
 raster portraits. This engine treats coherent text streamlines as the core
 primitive. The input portrait is converted into simplified subject/region masks and vector-like contours; text
 lanes are generated inside those regions; user-provided semantic words are
@@ -60,4 +62,4 @@ profile-specific masks for difficult backgrounds.
 - Add true boundary-parallel offset lanes for complex contours.
 - Add a 2-RoSy-like vector field approximation.
 - Improve SVG/PDF typography controls and font embedding.
-- Add visual regression tests for canonical studies.
+- Add visual regression tests.

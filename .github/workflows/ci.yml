@@ -8,7 +8,8 @@ env:
   GLYPHPORTRAIT_MODEL_DIR: ${{ github.workspace }}/.models
 
 jobs:
-  # Exact versions: the golden files are compared byte by byte.
+  # Exact versions, for the golden files. The tests marked cpu_exact also depend on the CPU type, and hosted runners
+  # have changing CPUs, so they are skipped here and only here. Run the full suite on your own machine.
   locked:
     runs-on: ubuntu-latest
     steps:
@@ -23,7 +24,9 @@ jobs:
       - run: pip install -r requirements.lock && pip install --no-deps -e .
       - run: glyph setup --all
       - run: ruff check . && ruff format --check .
-      - run: pytest -q -n auto
+      - run: pytest -q -n auto -rs
+        env:
+          GLYPHPORTRAIT_SKIP_CPU_EXACT: "1"
 
   # Oldest supported Python, newest versions pip finds for it: everything except the golden files.
   oldest-python:

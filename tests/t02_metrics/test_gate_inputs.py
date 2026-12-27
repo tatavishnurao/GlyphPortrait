@@ -16,7 +16,7 @@ from glyphforge.svg.parse import parse_svg_text
 from glyphforge.svg.raster import rasterize_svg
 from scripts.evaluate import check_sealed, scoring_mask
 
-PHOTO = Path(__file__).resolve().parents[2] / "data" / "eval" / "images" / "marie_curie.jpg"
+PHOTO = Path(__file__).resolve().parents[2] / "data" / "eval" / "images" / "frederick_douglass.jpg"
 WORDS = "light, shadow, memory, voice, courage"
 
 

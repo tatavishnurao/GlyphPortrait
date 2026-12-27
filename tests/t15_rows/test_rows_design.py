@@ -217,7 +217,7 @@ def test_the_command_line_and_the_web_page_pass_the_choice_on(tmp_path, monkeypa
         app.generate("p.jpg", "light", outline=True)
 
 
-@pytest.mark.parametrize("photo", ["marie_curie", "barack_obama", "albert_einstein"])
+@pytest.mark.parametrize("photo", ["abraham_lincoln", "mae_jemison", "frederick_douglass"])
 def test_the_outline_never_changes_the_brightness_asked_for_in_the_face_box(photo, tmp_path, monkeypatch):
     tones = []
     real = pipeline.layout_text

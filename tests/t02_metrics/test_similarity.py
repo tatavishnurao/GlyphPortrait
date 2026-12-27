@@ -15,7 +15,7 @@ from glyphforge.gate.similarity import HIGHER_IS_BETTER, similarity, target_imag
 from glyphforge.pipeline import load_canvas
 from glyphforge.prep.faces import detect_faces
 
-PHOTO = Path(__file__).resolve().parents[2] / "data" / "eval" / "images" / "marie_curie.jpg"
+PHOTO = Path(__file__).resolve().parents[2] / "data" / "eval" / "images" / "frederick_douglass.jpg"
 
 
 @pytest.fixture(scope="module")

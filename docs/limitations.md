@@ -2,7 +2,8 @@
 
 ## Picture
 
-- **The default design fails its own test** against straight rows of the same words: it is worse on face brightness.
+- **The default design fails its own test** against straight rows of the same words: it is worse on face brightness, and it misses the limit
+  for reading by OCR at 4x by a very small amount (0.9867 against 0.9869).
   Numbers: [evaluation.md](evaluation.md).
 - **Straight rows of the same fineness (230) are closer to the photo** than this engine on every deciding picture
   metric. The engine is easier to read there, and looks different. The test uses coarser rows (100).
@@ -29,7 +30,7 @@
 ## Text
 
 - Characters that the bundled font does not have are left out, with a note. The font covers
-  Latin and Greek letters; Cyrillic, Arabic, Indian and East Asian scripts and emoji are missing.
+  Latin letters. Greek (except Δ, Ω, μ and π), Cyrillic, Arabic, Indian and East Asian scripts and emoji are missing.
 - Text is drawn in capitals.
 - A line with a phrase of more than five words is read as a story: short words such as "the" are not drawn.
 
@@ -39,6 +40,13 @@
 
 ## Measurement
 
+- **The recorded scores cannot be fully reproduced.** They cover 15 or 16 evaluation photos and 14 or 16 holdout
+  photos. This repository now has 8 evaluation photos and 11 holdout photos. The scores are kept as they were recorded,
+  as historical results.
+- **The exact drawing depends on the type of CPU.** OpenCV uses different code on different processors. The same photo and
+  words can then give a drawing that differs by a word or two, also with the same package versions. On one computer the
+  result is always the same. The 16 tests that compare exact results (marker `cpu_exact`) are skipped on hosted CI
+  runners and must be run on a local machine.
 - The evaluation photos were used for tuning. The holdout was not run for the current default, because it already fails on
   them, and there is no sealed evaluation.
 - Results move when the word list starts at another word: the mean face error changes by 0.1 to 0.5 for the same photos.

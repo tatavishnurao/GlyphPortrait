@@ -43,6 +43,7 @@ def inputs(tmp_path_factory):
     sign = h.stripe_sign(rgb.shape[:2])
     arrays = {
         "plain": rgb,
+        "blue_suit": h.blue_suit(rgb),
         "red": h.red_inside_green_outside(rgb, mask),
         "noise": h.pixel_noise(rgb, seed=1),
         "stripes": h.equal_luma_chroma(rgb, sign, -sign),

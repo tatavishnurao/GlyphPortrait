@@ -39,16 +39,17 @@ Evaluation photos, as stated in `eval/manifest.json`. The licence is what Wikime
 
 | Photo | Licence | Status | Source | Author |
 |---|---|---|---|---|
-| astronaut_collins | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Commander_Eileen_Collins_-_GPN-2000-001177.jpg> | Robert Markowitz |
+| astronaut_collins | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Commander_Eileen_Collins_-_GPN-2000-001177.jpg> | NASA / Robert Markowitz |
 | mae_jemison | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison.jpg> | NASA |
 | guion_bluford | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Guion_Bluford.jpg> | NASA; retouched by Cofeeandcrumbs |
 | kalpana_chawla | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Kalpana_Chawla,_NASA_photo_portrait_in_orange_suit.jpg> | NASA |
-| barack_obama | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg> | Official White House Photo by Pete Souza |
-| abraham_lincoln | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg> | Alexander Gardner |
+| abraham_lincoln | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg> | Alexander Gardner; restored by FMSky and JayCubby |
 | frederick_douglass | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Frederick_Douglass_(circa_1879).jpg> | George Kendall Warren |
-| albert_einstein | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Einstein_1921_by_F_Schmutzer_-_restoration.jpg> | Ferdinand Schmutzer / Adam Cuerden |
-| marie_curie | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg> | Henri Manuel |
 | harriet_tubman | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Harriet_Tubman_by_Squyer,_NPG,_c1885.jpg> | Photographer: Horatio Seymour Squyer, 1848 - 18 Dec 1905 |
 | van_gogh | Public domain | cleared | <https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg> | Vincent van Gogh |
+
+The evaluation photos are stored resized to 1400 px on the long edge. `docs/gallery/contact_sheet.jpg` shows these photos
+beside their portraits. `docs/gallery/wash_comparison_holdout.jpg` shows portraits of nina_simone, jerry_linenger and odette
+from the holdout, with and without a blurred copy of the photo below the text.
 
 Holdout photos: [assets/SOURCES.md](../assets/SOURCES.md).

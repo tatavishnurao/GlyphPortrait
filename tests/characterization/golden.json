@@ -5,18 +5,15 @@
   },
   "halftone": {
     "alfons_fink": "c1f4fbaab77e3ef93cdf9186ccb63aae17f57146053c444703a018bc4e39bda3",
-    "clementis": "2020029c29bfd9573ee50f1e6b858091d64f3d112c5974a0d0e88b74f5b3aeee",
     "hattie_caraway": "3778ad28ee6feff8ab5af61db1912913974b16d5c107246a27a1b3a588e5ba36",
     "jerry_linenger": "d5f6340e7ebe463d138877d55a64e1cefcb05e3352356202851a005a20f2a1c6",
     "john_young": "20793a7368f73035696ce23921d8ba5cea4bd56ac7de0cf221e2192c2e93b219",
     "leeuwenburg_hordijk": "f64fd0f6d740cfaed6da6efba1876bca99c30f4a317ff077643a3fd94323120a",
-    "na_921_7169": "9f8ce07b7f0255de47d26e8520f5c86432d901a5b999afd9db68ba500fcfbb47",
     "na_932_7106": "3622f1c23924dcbcb51309fb772241905cf29735de26fad393f4a31d89f981f1",
     "nina_simone": "f38e650d4ea0e1b90c2bfc087446be4a20f7c32ce887cd40c545ac44762e160a",
     "odette": "47a20f2f45a8bf74bc579a87a1f303e9e231a69e08897ab1794890c1057cc25c",
     "peter_wisoff": "7af3b0450bc7ae6899eaef960ab99e74e924997a7c926f4b39a7479a4d39e588",
     "roberto_vittori": "e976d24cbdda258483a4f58b9ea621bce2036bc37c8c1da7fcafad858b7e69f4",
-    "samantha_cristoforetti": "102a4221cf101889bdbaff08000cd549d0511b376d753e4c01ada806622bee63",
     "woodrow_wilson": "35b4914a52558864d26bb5acc042fa2ae1564d2a56fe63ede767fd75db9e0b2e"
   },
   "semantic": {
@@ -24,9 +21,9 @@
       "rasterizer": "resvg",
       "svg_sha256": "87ee7bb62fd5ba4f0db966182074bc729379c24f0dc829c903dde281a0ff457e"
     },
-    "marie_curie": {
+    "frederick_douglass": {
       "rasterizer": "resvg",
-      "svg_sha256": "6944e73f02e38bd14cd28f43865e67506d2fec9159853d249704e71c90748030"
+      "svg_sha256": "559863221ff443db635f968a020bcf2d306c9c7dd473922989873a0c1d2b5d4b"
     }
   },
   "streamline": {
@@ -34,17 +31,9 @@
       "png_sha256": "4703d8fa1e810255fcd5ed5dc78e302060b66426c576c394656afcf02bf46ba3",
       "svg_sha256": "f530ff98061d41955cbe1e0af48a0ccd37de1f2ef2926f6ecd6c6fe38537dbef"
     },
-    "albert_einstein": {
-      "png_sha256": "3f4dc7929d724d4dc700cc7f22501e602eefc67d8da0b023861f2c7fa6c6902f",
-      "svg_sha256": "bf60f60b8d000761b37b69f85cca9a192e3e9a9aabbdabc347c527d8b219a0c3"
-    },
     "astronaut_collins": {
       "png_sha256": "381345c0b8bfe10759bccc2b0b62d21a7dcc21d89d5502d521e21d9141aeb0af",
       "svg_sha256": "0c0d83eb6bf99ddf2e39adb3c822ba1be1c6c5151492adf42f8361f59f94cd46"
-    },
-    "barack_obama": {
-      "png_sha256": "69d32b85c95885794b360125eef8168b2876874e762afbbcc33721a73616a050",
-      "svg_sha256": "738e5f0f048d33a67c758ac18f19ab6f7313999d773771c6f517531a5f75cc50"
     },
     "frederick_douglass": {
       "png_sha256": "3c295809c7c6f83a2434858dff16c73982bad5187b5b208147d2fb1022acb2b1",
@@ -65,10 +54,6 @@
     "mae_jemison": {
       "png_sha256": "edad3b3cffbc8e5e9614fff238c0c6fca66625c52fb214d786f25bd6ea218461",
       "svg_sha256": "c0e129ba875edbb8bdee7b9fd2eb97dd0fd3fad6afd7af91d7c6e329d77cddb2"
-    },
-    "marie_curie": {
-      "png_sha256": "0ea3cf18ee911313e7d469c88a843174b70d27095b2bd4b347e5239ee9505277",
-      "svg_sha256": "ae42cdfe5e11d13872ce46bfbd8692af5d30da7d9746da3c53db60bdc9e5bf5c"
     },
     "van_gogh": {
       "png_sha256": "e91b77c568bcda04108d252ff8beaabcfa1b9fec605b7f76f82b120925291ca1",

@@ -5,7 +5,9 @@ Record the golden file once, on the untouched baseline, with:
 
     python tests/characterization/test_golden.py --record
 
-Golden values are only meaningful with the pinned environment in requirements.lock.
+Golden values are only meaningful with the pinned environment in requirements.lock. The tests marked ``cpu_exact``
+also depend on the type of CPU, because OpenCV picks different code for different instruction sets. They run by
+default. Only the hosted CI runners skip them, with GLYPHPORTRAIT_SKIP_CPU_EXACT=1 (see tests/conftest.py).
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ GOLDEN_PATH = Path(__file__).with_name("golden.json")
 # data/eval/results/streamlines_current.json stays as it was.
 REPLAY_PATH = EVAL / "results" / "streamlines_characterization.json"
 THRESHOLDS = ROOT / "glyphforge" / "gate" / "thresholds.json"
-SEMANTIC_IDS = ["astronaut_collins", "marie_curie"]
+SEMANTIC_IDS = ["astronaut_collins", "frederick_douglass"]
 SEED = 7
 REPLAY_SKIP_KEYS = {"id", "tags", "render_seconds", "mask_source", "mask_warnings", "mask_warnings_rendered"}
 
@@ -135,6 +137,7 @@ def golden() -> dict:
     return json.loads(GOLDEN_PATH.read_text(encoding="utf-8"))
 
 
+@pytest.mark.cpu_exact
 @pytest.mark.parametrize("image_id", STREAM_IDS)
 def test_streamline_render_matches_golden(golden, image_id, tmp_path):
     entry = next(e for e in _manifest() if e["id"] == image_id)
@@ -162,10 +165,13 @@ def test_semantic_baseline_matches_golden(golden, sid, tmp_path):
 
 
 def test_metric_replay_record_covers_every_public_image():
-    committed = json.loads(REPLAY_PATH.read_text(encoding="utf-8"))
-    assert sorted(r["id"] for r in committed["per_image"]) == sorted(STREAM_IDS)
+    """The record also keeps its rows of photos that were removed later; those are not replayed."""
+    recorded = {r["id"] for r in json.loads(REPLAY_PATH.read_text(encoding="utf-8"))["per_image"]}
+    removed = {e["id"] for e in json.loads((EVAL / "manifest.json").read_text(encoding="utf-8"))["removed_images"]}
+    assert set(STREAM_IDS) <= recorded <= set(STREAM_IDS) | removed
 
 
+@pytest.mark.cpu_exact
 @pytest.mark.parametrize("image_id", STREAM_IDS)
 def test_metric_replay_matches_committed_results(image_id, tmp_path):
     """Recompute the committed metrics for a public image and compare them with the stored record."""

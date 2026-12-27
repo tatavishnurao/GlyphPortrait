@@ -26,6 +26,10 @@ micrography_implementation/
 outputs/
 data/dev/images/
 data/sealed/images/
+/*.svg
+/*.png
+/report.html
+.models/
 
 # Private construction plan
 execute.md

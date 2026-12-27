@@ -21,7 +21,7 @@ Commands run:
 ```bash
 pytest -q
 ruff check .
-glyph render data/eval/images/marie_curie.jpg --text data/eval/words.txt --name "Marie Curie" --png -o out.svg
+glyph render data/eval/images/frederick_douglass.jpg --text data/eval/words.txt --name "Frederick Douglass" --png -o out.svg
 ```
 
 ## Visual Evidence (for rendering/layout PRs)

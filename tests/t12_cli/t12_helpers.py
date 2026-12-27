@@ -28,7 +28,7 @@ SECOND_PERSON = "guion_bluford"
 PRESET_PHOTOS = {
     "1x1": "guion_bluford",  # crops the photo and pads the sides
     "3x4": "guion_bluford",  # crop only, no padding
-    "9x16": "marie_curie",  # the subject touches both sides of the photo; padding on all four sides
+    "9x16": "frederick_douglass",  # the subject touches both sides of the photo; padding on all four sides
     "2x3": "abraham_lincoln",
 }
 PRESETS_FILE = ROOT / "glyphforge" / "canvas" / "presets.yaml"

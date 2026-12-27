@@ -18,6 +18,12 @@ NOT_CLEARED = {
     "mona_lisa",
     "pearl_earring",
     "vishnu",
+    "barack_obama",
+    "albert_einstein",
+    "marie_curie",
+    "clementis",
+    "na_921_7169",
+    "samantha_cristoforetti",
 }
 
 
@@ -32,12 +38,14 @@ def test_removed_photos_are_in_no_tracked_manifest():
 
 
 def test_photos_removed_after_scoring_keep_only_their_hash():
-    eval_dir = next(d for d in SETS if d.name == "eval")
-    removed = json.loads((eval_dir / "manifest.json").read_text(encoding="utf-8"))["removed_images"]
-    assert {e["id"] for e in removed} == {"migrant_mother", "mona_lisa", "pearl_earring", "vishnu"}
-    for entry in removed:
-        assert len(entry["sha256"]) == 64 and "file" not in entry
-        assert not list((eval_dir / "images").glob(f"{entry['id']}*"))
+    ids = set()
+    for set_dir in (d for d in SETS if d.name in ("eval", "holdout")):
+        for entry in json.loads((set_dir / "manifest.json").read_text(encoding="utf-8"))["removed_images"]:
+            assert len(entry["sha256"]) == 64 and "file" not in entry
+            assert not list((set_dir / "images").glob(f"{entry['id']}*"))
+            ids.add(entry["id"])
+    # The other three left before the first freeze, so no frozen hash needs them.
+    assert ids == NOT_CLEARED - {"michelle_obama", "pearl_bailey", "franz_lehar"}
 
 
 @pytest.fixture

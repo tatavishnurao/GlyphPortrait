@@ -39,16 +39,14 @@ HOLDOUT: list[tuple[str, str, str]] = [
         "File:Een portret van mevrouw Leeuwenburg-Hordijk, Bestanddeelnr 926-9449.jpg",
         "Nationaal Archief",
     ),
-    ("clementis", "File:Portret Prins Vladimir Clementis, Bestanddeelnr 934-6773 (cropped).jpg", "Nationaal Archief"),
     ("odette", "File:Odette, gospelzangeres in Amsterdam. Portret, Bestanddeelnr 913-2564.jpg", "Nationaal Archief"),
-    ("na_921_7169", "File:Nationaal Archief, Bestanddeelnr 921-7169.jpg", "Nationaal Archief"),
     ("na_932_7106", "File:Nationaal Archief, Bestanddeelnr 932-7106.jpg", "Nationaal Archief"),
     ("jerry_linenger", "File:Official portrait of Astronaut Jerry M. Linenger.jpg", "NASA"),
-    ("samantha_cristoforetti", "File:Samantha Cristoforetti official portrait in an EMU spacesuit.jpg", "NASA"),
     ("john_young", "File:Astronaut John Young official portrait.jpg", "NASA"),
     ("roberto_vittori", "File:Roberto Vittori NASA portrait.jpg", "NASA"),
     ("peter_wisoff", "File:Peter J. K. Wisoff - Official portrait of astronaut candidate.jpg", "NASA"),
-    # franz_lehar and pearl_bailey removed 2026-12-10 (licence not cleared): see data/DECISIONS.md. Do not re-add.
+    # franz_lehar and pearl_bailey removed 2026-12-10 (licence not cleared), clementis, na_921_7169 and
+    # samantha_cristoforetti 2026-12-27 (rights in doubt): see data/DECISIONS.md. Do not re-add.
     (
         "woodrow_wilson",
         "File:Thomas Woodrow Wilson, Harris & Ewing bw photo portrait, 1919 (cropped 3x4).jpg",
@@ -81,7 +79,11 @@ def fetch() -> None:
             }
         )
         print(f"{image_id}: {info['license']}")
-    MANIFEST.write_text(json.dumps({"long_edge": LONG_EDGE, "images": entries}, indent=2) + "\n", encoding="utf-8")
+    refreshed: dict[str, object] = {"long_edge": LONG_EDGE, "images": entries}
+    if MANIFEST.exists():  # the frozen results are checked against these ids and hashes
+        old = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        refreshed["removed_images"] = old.get("removed_images", [])
+    MANIFEST.write_text(json.dumps(refreshed, indent=2) + "\n", encoding="utf-8")
     lines = [
         "# Image sources",
         "",

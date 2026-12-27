@@ -280,11 +280,13 @@ their licence text; the owner withdraws the photo `vishnu`. The evaluation set i
   of the old lane engine used `vishnu`; it now uses `marie_curie`, recorded with the same unchanged engine.
 - This replaces "History is not rewritten" of 2026-12-10. The whole history was rewritten. Removed from every commit: all
   seven removed photos, the gallery pictures that showed them, renders made from another photo of the owner, the
-  Digital Micrography paper, and the Jordan and Goku studies with their images, code, notes and data. Earlier commits can
+  Digital Micrography paper, and the Jordan and Goku studies with their images, code, notes and data. Two general code
+  files that began in the Goku study stay under `legacy/` (`recipes/word_tribute.py`, `micrography/flow_layout.py`).
+  Earlier commits can
   therefore refer to files they no longer hold, and their tests may not pass.
 - The author's email address in the commits became the GitHub no-reply address. Nothing else about the commits changed.
-- `docs/evaluation.md` and this log cite the new commit ids. Commit messages and the recorded result
-  `data/eval/results/word-orders_2026-12-26.json` still cite the old ones:
+- `docs/evaluation.md` and this log cite the new commit ids. Commit messages and some recorded results in
+  `data/eval/results/` still cite the old ones:
 
 | Old | New |
 |---|---|
@@ -301,4 +303,33 @@ their licence text; the owner withdraws the photo `vishnu`. The evaluation set i
 | ca86e01 | e5eb702 |
 | dbdd2f1 | a3cc203 |
 
-`7c16114` was a tuning attempt that was not merged; it is not in this history.
+`7c16114` was a tuning attempt that was not merged; it is not in this history. The branches `exec/tuning-attempt-3`,
+`exec/tuning-attempt-3-repaired` and `explore/100-lines` are local and are not published.
+
+## 2026-12-27: six more photos removed
+
+Decided by the owner, before publication. The evaluation set is now 8 photos and the holdout 11.
+
+| Photo | From | Reason |
+|---|---|---|
+| barack_obama | data/eval | The White House page of the photo limits its use to news and personal printing and bars manipulation. michelle_obama was removed for the same reason. |
+| albert_einstein | data/eval | Wikimedia Commons says that it cannot have been published before 2001. It can therefore still be under copyright in the United States. |
+| marie_curie | data/eval | A Paris library that holds the photo reserves its reproduction for private use, and no publication before 1931 was found. The Smithsonian states no known restrictions. |
+| clementis | data/holdout | The archive names the news agency CTK as the photographer and does not say CC0, as was recorded here. |
+| na_921_7169 | data/holdout | A record sleeve of 1968 fills much of the foreground. The CC0 of the photo does not say that it covers the sleeve. |
+| samantha_cristoforetti | data/holdout | The NASA Johnson page on Flickr says CC BY-NC 2.0. |
+
+These are doubts, not legal findings. The sources of the other 19 photos were read too, and no such restriction was found.
+
+- All six are removed from every commit, together with the gallery pictures that showed them. The new contact sheet is made
+  from the same saved renders and shows the 8 remaining photos. The picture in the README is now `frederick_douglass`:
+  one normal render, without scoring or tuning. The commit ids in the table above are the ones after this change.
+- **No recorded score changed.** All result files are as they were, and they also hold the scores of the removed photos.
+  The original sets cannot be fully reproduced from this repository. `removed_images` in both manifests keeps the id and
+  hash of each photo that was in a freeze, so the frozen photo hashes can still be checked. The replay record keeps its
+  rows; the test uses the rows of the 8 photos. `holdout/names.json` is fixed by its hash and keeps all 14 names.
+- **One golden hash was recorded:** the old lane engine on `frederick_douglass`, in place of `marie_curie`. The engine did
+  not change. No other golden value changed; the rows of removed photos were deleted.
+- `na_932_7106` stays in the holdout. It shows a bust by Pieter de Monchy; the credit is in `assets/SOURCES.md`.
+- The 16 tests that compare exact results (`cpu_exact`) are skipped on hosted CI runners, because the drawing depends on
+  the type of CPU. Nothing was recorded again for them.

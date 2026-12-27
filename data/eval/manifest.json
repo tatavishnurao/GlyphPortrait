@@ -8,7 +8,7 @@
       "page_url": "https://commons.wikimedia.org/wiki/File:Commander_Eileen_Collins_-_GPN-2000-001177.jpg",
       "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Commander_Eileen_Collins_-_GPN-2000-001177.jpg/1920px-Commander_Eileen_Collins_-_GPN-2000-001177.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "license": "Public domain",
-      "author": "Robert Markowitz",
+      "author": "NASA / Robert Markowitz",
       "original_size": [
         2615,
         3269
@@ -119,42 +119,13 @@
       }
     },
     {
-      "id": "barack_obama",
-      "file": "images/barack_obama.jpg",
-      "commons_title": "File:President Barack Obama.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:President_Barack_Obama.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/President_Barack_Obama.jpg/1920px-President_Barack_Obama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Official White House Photo by Pete Souza",
-      "original_size": [
-        2687,
-        3356
-      ],
-      "tags": [
-        "color",
-        "busy_background"
-      ],
-      "sha256": "2cce3dc79170feed1ee9e324c7dddacd288de9b294b7c3a98a9b12607208291d",
-      "licence_status": "cleared",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
       "id": "abraham_lincoln",
       "file": "images/abraham_lincoln.jpg",
       "commons_title": "File:Abraham Lincoln O-77 matte collodion print.jpg",
       "page_url": "https://commons.wikimedia.org/wiki/File:Abraham_Lincoln_O-77_matte_collodion_print.jpg",
       "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Abraham_Lincoln_O-77_matte_collodion_print.jpg/1920px-Abraham_Lincoln_O-77_matte_collodion_print.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
       "license": "Public domain",
-      "author": "Alexander Gardner",
+      "author": "Alexander Gardner; restored by FMSky and JayCubby",
       "original_size": [
         2200,
         2835
@@ -193,64 +164,6 @@
         "historic"
       ],
       "sha256": "ea1d12e2e8b7e1f0cab18bd86201d2c929363206db05ef920bd009c01b71f000",
-      "licence_status": "cleared",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
-      "id": "albert_einstein",
-      "file": "images/albert_einstein.jpg",
-      "commons_title": "File:Einstein 1921 by F Schmutzer - restoration.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Einstein_1921_by_F_Schmutzer_-_restoration.jpg",
-      "download_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Einstein_1921_by_F_Schmutzer_-_restoration.jpg/1920px-Einstein_1921_by_F_Schmutzer_-_restoration.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-      "license": "Public domain",
-      "author": "Ferdinand Schmutzer / Adam Cuerden",
-      "original_size": [
-        2523,
-        3313
-      ],
-      "tags": [
-        "bw",
-        "historic"
-      ],
-      "sha256": "5e536acc1cf1822d8d1a0e1940bf1dd4996ad2ae12cbf612f319ba574cb051ac",
-      "licence_status": "cleared",
-      "appearance": {
-        "pose": null,
-        "glasses": null,
-        "dark_skin": null,
-        "hair_heavy": null,
-        "people_count": null,
-        "body_cropped_at_edge": null,
-        "face_visible": null,
-        "subject_small": null
-      }
-    },
-    {
-      "id": "marie_curie",
-      "file": "images/marie_curie.jpg",
-      "commons_title": "File:Marie Curie c. 1920s.jpg",
-      "page_url": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg",
-      "download_url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Marie_Curie_c._1920s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-      "license": "Public domain",
-      "author": "Henri Manuel",
-      "original_size": [
-        1549,
-        2105
-      ],
-      "tags": [
-        "bw",
-        "historic"
-      ],
-      "sha256": "e2015444a1565e41499b627e90b140b5c06ef8d1d2d0f8f5563b6e90a02eb38c",
       "licence_status": "cleared",
       "appearance": {
         "pose": null,
@@ -346,6 +259,24 @@
       "sha256": "d1ccdf0bc538f7a73fd6bbf156cf35b5e8046debd37b955976617c4daee99441",
       "removed": "2026-12-26",
       "reason": "withdrawn by its owner"
+    },
+    {
+      "id": "barack_obama",
+      "sha256": "2cce3dc79170feed1ee9e324c7dddacd288de9b294b7c3a98a9b12607208291d",
+      "removed": "2026-12-26",
+      "reason": "the source page limits use to news and personal printing and bars manipulation"
+    },
+    {
+      "id": "albert_einstein",
+      "sha256": "5e536acc1cf1822d8d1a0e1940bf1dd4996ad2ae12cbf612f319ba574cb051ac",
+      "removed": "2026-12-26",
+      "reason": "possibly still under copyright in the United States: not published before 2001"
+    },
+    {
+      "id": "marie_curie",
+      "sha256": "e2015444a1565e41499b627e90b140b5c06ef8d1d2d0f8f5563b6e90a02eb38c",
+      "removed": "2026-12-27",
+      "reason": "rights in doubt: a library that holds the photo reserves its reproduction"
     }
   ]
 }

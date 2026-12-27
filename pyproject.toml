@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "glyphforge"
-version = "0.2.0"
-description = "GlyphPortrait: recognizable portraits made of readable text, exported as SVG text paths"
+version = "1.0.0"
+description = "GlyphPortrait: turns a photo and words into a portrait made of text, exported as SVG text paths"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -41,6 +41,9 @@ glyphforge = ["assets/fonts/*", "assets/models/*", "gate/thresholds.*", "gate/fr
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+markers = [
+    "cpu_exact: compares exact results that depend on the CPU type; skipped only on hosted CI runners",
+]
 
 [tool.ruff]
 line-length = 120
