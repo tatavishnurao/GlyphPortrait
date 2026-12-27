@@ -43,8 +43,8 @@
 - **The recorded scores cannot be fully reproduced.** They cover 15 or 16 evaluation photos (4 for
   `--design rows`, 3 of them removed) and 14 or 16 holdout photos. This repository now has 8 evaluation photos and 11 holdout photos. The scores are kept as they were recorded,
   as historical results.
-- **The exact drawing depends on the type of CPU.** OpenCV uses different code on different processors. The same photo and
-  words can then give a drawing that differs by a word or two, also with the same package versions. On one computer the
+- **The exact drawing depends on the type of CPU.** OpenCV uses different code on different processors. With the same photo,
+  words and package versions, some lines can then move and the words in them shift. On one computer the
   result is always the same. The 16 tests that compare exact results (marker `cpu_exact`) are skipped on hosted CI
   runners and must be run on a local machine.
 - The evaluation photos were used for tuning. The holdout was not run for the current default, because it already fails on

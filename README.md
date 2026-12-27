@@ -147,8 +147,8 @@ python scripts/verify_data.py    # tracked photos against their manifests, no ne
 The golden files need Python 3.13 and the exact versions of the lock file:
 `pip install -r requirements.lock && pip install --no-deps -e .`
 
-**16 tests also depend on the type of CPU.** OpenCV uses different code on different processors, and the drawing then changes
-by a word or two. These tests have the marker `cpu_exact`: 8 compare the drawing byte by byte, and 8 compute the recorded
+**16 tests also depend on the type of CPU.** OpenCV uses different code on different processors. Some lines
+of the drawing then move, and the words in them shift. These tests have the marker `cpu_exact`: 8 compare the drawing byte by byte, and 8 compute the recorded
 metrics again. They run by default. Only the hosted CI runners skip them, because their CPU type can change from run to run.
 If only these tests fail on your machine, the CPU is the likely reason.
 
