@@ -300,7 +300,6 @@ their licence text; the owner withdraws the photo `vishnu`. The evaluation set i
 | a29303e | 665bd14 |
 | 5801d28 | ba6b3d2 |
 | ff2399e | 5312721 |
-| ca86e01 | e377dab |
 | dbdd2f1 | 7de8d88 |
 
 `7c16114` was a tuning attempt that was not merged; it is not in this history. The branches `exec/tuning-attempt-3`,

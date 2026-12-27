@@ -99,9 +99,10 @@ the engine's 230. With 230 straight rows the comparison turns around:
 Straight rows as fine as the engine's lines are closer to the photo on every deciding picture metric, and harder to
 read. What the engine offers is its look and easier reading at that fineness, not a closer picture.
 
-**Most of the text cannot be read without zooming in.** At normal size OCR reads 74% of all words in the 100 straight
-rows and 0.1% in the portrait, whose body text is much smaller. The test does not count this: it reads all words at 4x
-zoom, and at normal size only the name and the large keywords.
+**Most of the text cannot be read without zooming in.** At normal size OCR reads 74% of the words in the 100 straight
+rows and 0.1% in the portrait, whose body text is much smaller. The test does not count this: it reads words of every size
+at 4x zoom, and at normal size only the name and the large keywords. Each figure is from a sample of up to 300 words per
+photo.
 
 **These scores are historical.** They are kept as they were recorded, but they cover photos that are no longer in this
 repository, so the original sets cannot be fully reproduced. Of the 15 evaluation photos, 8 are still here; of the 14

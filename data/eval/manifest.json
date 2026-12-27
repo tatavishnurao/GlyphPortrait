@@ -263,13 +263,13 @@
     {
       "id": "barack_obama",
       "sha256": "2cce3dc79170feed1ee9e324c7dddacd288de9b294b7c3a98a9b12607208291d",
-      "removed": "2026-12-26",
+      "removed": "2026-12-27",
       "reason": "the source page limits use to news and personal printing and bars manipulation"
     },
     {
       "id": "albert_einstein",
       "sha256": "5e536acc1cf1822d8d1a0e1940bf1dd4996ad2ae12cbf612f319ba574cb051ac",
-      "removed": "2026-12-26",
+      "removed": "2026-12-27",
       "reason": "possibly still under copyright in the United States: not published before 2001"
     },
     {

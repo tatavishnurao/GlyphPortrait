@@ -56,6 +56,33 @@ HOLDOUT: list[tuple[str, str, str]] = [
 ]
 
 
+def sources_page(entries: list[dict]) -> str:
+    """The text of assets/SOURCES.md."""
+    lines = [
+        "# Image sources",
+        "",
+        "Every image shipped in `data/holdout/` is public domain or CC0. The licence below is the one",
+        "Wikimedia Commons states for the file, read from its API when `scripts/fetch_holdout.py` ran.",
+        "Some credits were completed by hand. Images are stored resized to a 1400 px long edge. Evaluation-set credits are",
+        "in `data/README.md`; all sources in `data/eval/manifest.json`, `data/holdout/manifest.json` and",
+        "`data/dev/manifest.json`.",
+        "",
+        "## Fresh holdout (`data/holdout/`)",
+        "",
+        "| id | collection | licence | source | credit |",
+        "|---|---|---|---|---|",
+    ]
+    for e in entries:
+        credit = str(e["author"])[:80].replace("|", "/")
+        lines.append(f"| {e['id']} | {e['collection']} | {e['license']} | <{e['page_url']}> | {credit} |")
+    lines += [
+        "",
+        "`na_932_7106` also shows a bust made by the sculptor **Pieter de Monchy** (1983, named in the archive's caption). CC0 is the",
+        "licence of the photo. It does not cover the sculpture.",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def fetch() -> None:
     entries = []
     reviewed = _reviewed_fields(MANIFEST)
@@ -84,24 +111,8 @@ def fetch() -> None:
         old = json.loads(MANIFEST.read_text(encoding="utf-8"))
         refreshed["removed_images"] = old.get("removed_images", [])
     MANIFEST.write_text(json.dumps(refreshed, indent=2) + "\n", encoding="utf-8")
-    lines = [
-        "# Image sources",
-        "",
-        "Every image shipped in `data/holdout/` is public domain or CC0. The licence below is the one",
-        "Wikimedia Commons states for the file, read from its API when `scripts/fetch_holdout.py` ran.",
-        "Images are stored resized to a 1400 px long edge. Dev-set and evaluation-set sources are in",
-        "`data/eval/manifest.json` and `data/dev/manifest.json`.",
-        "",
-        "## Fresh holdout (`data/holdout/`)",
-        "",
-        "| id | collection | licence | source | credit |",
-        "|---|---|---|---|---|",
-    ]
-    for e in entries:
-        credit = str(e["author"])[:80].replace("|", "/")
-        lines.append(f"| {e['id']} | {e['collection']} | {e['license']} | <{e['page_url']}> | {credit} |")
     SOURCES.parent.mkdir(parents=True, exist_ok=True)
-    SOURCES.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    SOURCES.write_text(sources_page(entries), encoding="utf-8")
 
 
 def verify() -> int:

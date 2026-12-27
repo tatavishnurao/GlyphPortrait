@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts import fetch_holdout
+from scripts.fetch_eval_set import _reviewed_fields
 from scripts.verify_data import SETS, problems
 
 NOT_CLEARED = {
@@ -46,6 +48,14 @@ def test_photos_removed_after_scoring_keep_only_their_hash():
             ids.add(entry["id"])
     # The other three left before the first freeze, so no frozen hash needs them.
     assert ids == NOT_CLEARED - {"michelle_obama", "pearl_bailey", "franz_lehar"}
+
+
+def test_a_refresh_keeps_the_credits_that_were_completed_by_hand():
+    holdout = next(d for d in SETS if d.name == "holdout")
+    images = json.loads((holdout / "manifest.json").read_text(encoding="utf-8"))["images"]
+    assert fetch_holdout.SOURCES.read_text(encoding="utf-8") == fetch_holdout.sources_page(images)
+    kept = _reviewed_fields(holdout / "manifest.json")
+    assert {i: fields["author"] for i, fields in kept.items()} == {e["id"]: e["author"] for e in images}
 
 
 @pytest.fixture

@@ -2,8 +2,9 @@
 
 Every image shipped in `data/holdout/` is public domain or CC0. The licence below is the one
 Wikimedia Commons states for the file, read from its API when `scripts/fetch_holdout.py` ran.
-Images are stored resized to a 1400 px long edge. Evaluation-set credits are in `data/README.md`; all sources in
-`data/eval/manifest.json` and `data/dev/manifest.json`.
+Some credits were completed by hand. Images are stored resized to a 1400 px long edge. Evaluation-set credits are
+in `data/README.md`; all sources in `data/eval/manifest.json`, `data/holdout/manifest.json` and
+`data/dev/manifest.json`.
 
 ## Fresh holdout (`data/holdout/`)
 

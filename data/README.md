@@ -11,9 +11,9 @@
 Every tracked photo needs a recorded source (`page_url`, or `source` for a photo that is not from the web),
 a `license`, and a `sha256`. Do not add a photo without them.
 
-`licence_status`: `cleared`, `pending_owner_check`, or `owner_photo`.
+`licence_status`: `cleared` for every photo that is here now. Earlier versions also used `pending_owner_check` and `owner_photo`.
 
-`removed_images` lists photos that were scored and later removed: id and hash only, so that the frozen results can still
+`removed_images` lists photos that were part of a freeze and were removed later: id, hash, date and reason, so that the frozen results can still
 be checked against the set they describe. `eval/names.json` keeps their names for the same reason.
 
 `appearance` is filled in by hand. `null` means not yet judged.
@@ -34,8 +34,7 @@ be checked against the set they describe. `eval/names.json` keeps their names fo
 The MIT licence of this repository covers the code. It does not cover the photos or the fonts
 (`glyphforge/assets/fonts`, SIL Open Font License).
 
-Evaluation photos, as stated in `eval/manifest.json`. The licence is what Wikimedia Commons states for the file;
-`pending_owner_check` means that the licence text has not been checked by a person yet.
+Evaluation photos, as stated in `eval/manifest.json`. The licence is what Wikimedia Commons states for the file.
 
 | Photo | Licence | Status | Source | Author |
 |---|---|---|---|---|

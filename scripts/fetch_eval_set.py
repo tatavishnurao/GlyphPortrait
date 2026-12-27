@@ -41,10 +41,10 @@ PUBLIC_SET: list[tuple[str, str, list[str]]] = [
     ("mae_jemison", "File:Mae Carol Jemison.jpg", ["color", "studio"]),
     ("guion_bluford", "File:Guion Bluford.jpg", ["color", "studio"]),
     ("kalpana_chawla", "File:Kalpana Chawla, NASA photo portrait in orange suit.jpg", ["color", "studio"]),
-    # michelle_obama removed 2026-12-10, barack_obama 2026-12-26 (licence not cleared): see data/DECISIONS.md. Do not re-add.
+    # michelle_obama removed 2026-12-10, barack_obama 2026-12-27 (licence not cleared): see data/DECISIONS.md. Do not re-add.
     ("abraham_lincoln", "File:Abraham Lincoln O-77 matte collodion print.jpg", ["bw", "historic"]),
     ("frederick_douglass", "File:Frederick Douglass (circa 1879).jpg", ["bw", "historic"]),
-    # albert_einstein removed 2026-12-26 (possibly under copyright in the United States): see data/DECISIONS.md.
+    # albert_einstein removed 2026-12-27 (possibly under copyright in the United States): see data/DECISIONS.md.
     # marie_curie removed 2026-12-27 (rights in doubt): see data/DECISIONS.md. Do not re-add.
     ("harriet_tubman", "File:Harriet Tubman by Squyer, NPG, c1885.jpg", ["bw", "historic"]),
     # migrant_mother, mona_lisa and pearl_earring removed 2026-12-26 (licence not checked): see data/DECISIONS.md.
@@ -106,11 +106,11 @@ def _store(data: bytes, path: Path) -> str:
 
 
 def _reviewed_fields(manifest: Path) -> dict[str, dict[str, object]]:
-    """Hand-maintained fields that a refresh must keep: licence review and appearance tags."""
+    """Hand-maintained fields that a refresh must keep: credits, licence review and appearance tags."""
     if not manifest.exists():
         return {}
     images = json.loads(manifest.read_text(encoding="utf-8"))["images"]
-    return {e["id"]: {k: e[k] for k in ("licence_status", "appearance") if k in e} for e in images}
+    return {e["id"]: {k: e[k] for k in ("author", "licence_status", "appearance") if k in e} for e in images}
 
 
 def refresh() -> None:

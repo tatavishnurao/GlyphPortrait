@@ -1,6 +1,6 @@
 # Semantic Digital Micrography
 
-> This page describes an older engine, kept unchanged as a baseline (`glyphforge/baselines/lanes`). For the current engine see [How it works](architecture/README.md).
+> This page describes an older engine, kept as a baseline (`glyphforge/baselines/lanes`). For the current engine see [How it works](architecture/README.md).
 
 This older engine implements a practical semantic digital micrography pipeline for
 raster portraits. This engine treats coherent text streamlines as the core
